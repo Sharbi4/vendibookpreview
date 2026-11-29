@@ -456,3 +456,7 @@ verify_jwt = false
 
 [functions.booking-approval-watch]
   verify_jwt = false
+
+# Server-only AI SDK mapping; user authentication is checked inside this endpoint.
+[functions.owner-university-events]
+import_map = "./functions/owner-university-events/deno.json"

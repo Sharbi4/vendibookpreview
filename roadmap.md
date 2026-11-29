@@ -1,5 +1,8 @@
 # Roadmap
 
+- [open] Backend-only owner-university-events: endpoint deployed, signed-out 401 and signed-in invalid-radius 400 verified; 38 fixture/database tests pass. Valid city/coordinate searches fail closed with 503 until owner confirms custom one/minute, six/member/day, 100/global/day limits and the prepared budget migration is applied. Live organizer research success remains unverified. No frontend changes or publication.
+- [open] Verified account closure and Atlas/Allison support updates: code-edit permission approved; deferred by the owner's backend-only event-finder request.
+
 - [done] Secure owner SMS relay: server-only config ending 1113 remains disabled/unverified; verification-gated alerts, exact 24-hour references, signed-only commands, consent guard, audit/dedup/rate limits and admin toggle implemented. 52 fixture tests pass; signed-in desktop/mobile checks pass; backend deployed. No real SMS, voice/routing changes or new Twilio console webhook required. Frontend needs Publish; activation requires owner code verification then enable.
 
 - [done] Contact meeting popup: built-in weekday/time selector, name/email/phone/topic/details capture, saved private request and notification to calendar@updates.vendibook.com; no Calendly dependency. Internal end-to-end request VB-46C925D5 saved and email logged sent; 35 support tests and desktop/mobile preview checks pass. Backend deployed; frontend needs Publish.
