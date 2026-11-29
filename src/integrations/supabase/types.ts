@@ -8564,6 +8564,144 @@ export type Database = {
           },
         ]
       }
+      owner_university_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          moderation_reason: string | null
+          moderation_status: string
+          post_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          moderation_reason?: string | null
+          moderation_status: string
+          post_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          moderation_reason?: string | null
+          moderation_status?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "owner_university_comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "owner_university_memberships"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "owner_university_comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "owner_university_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      owner_university_memberships: {
+        Row: {
+          joined_at: string
+          user_id: string
+        }
+        Insert: {
+          joined_at?: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "owner_university_memberships_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      owner_university_posts: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          moderation_reason: string | null
+          moderation_status: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          moderation_reason?: string | null
+          moderation_status: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          moderation_reason?: string | null
+          moderation_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "owner_university_posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "owner_university_memberships"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      owner_university_usage: {
+        Row: {
+          daily_write_count: number
+          day_start: string
+          minute_start: string
+          read_count: number
+          user_id: string
+          write_count: number
+        }
+        Insert: {
+          daily_write_count?: number
+          day_start?: string
+          minute_start?: string
+          read_count?: number
+          user_id: string
+          write_count?: number
+        }
+        Update: {
+          daily_write_count?: number
+          day_start?: string
+          minute_start?: string
+          read_count?: number
+          user_id?: string
+          write_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "owner_university_usage_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partner_leads: {
         Row: {
           admin_notes: string | null
@@ -17054,6 +17192,19 @@ export type Database = {
         }[]
       }
       operations_us_state: { Args: { value: string }; Returns: string }
+      owner_university_account_active: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      owner_university_author_label: {
+        Args: { p_user_id: string }
+        Returns: string
+      }
+      owner_university_community_feed: {
+        Args: { p_sort: string; p_user_id: string }
+        Returns: Json
+      }
+      owner_university_safe_body: { Args: { p_body: string }; Returns: boolean }
       partner_code_active_uses: {
         Args: {
           p_code_id: string

@@ -1,0 +1,3 @@
+- Community writes and feed assembly use one authenticated RPC with explicit join, active-account checks, atomic limits and server moderation; why: callers must not bypass ownership or moderation through direct table writes.
+- Feed contains approved posts/comments only, private first-name/last-initial labels, and seven-day distinct participant trending; why: held content and repeated comments must not inflate community activity.
+- Never seed production community content for testing; use isolated database fixtures.
