@@ -1,5 +1,21 @@
 # Vendibook Editorial Log
 
+## 2026-11-29 — Used Food Trailer Buying Checklist: Titles, Liens and Inspections
+
+- **Primary keyword:** used food trailer title lien inspection (secondary: buying a used food trailer). No keyword-volume claim.
+- **Slug / canonical:** `used-food-trailer-title-lien-inspection-checklist` → https://vendibook.com/blog/used-food-trailer-title-lien-inspection-checklist.
+- **Byline / metadata:** Vendibook Editorial Team; Equipment Guides; prepared November 29, 2026; datePublished 2026-11-29 (preview date, not a claim of public release). SEO title 58 chars ("Used Food Trailer Checklist: Titles, Liens and Inspections"); H1 is the full assigned title; meta 157 chars.
+- **Word count:** ~1,980 body words by a strict token count (incl. document table and FAQ; excl. photo credit and sources). Under the 2,000 cap.
+- **Duplicate check:** slug absent before edit; no existing buyer-side title/lien article (existing seller pricing/positioning guides untouched). Angle: ownership documentation and what each document proves.
+- **Hypothetical:** $20,000 price − $4,000 lender-verified payoff = $16,000 seller balance, only via a lender-approved closing and the applicable checkout/marketplace payment terms; no payment instructions.
+- **Sources opened November 29:** TxDMV Trailers (manufactured >4,000 lb gross must be titled; used ≤4,000 lb = bill of sale + registration receipt or title if issued; assembled trailers need law-enforcement inspection/VIN). TxDMV buying/selling (seller to county tax office; 30-day titling). ADOT MVD Vehicle Liens (payoff or written lienholder permission; free AZ MVD Now title viewer; new liens daily; ELT, no paper title while lien exists). NHTSA vPIC decoder (decodes encoded info only). NMVTIS consumer page (title/odometer/brand/total-loss data, automobile-oriented; article states it is not proof of lien-free status or trailer coverage). Texas SOS UCC page (financing statement = public notice of collateral). Texas DSHS Mobile Food Vendors (state license after pre-licensing inspection; changes from July 1, 2026 — the one current development used). Maricopa County mobile vendor URL returned an unrelated flood map; dropped.
+- **Photo:** Arlind D, https://www.pexels.com/photo/white-mobile-food-trailer-in-sunny-park-setting-34316568/; page shows Free download and License: Free (https://www.pexels.com/license/), no location shown. Photo ID unused in the project; note: the same trailer, from a different Unsplash frame by the same photographer, appears in an older article's hero. Saved as `public/images/blog/used-food-trailer-park-inspection.jpg`, 1067×1600, ~353 KB. Credited as illustrative, no location claim.
+- **Internal links:** /search (200, Browse the marketplace) and /blog/food-truck-rental-maintenance-inspection-checklist-2026 (live, used previously).
+- **Previous public editions (Chromium-rendered, November 29):** refrigeration, permit-delays, insurance-downtime and renewal-extension-costs now render their own headlines on vendibook.com. The new slug redirects to /blog (not yet live).
+- **Release blocker:** not published. Normal Publish would also release unrelated pending work (support-email migration website changes, Dennis Pro/Featured fix). Generated feed/sitemap modifications left untouched and uncommitted by this edit.
+- **Status / verified preview:** localhost preview rendered H1, SEO title, meta, canonical, credited image and the $16,000 example; no page errors; build OK.
+- **Next angle (2026-11-30):** rental deposit and return-condition evidence.
+
 ## 2026-11-28 — Food Truck Rental Renewal: When Is an Extension Worth It?
 
 - **Primary keyword:** food truck rental renewal (secondary: food truck rental extension costs). No keyword-volume or market-rate claim.
