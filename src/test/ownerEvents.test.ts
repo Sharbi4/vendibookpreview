@@ -66,7 +66,7 @@ describe('owner events endpoint contract', () => {
     const r = await createHandler(d, {})(request({ location: 'Tucson AZ', radiusMiles: 50 }));
     expect(r.status).toBe(200);
     const body = await r.json(); expect(Object.keys(body).sort()).toEqual(['asOf', 'events']); expect(body.events).toHaveLength(1);
-    expect(Object.keys(body.events[0]).sort()).toEqual(['date', 'distanceMiles', 'feeUsd', 'name', 'sourceUrl', 'vendorStatus', 'venue']);
+    expect(Object.keys(body.events[0]).sort()).toEqual(['attendance', 'checkedAt', 'date', 'distanceMiles', 'earningsSourceUrl', 'feeUsd', 'name', 'reportedVendorSalesUsd', 'sourceUrl', 'vendorCount', 'vendorStatus', 'venue']);
     expect(body.events[0]).toMatchObject({ date: '2026-12-05', feeUsd: 50, sourceUrl: source.url });
   });
   it('keeps coordinates transient and sends only resolved city to research', async () => {

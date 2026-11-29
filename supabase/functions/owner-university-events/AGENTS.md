@@ -1,3 +1,4 @@
 - Keep origin coordinates and user-entered locations transient; only verified member IDs enter budget counters, and research receives resolved city/state/country, never the exact origin.
 - Use bounded live organizer-page research and evidence-checked extraction; filter dated occurrences and geocoded venue distances on the server before returning the OwnerEvents contract.
 - Research errors must remain non-2xx responses, never successful empty inventories; fail closed when authentication or spending protection cannot be verified.
+- Return optional festival metrics only from exact, dated organizer or attributable vendor evidence; unknown values stay null and historical reports never become forecasts or crowd-based income rankings.

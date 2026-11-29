@@ -1,4 +1,5 @@
 import { LIMITS, SearchError, dedupEvents, distanceMiles, validateInput, vettedCandidate, type Candidate, type Event, type Point, type Source } from './validation.ts';
+import { verifiedEventMetrics } from './metrics.ts';
 export type Dependencies = {
   authenticate: (req: Request) => Promise<string | null>;
   claimBudget: (userId: string) => Promise<void>;
@@ -40,7 +41,7 @@ export function createHandler(deps: Dependencies, cors: Record<string, string>) 
         const distance = distanceMiles(origin.point, point);
         // Filter the unrounded distance first; rounding can never include an out-of-radius venue.
         if (distance > input.radiusMiles) continue;
-        events.push({ name: c.name.trim(), date: c.date, venue: c.venue, distanceMiles: Math.floor(distance * 100) / 100, sourceUrl: c.sourceUrl, vendorStatus: c.accepting ? 'Confirmed accepting food vendor applications; organizer approval required' : 'Inquire with organizer about food vendor availability', feeUsd: c.feeUsd });
+        events.push({ name: c.name.trim(), date: c.date, venue: c.venue, distanceMiles: Math.floor(distance * 100) / 100, sourceUrl: c.sourceUrl, vendorStatus: c.accepting ? 'Confirmed accepting food vendor applications; organizer approval required' : 'Inquire with organizer about food vendor availability', feeUsd: c.feeUsd, ...verifiedEventMetrics(c, sources, now) });
       }
       return json({ events: dedupEvents(events), asOf: now.toISOString() });
     } catch (e) {

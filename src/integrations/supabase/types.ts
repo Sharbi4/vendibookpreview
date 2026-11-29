@@ -8564,6 +8564,24 @@ export type Database = {
           },
         ]
       }
+      owner_event_usage: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       owner_university_comments: {
         Row: {
           author_id: string
@@ -16523,6 +16541,7 @@ export type Database = {
         Args: { p_event: string; p_offer: string; p_token: string }
         Returns: boolean
       }
+      claim_owner_events_budget: { Args: { p_user_id: string }; Returns: Json }
       claim_post_publish_feedback: { Args: { p_limit?: number }; Returns: Json }
       claim_rental_capture: { Args: { p_record: string }; Returns: undefined }
       claim_seller_verification_retry: {
@@ -17199,6 +17218,15 @@ export type Database = {
       owner_university_author_label: {
         Args: { p_user_id: string }
         Returns: string
+      }
+      owner_university_community_action: {
+        Args: {
+          p_action: string
+          p_body?: string
+          p_post_id?: string
+          p_sort?: string
+        }
+        Returns: Json
       }
       owner_university_community_feed: {
         Args: { p_sort: string; p_user_id: string }

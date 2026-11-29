@@ -20,6 +20,7 @@ Deno.serve(createCommunityHandler({
       p_action: input.action, p_sort: input.sort, p_body: input.body ?? null, p_post_id: input.postId ?? null,
     });
     if (error) {
+      if (error.code === 'P0403') throw new CommunityError(403, 'identity_required', 'Verify your identity before posting or commenting.');
       if (error.code === '28000' || error.code === '42501') throw new CommunityError(403, 'community_access_denied', 'An active account and explicit community membership are required to write.');
       if (error.code === 'P0429') throw new CommunityError(429, 'community_limit', 'Community limit reached. Please try again later.');
       if (error.code === '22023') throw new CommunityError(400, 'invalid_input', 'Invalid content or unavailable post.');

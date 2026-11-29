@@ -9,8 +9,14 @@ export type Candidate = {
   venueEvidence: string; foodVendorEvidence: string; accepting: boolean;
   vendorEvidence: string; deadline: string | null; deadlineEvidence: string;
   closed: boolean; closedEvidence: string; feeUsd: number | null; feeEvidence: string;
+  attendance?: number | null; attendanceEvidence?: string; vendorCount?: number | null; vendorCountEvidence?: string;
+  reportedVendorSalesUsd?: number | null; salesEvidence?: string; earningsSourceUrl?: string | null;
+  earningsSourceType?: 'organizer' | 'vendor_report' | null; earningsAttributionEvidence?: string; reportedBy?: string;
+  metricsOccurrenceDate?: string | null; metricsDateEvidence?: string;
 };
-export type Event = { name: string; date: string; venue: string; distanceMiles: number; sourceUrl: string; vendorStatus: string; feeUsd: number | null };
+export type Event = { name: string; date: string; venue: string; distanceMiles: number; sourceUrl: string; vendorStatus: string; feeUsd: number | null;
+  attendance?: number | null; vendorCount?: number | null; reportedVendorSalesUsd?: number | null; earningsSourceUrl?: string | null; checkedAt?: string;
+};
 export class SearchError extends Error {
   constructor(public status: number, public code: string, message: string, public providerStatus?: number) { super(message); }
 }
@@ -32,8 +38,8 @@ export function distanceMiles(a: Point, b: Point): number {
   const s = Math.sin((b.latitude - a.latitude) * rad / 2) ** 2 + Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin((b.longitude - a.longitude) * rad / 2) ** 2;
   return 3958.7613 * 2 * Math.asin(Math.sqrt(Math.min(1, s)));
 }
-const normalize = (s: string) => s.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
-const quoted = (source: Source, evidence: unknown): evidence is string => typeof evidence === 'string' && evidence.trim().length >= 8 && normalize(source.text).includes(normalize(evidence));
+export const normalize = (s: string) => s.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
+export const quoted = (source: Source, evidence: unknown): evidence is string => typeof evidence === 'string' && evidence.trim().length >= 8 && normalize(source.text).includes(normalize(evidence));
 const months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 export function validDate(date: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;

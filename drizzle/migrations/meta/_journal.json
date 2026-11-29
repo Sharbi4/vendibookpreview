@@ -379,6 +379,34 @@
       "when": 1795995695750,
       "tag": "0053_owner_university_community_feed",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795995872167,
+      "tag": "0054_owner_university_community_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1795996077360,
+      "tag": "0055_activate_owner_events_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1795996107585,
+      "tag": "0056_community_content_and_budget_safety",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1795996424615,
+      "tag": "0057_community_auth_lifecycle_guard",
+      "breakpoints": true
     }
   ]
 }
