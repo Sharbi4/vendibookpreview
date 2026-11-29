@@ -578,6 +578,7 @@ const AnimatedRoutes = () => {
           <Route path="/california-privacy" element={<PageTransition><CaliforniaPrivacy /></PageTransition>} />
           
           {/* Tools - /tools is the canonical hub */}
+          <Route path="/food-truck-union" element={<OwnerUniversity />} />
           <Route path="/food-truck-owner-university" element={<OwnerUniversity />} />
           <Route path="/build-studio" element={<BuildStudio />} />
           <Route path="/tools" element={<PageTransition><ToolsIndex /></PageTransition>} />
