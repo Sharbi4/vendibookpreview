@@ -92,8 +92,6 @@ textarea.vc-input { height: auto; min-height: 120px; padding: 12px 14px; resize:
 .vc-btn.is-dark::before { background: var(--vc-orange); }
 
 .vc-meeting { padding: 0 0 72px; }
-.vc-meeting-frame { margin-top: 24px; border: 1px solid var(--vc-line); border-radius: 22px; overflow: hidden; background: #fff; }
-.vc-meeting-frame iframe { width: 100%; height: 720px; border: 0; display: block; }
 .vc-meeting-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
 .vc-meeting-head h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 500; letter-spacing: -.05em; line-height: 1.1; margin-top: 12px; }
 .vc-meeting-head p { color: var(--vc-muted); font-size: 15px; line-height: 1.7; max-width: 520px; margin-top: 8px; }
@@ -111,7 +109,6 @@ textarea.vc-input { height: auto; min-height: 120px; padding: 12px 14px; resize:
   .vc-panel { padding: 22px; border-radius: 18px; }
   .vc-row { grid-template-columns: 1fr; }
   .vc-promise { grid-template-columns: 1fr; gap: 22px; }
-  .vc-meeting-frame iframe { height: 760px; }
 }
 @media (prefers-reduced-motion: reduce) { .vb-contact *, .vb-contact *::before, .vb-contact *::after { animation: none !important; transition: none !important; } }
 

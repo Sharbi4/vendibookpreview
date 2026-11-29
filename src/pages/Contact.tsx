@@ -11,11 +11,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { invokeEdge } from '@/lib/edge/invokeFunction';
 import { startAllison } from '@/lib/atlas/allisonConfig';
 import { instantAnswers } from '@/lib/support/instantAnswers';
-import { CUSTOMER_SUCCESS_MEETING_URL, SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_E164, SUPPORT_EMAIL } from '@/lib/support/contactConfig';
+import { SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_E164, SUPPORT_EMAIL } from '@/lib/support/contactConfig';
 import { followUpDueAt, formatEt, inFollowUpHours } from '../../supabase/functions/_shared/followUpWindow';
 import { trackFormSubmit } from '@/lib/analytics';
 import { trackFormSubmitConversion } from '@/lib/gtagConversions';
 import TextUsNow from '@/components/contact/TextUsNow';
+import MeetingRequestDialog from '@/components/contact/MeetingRequestDialog';
 import './contact.css';
 
 type Way = 'phone' | 'text' | 'email';
@@ -49,6 +50,11 @@ export default function Contact() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState<Saved | null>(null);
+  const [meetingOpen, setMeetingOpen] = useState(false);
+
+  useEffect(() => {
+    if (window.location.hash === '#meeting') setMeetingOpen(true);
+  }, []);
 
   // Signed-in members: they have an account and we know their email.
   useEffect(() => {
@@ -105,8 +111,6 @@ export default function Contact() {
     setSaved(data);
   };
 
-  const meetingFallback = () => startAllison('text', 'I’d like to book the 30-minute Customer Success Meeting with the Vendibook team.');
-
   return (
     <div className="vb-contact min-h-screen flex flex-col">
       <SEO
@@ -148,12 +152,12 @@ export default function Contact() {
               <p>Prefer texting? Send us a message any time and get help right in your messages.</p>
               <span className="vc-card-go">Send a text <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
             </a>
-            <a className="vc-card" href="#meeting">
+            <button type="button" className="vc-card" onClick={() => setMeetingOpen(true)}>
               <span className="vc-card-icon"><CalendarClock className="h-5 w-5" aria-hidden="true" /></span>
               <h3>Book a 30-minute meeting</h3>
-              <p>Pick a time for a Customer Success Meeting with our team to plan your purchase, listing or launch.</p>
-              <span className="vc-card-go">See times <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
-            </a>
+              <p>Pick a preferred time for a Customer Success Meeting with our team to plan your purchase, listing or launch.</p>
+              <span className="vc-card-go">Choose a time <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+            </button>
             <button type="button" className="vc-card" onClick={() => startAllison('voice')}>
               <span className="vc-card-icon"><Sparkles className="h-5 w-5" aria-hidden="true" /></span>
               <h3>Talk to Allison</h3>
@@ -297,23 +301,12 @@ export default function Contact() {
             <div>
               <p className="vc-eyebrow">Customer Success Meeting · 30 minutes</p>
               <h2 id="vc-meeting-title">Sit down with our team.</h2>
-              <p>Planning a purchase, a listing or your launch? Book 30 minutes with someone who has been there. Pick any open time.</p>
+              <p>Planning a purchase, a listing or your launch? Choose a preferred weekday and time. We’ll save your request and email you to confirm.</p>
             </div>
-            {!CUSTOMER_SUCCESS_MEETING_URL && (
-              <button type="button" className="vc-btn is-dark" onClick={meetingFallback}>
-                <CalendarClock className="h-4 w-4" aria-hidden="true" /> Find a time with Allison
-              </button>
-            )}
+            <button type="button" className="vc-btn is-dark" onClick={() => setMeetingOpen(true)}>
+              <CalendarClock className="h-4 w-4" aria-hidden="true" /> Choose a date &amp; time
+            </button>
           </div>
-          {CUSTOMER_SUCCESS_MEETING_URL && (
-            <div className="vc-meeting-frame">
-              <iframe
-                title="Book a 30-minute Customer Success Meeting"
-                src={`${CUSTOMER_SUCCESS_MEETING_URL}?hide_gdpr_banner=1&primary_color=ff5124${name ? `&name=${encodeURIComponent(name)}` : ''}${emailOk ? `&email=${encodeURIComponent(email.trim())}` : ''}`}
-                loading="lazy"
-              />
-            </div>
-          )}
         </section>
 
         <section className="vc-wrap vc-promise" aria-label="Our promise">
@@ -333,6 +326,13 @@ export default function Contact() {
         </section>
       </main>
 
+      <MeetingRequestDialog
+        open={meetingOpen}
+        onOpenChange={setMeetingOpen}
+        initialName={name}
+        initialEmail={email}
+        initialPhone={phone}
+      />
       <Footer />
     </div>
   );

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [done] Contact meeting popup: built-in weekday/time selector, name/email/phone/topic/details capture, saved private request and notification to calendar@updates.vendibook.com; no Calendly dependency. Internal end-to-end request VB-46C925D5 saved and email logged sent; 35 support tests and desktop/mobile preview checks pass. Backend deployed; frontend needs Publish.
+
 - [done] Nov 26 article (permit delays → rent start) in preview with log; awaits owner Publish with Nov 24/25.
 
 - [done] Charlotte 2024 food trailer (3b6f1f77) featured free until 2026-12-07 (hourly expiry job ends it); branded email with 3.7x views highlight sent to the seller.
@@ -75,7 +77,7 @@
 - [x] Facebook tracking for paid rental bookings (consent-gated) — needs publish
 - [ ] Renter ads campaign (Meta): wording, images, budget, create paused
 
-- [ ] Calendly link in financing email + Contact page (blocked: real URL not provided)
+- [done] Financing/contact meeting links use the built-in request popup; no Calendly URL or authorization is required.
 - [x] Read-only diagnosis: inbound Atlas transfer_to_support 0ms failure (no edits)
 
 - [~] (PricePilot success path blocked: no non-customer Pro test account) Safe end-to-end backend checks of deployed PricePilot appraisal and PermitPath research/save (no Dennis login, no customer data); fix gaps
