@@ -68,6 +68,12 @@ export function matchesProduct(row: SubscriptionRow | null, product: Subscriptio
   return PRO_SLUGS.has(key) || key.endsWith('_pro');
 }
 
+export function resolveSubscriptionProvider(sub: SubscriptionRow | null): SubscriptionProvider {
+  if (sub?.payment_provider === 'square') return 'square';
+  if (sub?.payment_provider === 'paypal' || sub?.paypal_subscription_id) return 'paypal';
+  return sub?.stripe_subscription_id ? 'legacy' : 'none';
+}
+
 /**
  * @param product Which recurring product this surface manages. Defaults to
  * Vendibook Pro so a future PermitPath Plus row can never replace the Pro row
@@ -100,12 +106,7 @@ export function useSubscriptionManagement(product: SubscriptionProduct = 'pro') 
 
   const sub = query.data ?? null;
 
-  const provider: SubscriptionProvider =
-    sub?.payment_provider === 'square' ? 'square' : sub?.payment_provider === 'paypal' || sub?.paypal_subscription_id
-      ? 'paypal'
-      : sub?.stripe_subscription_id
-      ? 'legacy'
-      : 'none';
+  const provider = resolveSubscriptionProvider(sub);
 
   const hasSubscription =
     provider !== 'none' && (sub?.status ?? 'canceled') !== 'canceled';

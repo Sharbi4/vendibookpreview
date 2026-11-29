@@ -7,9 +7,9 @@
  *
  * No money logic lives here:
  *   - price/cadence come from the monetization catalog (`useCatalogPrice`)
- *   - status/dates come from `host_subscriptions` (PayPal webhook mirror)
+ *   - status/dates come from the provider-verified subscription mirror
  *   - cancellation reuses the existing `useSubscriptionManagement().cancel`
- *     (PayPal lifecycle) — there is no second cancellation path.
+ *     (provider-aware lifecycle) — there is no second cancellation path.
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -137,7 +137,7 @@ const MembershipCard = () => {
           </span>
           {status && !isPastDue && (
             <p className="mt-1.5 text-[12px] text-muted-foreground">
-              Billed monthly via PayPal
+              {provider === 'square' ? 'Billed via Square' : provider === 'paypal' ? 'Billed via PayPal' : 'Billing managed by support'}
             </p>
           )}
         </div>
@@ -180,8 +180,7 @@ const MembershipCard = () => {
         <div className="mt-5 flex gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           <p className="text-[13.5px] text-amber-800">
-            We couldn&apos;t collect your last payment. Update your funding source in PayPal to keep
-            Pro benefits active.
+            We couldn&apos;t collect your last payment. {provider === 'paypal' ? 'Update your funding source in PayPal' : 'Contact support to update your payment method'} to keep Pro benefits active.
           </p>
         </div>
       )}

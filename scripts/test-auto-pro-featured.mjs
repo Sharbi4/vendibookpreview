@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 const db=new PGlite();
 await db.exec(`
@@ -23,6 +23,11 @@ create trigger protect_featured before update on listings for each row execute f
 insert into monetization_products(slug,promo_type,duration_days) values('boost-featured-30','featured_30',30);
 `);
 await db.exec(readFileSync('supabase/migrations/20261030180000_auto_pro_featured.sql','utf8'));
+// Optional staged SQL permits regression testing before the live migration.
+const renewal = process.argv[2] ?? readdirSync('drizzle/migrations').filter(f=>f.endsWith('_pro_featured_renewal.sql')).sort().at(-1);
+if (!renewal) throw new Error('Pro Featured renewal migration is missing');
+await db.exec(`CREATE FUNCTION public.test_clock() RETURNS timestamptz LANGUAGE sql AS $$ SELECT coalesce(nullif(current_setting('test.now',true), '')::timestamptz, transaction_timestamp()) $$`);
+await db.exec(readFileSync(process.argv[2] ? renewal : 'drizzle/migrations/'+renewal,'utf8').replaceAll('now()', 'public.test_clock()'));
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const q=async(s,a=[])=>(await db.query(s,a)).rows;
 const count=async(t)=>(await q(`select count(*)::int n from ${t}`))[0].n;
@@ -85,5 +90,35 @@ await test('failed fulfillment rolls back credit and subscription activation tog
 });
 await test('anonymous and authenticated callers cannot invoke privileged activation',async()=>{
  for(const role of ['anon','authenticated']){await db.exec(`savepoint acl; set local role ${role}`);await assert.rejects(()=>q('select activate_pro_featured($1)',[id(1)]),/permission denied/);await db.exec('rollback to savepoint acl');}
+});
+await test('Dennis paid renewal covers Dec 29 on his existing listing without duplicates',async()=>{
+ const user='8e508a7f-ce03-4b6f-af4c-1aa97e7fd4f6', item='5a307919-1547-494a-b690-1a3018dba8e8';
+ await db.exec(`SET LOCAL test.now='2026-11-29T19:46:00Z'`);
+ await q("insert into host_subscriptions(user_id,tier,status,current_period_end,created_at) values($1,'pro','active','2026-11-29T23:59:59Z','2026-10-29T18:52:39Z')",[user]);
+ await q("update pro_boost_credits set status='used',listing_id=$2 where user_id=$1 and period_end='2026-11-29T23:59:59Z'",[user,item]);
+ await db.exec(`select set_config('request.jwt.claims','{"role":"service_role"}',true)`);
+ await q("insert into listings(id,host_id,status,published_at,featured_enabled,featured_source,featured_expires_at) values($1,$2,'published','2026-10-29T18:42:21Z',true,'pro','2026-11-30T00:00:08.218626Z')",[item,user]);
+ // A newer unfeatured listing must not steal the renewal's selected scope.
+ await q("insert into listings(host_id,status,published_at) values($1,'published','2026-11-29T19:00:00Z')",[user]);
+ await q("update host_subscriptions set current_period_end='2026-12-29T23:59:59Z' where user_id=$1",[user]);
+ const [row]=await q("select to_char(featured_expires_at at time zone 'UTC','YYYY-MM-DD HH24:MI:SS') expires from listings where id=$1",[item]);
+ assert.equal(row.expires,'2026-12-29 23:59:59');
+ assert.equal((await q('select amount_cents from monetization_purchases'))[0].amount_cents,0);
+ assert.equal((await q('select listing_id from monetization_purchases'))[0].listing_id,item);
+ await q('select activate_pro_featured($1)',[user]);
+ assert.equal(await count('monetization_purchases'),1);assert.equal(await count('listing_promotions'),1);
+ assert.equal((await q("select count(*)::int n from pro_boost_credits where user_id=$1 and period_end='2026-12-29T23:59:59Z' and status='used'",[user]))[0].n,1);
+});
+await test('late activation cannot extend beyond the paid-through date',async()=>{
+ await listing();await member();
+ const [row]=await q('select l.featured_expires_at <= s.current_period_end capped from listings l join host_subscriptions s on s.user_id=l.host_id');
+ assert.equal(row.capped,true);
+});
+await test('annual Pro still grants only one 30-day boost, not annual Featured',async()=>{
+ await listing();await q("insert into host_subscriptions(user_id,tier,status,current_period_end) values($1,'vendibook_pro_annual','active',now()+interval '1 year')",[id(1)]);
+ const [row]=await q("select access_ends_at=access_starts_at+interval '30 days' thirty_days from monetization_purchases");assert.equal(row.thirty_days,true);
+});
+await test('future credits cannot activate a new unfeatured listing early',async()=>{
+ await member();await q("update pro_boost_credits set period_start=now()+interval '4 hours'");await listing();assert.equal(await count('monetization_purchases'),0);
 });
 console.log(`${n} database scenarios passed`);await db.close();

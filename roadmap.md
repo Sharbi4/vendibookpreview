@@ -105,3 +105,6 @@
 - [done] Stale 10.9% "Pro host fee" copy corrected to 12.9% in the three places the owner approved: host explainer (where /become-a-host lands, 2 spots), Fee Breakdown help article (2 lines), and the homepage seller note. Verified live in preview: /how-it-works-host, /become-a-host and /help/payout-timing-fees show 12.9% and no 10.9%; new test src/test/payments/hostFeeCopy.test.ts (6 tests) guards it. Note: HomeExplainer.tsx is not imported anywhere — its copy was corrected but it renders nowhere. Needs Publish.
 
 - [ ] Support email migration: website/mail defaults, private incoming routing, fixture verification and deployment/configuration report.
+
+- [done] Dennis Scott: live Square $79 renewal verified; existing included credit applied through Dec 29 2026 23:59:59 UTC, same active promotion, one $0 purchase. Early-renewal synchronization corrected; 34 tests pass. BuyerMatch included, existing campaign pending activation; no outreach or email. Billing provider label corrected in preview (needs Publish).
+- [open] Dennis signed-in dashboard verification — blocked because customer-session approval is unavailable; database entitlement/ownership and dashboard rules verified without impersonation.
