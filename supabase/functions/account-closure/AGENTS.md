@@ -1,0 +1,2 @@
+- Use hosted Auth OTPs, bind verification to the signed-in member and private request, and gate the existing closure RPC server-side; why: client confirmation alone cannot prove account ownership.
+- Preserve the existing transaction and membership blockers; closing an account must not cancel or erase financial obligations.

@@ -19,7 +19,10 @@ function loadJournal():Journal {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || 'null');
     if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-      return Object.fromEntries(Object.entries(saved).filter(([id,entry])=>studios.some(s=>s.id===id) && entry && typeof entry==='object' && 'step' in entry && Number.isInteger(entry.step) && Number(entry.step)>=0 && Number(entry.step)<screens.length));
+      return Object.fromEntries(Object.entries(saved).filter((pair): pair is [string, RecordEntry] => {
+        const [id, entry] = pair;
+        return studios.some(s=>s.id===id) && !!entry && typeof entry==='object' && 'step' in entry && typeof entry.step==='number' && Number.isInteger(entry.step) && entry.step>=0 && entry.step<screens.length;
+      }));
     }
     const old = JSON.parse(localStorage.getItem('vendibook.owner-university.v1') || '[]');
     const journal:Journal = {};

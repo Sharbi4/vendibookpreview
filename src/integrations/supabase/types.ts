@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_closure_requests: {
+        Row: {
+          attempts: number
+          channel: string
+          comments: string
+          consumed_at: string | null
+          email: string
+          expires_at: string
+          phone: string | null
+          reason: string
+          request_id: string
+          send_count: number
+          started_at: string
+          user_id: string
+          verified_at: string | null
+          window_started_at: string
+        }
+        Insert: {
+          attempts?: number
+          channel: string
+          comments?: string
+          consumed_at?: string | null
+          email: string
+          expires_at?: string
+          phone?: string | null
+          reason: string
+          request_id?: string
+          send_count?: number
+          started_at?: string
+          user_id: string
+          verified_at?: string | null
+          window_started_at?: string
+        }
+        Update: {
+          attempts?: number
+          channel?: string
+          comments?: string
+          consumed_at?: string | null
+          email?: string
+          expires_at?: string
+          phone?: string | null
+          reason?: string
+          request_id?: string
+          send_count?: number
+          started_at?: string
+          user_id?: string
+          verified_at?: string | null
+          window_started_at?: string
+        }
+        Relationships: []
+      }
       account_closures: {
         Row: {
           closed_at: string
@@ -16299,6 +16350,10 @@ export type Database = {
         }
         Returns: Json
       }
+      claim_account_closure_attempt: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
       claim_commerce_emails: {
         Args: { _actor?: string; _token: string }
         Returns: {
@@ -16337,6 +16392,10 @@ export type Database = {
         Returns: boolean
       }
       close_my_account: { Args: { confirmation: string }; Returns: Json }
+      close_my_account_unverified_internal: {
+        Args: { confirmation: string }
+        Returns: Json
+      }
       commerce_admin_cancel: {
         Args: { _actor: string; _reason: string; _request: string }
         Returns: undefined
@@ -17351,6 +17410,17 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      start_account_closure_request: {
+        Args: {
+          p_channel: string
+          p_comments: string
+          p_email: string
+          p_phone: string
+          p_reason: string
+          p_user_id: string
+        }
+        Returns: string
       }
       strip_contact_details: {
         Args: { t: string }

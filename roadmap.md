@@ -1,7 +1,8 @@
 # Roadmap
 
 - [open] Backend-only owner-university-events: endpoint deployed, signed-out 401 and signed-in invalid-radius 400 verified; 38 fixture/database tests pass. Valid city/coordinate searches fail closed with 503 until owner confirms custom one/minute, six/member/day, 100/global/day limits and the prepared budget migration is applied. Live organizer research success remains unverified. No frontend changes or publication.
-- [open] Verified account closure and Atlas/Allison support updates: code-edit permission approved; deferred by the owner's backend-only event-finder request.
+- [done] Verified account closure: confirmation overlay captures reason/comments and typed account email; hosted one-use code via email or consent-guarded verified phone, automatic closure after verification, existing transaction/billing safeguards retained. Private feedback/support notices and closure receipt included. Backend and two migrations deployed; 69 support tests pass, signed-in desktop/mobile and live 401/wrong-email/direct-bypass checks pass. Complete closure tested with fixtures only; no customer accounts closed or messages sent. Frontend needs Publish.
+- [open] Atlas/Allison live support guidance updates — separate earlier request; not part of this account-closure change.
 
 - [done] Secure owner SMS relay: server-only config ending 1113 remains disabled/unverified; verification-gated alerts, exact 24-hour references, signed-only commands, consent guard, audit/dedup/rate limits and admin toggle implemented. 52 fixture tests pass; signed-in desktop/mobile checks pass; backend deployed. No real SMS, voice/routing changes or new Twilio console webhook required. Frontend needs Publish; activation requires owner code verification then enable.
 

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Camera, Loader2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import CloseAccountDialog from '@/components/account/CloseAccountDialog';
 import WorkspaceShell from '@/components/workspace/WorkspaceShell';
 import { PageHeader, StatusPill, ws, type StatusTone } from '@/components/workspace/ui';
 import { useAuth } from '@/contexts/AuthContext';
@@ -382,7 +382,7 @@ export default function WorkspaceAccount() {
                     />
                     <SettingsRow
                       label="Close account"
-                      value="Request account closure from our support team."
+                      value="Close your account after email or text verification."
                       muted
                       action={{ label: 'Close account', onClick: () => setOpenCloseAccount(true) }}
                     />
@@ -394,28 +394,13 @@ export default function WorkspaceAccount() {
         </div>
       </div>
 
-      <Dialog open={openCloseAccount} onOpenChange={setOpenCloseAccount}>
-        <DialogContent className="sale-light commerce-readable sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Request account closure</DialogTitle>
-            <DialogDescription className="text-[#57514b]">
-              Email support from the address on your account. We’ll confirm your request and review any open bookings, sales, payouts, or subscriptions before closing your account.
-            </DialogDescription>
-          </DialogHeader>
-          <p className="text-sm text-[#57514b]">Transaction records may need to be retained. Opening this email does not close your account or cancel a subscription.</p>
-          <p className="text-sm">Account email: <strong>{user?.email || row.email}</strong></p>
-          <DialogFooter className="gap-2.5 sm:gap-2.5">
-            <button type="button" className={ws.secondary} onClick={() => setOpenCloseAccount(false)}>Keep my account</button>
-            <a
-              className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-[#1C1B1A] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#33302C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C1B1A]"
-              href={`mailto:support@updates.vendibook.com?subject=${encodeURIComponent('Vendibook account closure request')}&body=${encodeURIComponent('Hello Vendibook Support,\n\nPlease close my Vendibook account associated with ' + (user?.email || row.email) + '. Please let me know if any open transactions or subscriptions need attention.\n\nThank you.')}`}
-            >
-              Email closure request
-            </a>
-          </DialogFooter>
-          <p className="text-xs text-[#57514b]">If your email app doesn’t open, email support@updates.vendibook.com from your account address.</p>
-        </DialogContent>
-      </Dialog>
+      <CloseAccountDialog open={openCloseAccount} onOpenChange={setOpenCloseAccount} onClosed={async () => {
+        setOpenCloseAccount(false);
+        queryClient.clear();
+        try { await signOut(); } catch { /* Closure already revoked the session. */ }
+        toast({ title: 'Your account is closed', description: 'Thank you for sharing your feedback.' });
+        navigate('/', { replace: true });
+      }} />
 
       {user && (
         <>

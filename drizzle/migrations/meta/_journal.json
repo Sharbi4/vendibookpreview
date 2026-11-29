@@ -351,6 +351,20 @@
       "when": 1795992303104,
       "tag": "0049_index_owner_sms_relay_ticket",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795994686772,
+      "tag": "0050_verified_account_closure",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795994880810,
+      "tag": "0051_restrict_closure_proof_access",
+      "breakpoints": true
     }
   ]
 }
