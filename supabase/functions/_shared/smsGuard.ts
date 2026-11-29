@@ -129,6 +129,10 @@ export async function sendGuardedSms(input: GuardedSendInput): Promise<GuardResu
     .eq('phone_e164', phoneE164)
     .maybeSingle();
   const prefOk = Boolean(pref && pref.transactional_status === 'opted_in' && pref.phone_verified_at);
+  // A verification text is the step that proves phone ownership. It still
+  // requires explicit opted-in consent; all other categories require the
+  // already-verified preference above.
+  const verificationPrefOk = input.category === 'verification' && pref?.transactional_status === 'opted_in';
   let inbound: { id: string; created_at: string } | null = null;
   if (!prefOk && input.category === 'customer_care' && pref?.transactional_status !== 'opted_out') {
     const since = new Date(Date.now() - INBOUND_REPLY_DAYS * 86_400_000).toISOString();
@@ -157,7 +161,7 @@ export async function sendGuardedSms(input: GuardedSendInput): Promise<GuardResu
       .maybeSingle();
     callbackTicket = data ?? null;
   }
-  if (!prefOk && !inbound && !callbackTicket) {
+  if (!prefOk && !verificationPrefOk && !inbound && !callbackTicket) {
     const logId = await logBlocked(db, input, phoneE164, 'no_active_consent');
     return { ok: false, reason: 'no_active_consent', logId };
   }
@@ -194,7 +198,14 @@ export async function sendGuardedSms(input: GuardedSendInput): Promise<GuardResu
         phone_verified_at: pref.phone_verified_at,
         checked_at: new Date().toISOString(),
       }
-    : inbound
+    : verificationPrefOk && pref
+      ? {
+          preference_id: pref.id,
+          transactional_status: pref.transactional_status,
+          phone_verification_pending: true,
+          checked_at: new Date().toISOString(),
+        }
+      : inbound
       ? { inbound_conversation_message_id: inbound.id, last_inbound_at: inbound.created_at, checked_at: new Date().toISOString() }
       : { callback_request_ticket_id: callbackTicket!.id, callback_requested_at: callbackTicket!.created_at, sent_by: 'admin_console', checked_at: new Date().toISOString() };
 

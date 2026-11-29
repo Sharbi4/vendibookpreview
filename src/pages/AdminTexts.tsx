@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import AdminSectionNav from "@/components/admin/AdminSectionNav";
+import OwnerSmsRelayCard from "@/components/admin/OwnerSmsRelayCard";
 import SEO from "@/components/SEO";
 import { invokeEdge } from "@/lib/edge/invokeFunction";
 import { cn } from "@/lib/utils";
@@ -116,7 +117,11 @@ const AdminTexts = () => {
       </div>
       {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
 
-      <div className="mt-6 grid gap-4 md:grid-cols-[340px_1fr]">
+      <div className="mt-6">
+        <OwnerSmsRelayCard />
+      </div>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-[340px_1fr]">
         <div>
           <div className="relative mb-3">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

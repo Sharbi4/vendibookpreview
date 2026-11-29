@@ -13222,6 +13222,128 @@ export type Database = {
         }
         Relationships: []
       }
+      sms_owner_relay_config: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          owner_number_verified: boolean
+          owner_phone_e164: string
+          updated_at: string
+          updated_by: string | null
+          verification_attempts: number
+          verification_code_hash: string | null
+          verification_expires_at: string | null
+          verification_sent_at: string | null
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          owner_number_verified?: boolean
+          owner_phone_e164: string
+          updated_at?: string
+          updated_by?: string | null
+          verification_attempts?: number
+          verification_code_hash?: string | null
+          verification_expires_at?: string | null
+          verification_sent_at?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          owner_number_verified?: boolean
+          owner_phone_e164?: string
+          updated_at?: string
+          updated_by?: string | null
+          verification_attempts?: number
+          verification_code_hash?: string | null
+          verification_expires_at?: string | null
+          verification_sent_at?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
+      sms_owner_relay_conversations: {
+        Row: {
+          created_at: string
+          customer_phone_e164: string
+          expires_at: string
+          id: string
+          inbound_message_sid: string
+          last_reply_at: string | null
+          reference: string
+          support_ticket_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          customer_phone_e164: string
+          expires_at: string
+          id?: string
+          inbound_message_sid: string
+          last_reply_at?: string | null
+          reference: string
+          support_ticket_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          customer_phone_e164?: string
+          expires_at?: string
+          id?: string
+          inbound_message_sid?: string
+          last_reply_at?: string | null
+          reference?: string
+          support_ticket_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sms_owner_relay_conversations_support_ticket_id_fkey"
+            columns: ["support_ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sms_owner_relay_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          detail: string | null
+          event_type: string
+          id: string
+          provider_message_sid: string | null
+          reference: string | null
+          status: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          detail?: string | null
+          event_type: string
+          id?: string
+          provider_message_sid?: string | null
+          reference?: string | null
+          status: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          detail?: string | null
+          event_type?: string
+          id?: string
+          provider_message_sid?: string | null
+          reference?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       sms_preferences: {
         Row: {
           consent_source: string | null

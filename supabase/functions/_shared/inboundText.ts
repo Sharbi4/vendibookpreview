@@ -16,6 +16,7 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { classifyKeyword, normalizeNanpToE164, SMS_POLICY_VERSION, SMS_TEMPLATES } from './smsConsent.ts';
 import { routeSupportText } from './supportTexts.ts';
+import { getOwnerRelayConfig, processOwnerRelayCommand, recordRelayEvent, relayIsActive } from './ownerSmsRelay.ts';
 
 export interface InboundResult {
   /** false when this MessageSid was already handled. */
@@ -29,13 +30,23 @@ export async function processInboundText(
   supabase: SupabaseClient,
   params: Record<string, string>,
   receivedAt = new Date(),
+  options: { allowOwnerRelay?: boolean } = {},
 ): Promise<InboundResult> {
   const from = normalizeNanpToE164(params.From) ?? String(params.From ?? '');
   const to = String(params.To ?? '');
   const body = String(params.Body ?? '').trim();
   const sid = String(params.MessageSid ?? '');
   const kind = classifyKeyword(body);
-  const action = kind === 'opt_out' ? 'opt_out' : kind === 'opt_in' ? 'opt_in' : kind === 'help' ? 'help' : 'support_text';
+  const standardAction = kind === 'opt_out' ? 'opt_out' : kind === 'opt_in' ? 'opt_in' : kind === 'help' ? 'help' : 'support_text';
+  let action = standardAction;
+  let ownerCommand = false;
+  if (standardAction === 'support_text') {
+    const ownerConfig = await getOwnerRelayConfig(supabase);
+    if (ownerConfig?.owner_phone_e164 === from) {
+      ownerCommand = true;
+      action = options.allowOwnerRelay && relayIsActive(ownerConfig) ? 'owner_relay_command' : 'owner_relay_blocked';
+    }
+  }
   const { data: verifiedPreference } = await supabase.from('sms_preferences')
     .select('user_id')
     .eq('phone_e164', from)
@@ -57,17 +68,29 @@ export async function processInboundText(
     throw new Error(`inbound text save failed: ${claimError.message}`);
   }
 
-  const { error: threadError } = await supabase.from('sms_thread_states').upsert({
-    phone_e164: from,
-    unread: action === 'support_text',
-    action_needed: action === 'support_text',
-    last_inbound_at: receivedAt.toISOString(),
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'phone_e164' });
-  if (threadError) console.error('[inboundText] thread state update failed', threadError.message);
+  if (!ownerCommand) {
+    const { error: threadError } = await supabase.from('sms_thread_states').upsert({
+      phone_e164: from,
+      unread: action === 'support_text',
+      action_needed: action === 'support_text',
+      last_inbound_at: receivedAt.toISOString(),
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'phone_e164' });
+    if (threadError) console.error('[inboundText] thread state update failed', threadError.message);
+  }
 
   let reply: string | null = null;
-  if (action === 'opt_out') {
+  if (ownerCommand) {
+    if (action === 'owner_relay_command') {
+      await processOwnerRelayCommand(supabase, { from, body, messageSid: sid || saved?.id || crypto.randomUUID() }, receivedAt);
+    } else {
+      await recordRelayEvent(supabase, {
+        eventType: 'owner_command',
+        providerMessageSid: sid || saved?.id || null,
+        status: options.allowOwnerRelay ? 'blocked_unverified' : 'blocked_signature_required',
+      });
+    }
+  } else if (action === 'opt_out') {
     await supabase.from('sms_suppressions').insert({
       phone_e164: from,
       sender_or_program: 'vendibook_transactional',
@@ -120,7 +143,7 @@ export async function processInboundText(
     try {
       reply = await routeSupportText(
         supabase,
-        { from, body, media: Number(params.NumMedia ?? 0) || 0, inboundId: saved?.id ?? null },
+        { from, body, media: Number(params.NumMedia ?? 0) || 0, inboundId: saved?.id ?? null, messageSid: sid || null },
         receivedAt,
       );
     } catch (e) {

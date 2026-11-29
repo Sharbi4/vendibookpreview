@@ -69,6 +69,11 @@ function load(env: Record<string, string> = {}, emailDue = true) {
     invokeTransactionalEmail: emails,
     checkRateLimit: async () => emailDue,
     sendGuardedSms: sms,
+    isSensitiveSmsBody: (body: unknown) => /\b(?:verification|authentication|login|security|one[- ]time)\s+code\b|\bpasscode\b/i.test(String(body ?? '')),
+    getOwnerRelayConfig: async () => null,
+    notifyOwnerRelay: vi.fn(),
+    relayIsActive: () => false,
+    normalizeNanpToE164: (value: string) => value,
     Intl, Date, Number, String, Math, JSON, Promise, encodeURIComponent, crypto: globalThis.crypto,
     console: { error: vi.fn(), warn: vi.fn() },
   };
@@ -108,5 +113,11 @@ describe('texts to the support line', () => {
     expect(t.sms).toHaveBeenCalledTimes(1);
     expect(t.sms.mock.calls[0][0]).toMatchObject({ recipientPhone: '+15205550000', category: 'customer_care' });
     expect(t.sms.mock.calls[0][0].body).toContain('(602) 555-1234: Need help with my payout');
+  });
+
+  it('never forwards verification codes through the legacy phone alert path', async () => {
+    const t = load({ ADMIN_SMS_FORWARD_TO: '+15205550000' });
+    await t.route('Your verification code is 123456');
+    expect(t.sms).not.toHaveBeenCalled();
   });
 });

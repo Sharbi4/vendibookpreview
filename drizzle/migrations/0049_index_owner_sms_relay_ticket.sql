@@ -1,0 +1,1 @@
+CREATE INDEX sms_owner_relay_conversations_ticket_idx ON public.sms_owner_relay_conversations(support_ticket_id);

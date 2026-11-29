@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
       return new Response('signed-ok', { status: 200 });
     }
 
-    const { reply } = await processInboundText(supabase, params);
+    const { reply } = await processInboundText(supabase, params, new Date(), { allowOwnerRelay: true });
     return twiml(reply);
   } catch (e) {
     console.error('twilio-inbound-webhook error:', e);

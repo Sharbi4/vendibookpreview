@@ -13,6 +13,9 @@ import { adminAlertEmails, adminNoticeKey } from './adminRecipients.ts';
 import { invokeTransactionalEmail } from './invokeTransactionalEmail.ts';
 import { checkRateLimit } from './rateLimit.ts';
 import { sendGuardedSms } from './smsGuard.ts';
+import { isSensitiveSmsBody } from './twilioReconciliation.ts';
+import { getOwnerRelayConfig, notifyOwnerRelay, relayIsActive } from './ownerSmsRelay.ts';
+import { normalizeNanpToE164 } from './smsConsent.ts';
 
 export const SUPPORT_TEXT_CATEGORY = 'text_message';
 const THREAD_DAYS = 7;
@@ -30,7 +33,7 @@ export function supportTextAck(now: Date): string {
 /** Records a support text and alerts the team. Returns the auto-reply, if any. */
 export async function routeSupportText(
   db: SupabaseClient,
-  msg: { from: string; body: string; media: number; inboundId: string | null },
+  msg: { from: string; body: string; media: number; inboundId: string | null; messageSid?: string | null },
   now = new Date(),
 ): Promise<string | null> {
   const display = displayPhone(msg.from);
@@ -122,19 +125,42 @@ export async function routeSupportText(
     }
   }
 
-  // Optional forward to the owners' phones (each number must have SMS consent).
-  const forwardTo = (Deno.env.get('ADMIN_SMS_FORWARD_TO') ?? '').split(',').map((n) => n.trim()).filter(Boolean);
-  for (const to of forwardTo) {
-    if (to.replace(/\D/g, '').endsWith(msg.from.replace(/\D/g, '').slice(-10))) continue;
-    const result = await sendGuardedSms({
-      recipientPhone: to,
-      category: 'customer_care',
-      templateId: 'support_text_forward',
-      businessPurpose: 'support_text_forward',
-      body: `Vendibook support text from ${display}: ${text}`.slice(0, 600),
-      idempotencyKey: `fwd-${msg.inboundId ?? now.getTime()}`.slice(0, 80),
-    });
-    if (!result.ok) console.warn('[supportTexts] forward not sent', result.reason);
+  let ownerConfig: Awaited<ReturnType<typeof getOwnerRelayConfig>> = null;
+  try {
+    ownerConfig = await getOwnerRelayConfig(db);
+  } catch (e) {
+    console.error('[supportTexts] owner relay config unavailable', e);
+  }
+
+  // Optional legacy forwards remain for other configured admins. The secured
+  // owner number is excluded until its verified relay is enabled, and no path
+  // forwards authentication/verification codes.
+  if (!isSensitiveSmsBody(text)) {
+    const forwardTo = (Deno.env.get('ADMIN_SMS_FORWARD_TO') ?? '').split(',').map((n) => n.trim()).filter(Boolean);
+    for (const to of forwardTo) {
+      if (to.replace(/\D/g, '').endsWith(msg.from.replace(/\D/g, '').slice(-10))) continue;
+      if (ownerConfig && normalizeNanpToE164(to) === ownerConfig.owner_phone_e164) continue;
+      const result = await sendGuardedSms({
+        recipientPhone: to,
+        category: 'customer_care',
+        templateId: 'support_text_forward',
+        businessPurpose: 'support_text_forward',
+        body: `Vendibook support text from ${display}: ${text}`.slice(0, 600),
+        idempotencyKey: `fwd-${msg.inboundId ?? now.getTime()}`.slice(0, 80),
+      });
+      if (!result.ok) console.warn('[supportTexts] forward not sent', result.reason);
+    }
+    if (ownerConfig && relayIsActive(ownerConfig)) {
+      const relayed = await notifyOwnerRelay(db, {
+        from: msg.from,
+        display,
+        body: text,
+        inboundId: msg.inboundId,
+        messageSid: msg.messageSid,
+        ticketId: ticket?.id ?? null,
+      }, now);
+      if (!relayed.sent && relayed.reason !== 'duplicate') console.warn('[supportTexts] owner relay not sent', relayed.reason);
+    }
   }
 
   return isNew ? supportTextAck(now) : null;

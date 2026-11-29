@@ -337,6 +337,20 @@
       "when": 1795989058880,
       "tag": "0047_secure_sms_inbox_reconciliation",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795992290932,
+      "tag": "0048_add_owner_sms_relay",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795992303104,
+      "tag": "0049_index_owner_sms_relay_ticket",
+      "breakpoints": true
     }
   ]
 }
