@@ -36,12 +36,19 @@ export async function processInboundText(
   const sid = String(params.MessageSid ?? '');
   const kind = classifyKeyword(body);
   const action = kind === 'opt_out' ? 'opt_out' : kind === 'opt_in' ? 'opt_in' : kind === 'help' ? 'help' : 'support_text';
+  const { data: verifiedPreference } = await supabase.from('sms_preferences')
+    .select('user_id')
+    .eq('phone_e164', from)
+    .not('user_id', 'is', null)
+    .not('phone_verified_at', 'is', null)
+    .maybeSingle();
 
   const { data: saved, error: claimError } = await supabase.from('sms_inbound_messages').insert({
     from_phone: from,
     to_phone: to,
     body,
     twilio_message_sid: sid || null,
+    matched_user_id: verifiedPreference?.user_id ?? null,
     action_taken: action,
     raw_payload: params,
   }).select('id').maybeSingle();
@@ -49,6 +56,15 @@ export async function processInboundText(
     if (claimError.code === '23505') return { processed: false, action, reply: null };
     throw new Error(`inbound text save failed: ${claimError.message}`);
   }
+
+  const { error: threadError } = await supabase.from('sms_thread_states').upsert({
+    phone_e164: from,
+    unread: action === 'support_text',
+    action_needed: action === 'support_text',
+    last_inbound_at: receivedAt.toISOString(),
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'phone_e164' });
+  if (threadError) console.error('[inboundText] thread state update failed', threadError.message);
 
   let reply: string | null = null;
   if (action === 'opt_out') {

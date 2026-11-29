@@ -19,40 +19,12 @@
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { processInboundText } from '../_shared/inboundText.ts';
+import { verifyTwilioSignature } from '../_shared/twilioSignature.ts';
 
 const TWILIO_AUTH_TOKEN = Deno.env.get('TWILIO_AUTH_TOKEN') ?? '';
 const SKIP_SIG_VERIFY =
   Deno.env.get('SMS_TEST_MODE') === 'true' ||
   Deno.env.get('TWILIO_SKIP_SIGNATURE_VERIFY') === 'true';
-
-async function hmacSha1Base64(key: string, message: string): Promise<string> {
-  const enc = new TextEncoder();
-  const cryptoKey = await crypto.subtle.importKey(
-    'raw',
-    enc.encode(key),
-    { name: 'HMAC', hash: 'SHA-1' },
-    false,
-    ['sign'],
-  );
-  const sig = await crypto.subtle.sign('HMAC', cryptoKey, enc.encode(message));
-  const bytes = new Uint8Array(sig);
-  let bin = '';
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin);
-}
-
-async function verifyTwilioSignature(
-  url: string,
-  params: Record<string, string>,
-  headerSig: string,
-): Promise<boolean> {
-  if (SKIP_SIG_VERIFY) return true;
-  if (!TWILIO_AUTH_TOKEN || !headerSig) return false;
-  const sortedKeys = Object.keys(params).sort();
-  const data = url + sortedKeys.map((k) => k + params[k]).join('');
-  const expected = await hmacSha1Base64(TWILIO_AUTH_TOKEN, data);
-  return expected === headerSig;
-}
 
 function twiml(reply: string | null): Response {
   const body = reply
@@ -83,8 +55,9 @@ Deno.serve(async (req) => {
     // Twilio signs the public URL; inside the edge runtime req.url can be the
     // internal one, so accept a signature over either.
     const publicUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/twilio-inbound-webhook`;
-    const valid = (await verifyTwilioSignature(req.url, params, sig))
-      || (req.url !== publicUrl && (await verifyTwilioSignature(publicUrl, params, sig)));
+    const valid = SKIP_SIG_VERIFY
+      || (await verifyTwilioSignature(TWILIO_AUTH_TOKEN, req.url, params, sig))
+      || (req.url !== publicUrl && (await verifyTwilioSignature(TWILIO_AUTH_TOKEN, publicUrl, params, sig)));
     if (!valid) {
       console.warn('twilio-inbound-webhook: invalid signature');
       return new Response('invalid signature', { status: 403 });

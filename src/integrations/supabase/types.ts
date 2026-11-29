@@ -13407,6 +13407,42 @@ export type Database = {
           },
         ]
       }
+      sms_thread_states: {
+        Row: {
+          action_needed: boolean
+          created_at: string
+          last_inbound_at: string | null
+          last_outbound_at: string | null
+          last_read_at: string | null
+          last_read_by: string | null
+          phone_e164: string
+          unread: boolean
+          updated_at: string
+        }
+        Insert: {
+          action_needed?: boolean
+          created_at?: string
+          last_inbound_at?: string | null
+          last_outbound_at?: string | null
+          last_read_at?: string | null
+          last_read_by?: string | null
+          phone_e164: string
+          unread?: boolean
+          updated_at?: string
+        }
+        Update: {
+          action_needed?: boolean
+          created_at?: string
+          last_inbound_at?: string | null
+          last_outbound_at?: string | null
+          last_read_at?: string | null
+          last_read_by?: string | null
+          phone_e164?: string
+          unread?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sms_verification_codes: {
         Row: {
           attempts: number
@@ -16423,6 +16459,7 @@ export type Database = {
       dispatch_native_push_jobs: { Args: never; Returns: undefined }
       dispatch_reddit_scheduled_posts: { Args: never; Returns: undefined }
       dispatch_square_reconcile: { Args: never; Returns: undefined }
+      dispatch_support_text_reconciliation: { Args: never; Returns: undefined }
       dispatch_support_text_sync: { Args: never; Returns: undefined }
       equipment_reservation_status: {
         Args: { _listings: string[] }

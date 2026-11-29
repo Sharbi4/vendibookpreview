@@ -18,6 +18,7 @@ import { getCaller, isAdminUser } from "../_shared/callerGuard.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { normalizeNanpToE164 } from "../_shared/smsConsent.ts";
 import { sendGuardedSms } from "../_shared/smsGuard.ts";
+import { isSensitiveSmsBody, smsActionNeeded } from "../_shared/twilioReconciliation.ts";
 import { PHONE_LINE_NUMBER_ID, PHONE_TOOL_SECRET_NAME, phoneLineAgent, phoneToolSecret } from "../_shared/phoneLine.ts";
 
 const corsHeaders = {
@@ -90,6 +91,62 @@ async function registerToolSecret() {
   return { ok: true, secret_id: data?.secret_id ?? existing?.secret_id ?? null, name: PHONE_TOOL_SECRET_NAME, updated: !!existing };
 }
 
+type SmsMetadata = {
+  customerName: string | null;
+  customerUserId: string | null;
+  listingId: string | null;
+  listingTitle: string | null;
+  bookingId: string | null;
+  bookingStatus: string | null;
+  ticket: { id: string; reference_code: string; status: string } | null;
+};
+
+/** Only verified phone ownership and explicit ticket relations create matches. */
+async function loadSmsMetadata(db: ReturnType<typeof createClient>, phones: string[]): Promise<Map<string, SmsMetadata>> {
+  const result = new Map<string, SmsMetadata>();
+  if (!phones.length) return result;
+  const [{ data: preferences }, { data: tickets }] = await Promise.all([
+    db.from('sms_preferences').select('phone_e164,user_id').in('phone_e164', phones)
+      .not('user_id', 'is', null).not('phone_verified_at', 'is', null),
+    db.from('support_tickets').select('id,reference_code,status,customer_name,callback_phone_e164,user_id,related_listing_id,related_booking_id')
+      .in('callback_phone_e164', phones).order('created_at', { ascending: false }).limit(500),
+  ]);
+  const userIds = [...new Set((preferences ?? []).map((row) => row.user_id).filter(Boolean))];
+  const { data: profiles } = userIds.length
+    ? await db.from('profiles').select('id,full_name,display_name,business_name').in('id', userIds)
+    : { data: [] };
+  const bookingIds = [...new Set((tickets ?? []).map((row) => row.related_booking_id).filter(Boolean))];
+  const { data: bookings } = bookingIds.length
+    ? await db.from('booking_requests').select('id,listing_id,status').in('id', bookingIds)
+    : { data: [] };
+  const listingIds = [...new Set([
+    ...(tickets ?? []).map((row) => row.related_listing_id),
+    ...(bookings ?? []).map((row) => row.listing_id),
+  ].filter(Boolean))];
+  const { data: listings } = listingIds.length
+    ? await db.from('listings').select('id,title').in('id', listingIds)
+    : { data: [] };
+
+  for (const phone of phones) {
+    const preference = (preferences ?? []).find((row) => row.phone_e164 === phone);
+    const profile = (profiles ?? []).find((row) => row.id === preference?.user_id);
+    const ticket = (tickets ?? []).find((row) => row.callback_phone_e164 === phone) ?? null;
+    const booking = (bookings ?? []).find((row) => row.id === ticket?.related_booking_id) ?? null;
+    const listingId = ticket?.related_listing_id ?? booking?.listing_id ?? null;
+    const listing = (listings ?? []).find((row) => row.id === listingId);
+    result.set(phone, {
+      customerName: profile?.full_name || profile?.display_name || profile?.business_name || ticket?.customer_name || null,
+      customerUserId: preference?.user_id ?? null,
+      listingId,
+      listingTitle: listing?.title ?? null,
+      bookingId: booking?.id ?? null,
+      bookingStatus: booking?.status ?? null,
+      ticket: ticket ? { id: ticket.id, reference_code: ticket.reference_code, status: ticket.status } : null,
+    });
+  }
+  return result;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -114,64 +171,126 @@ Deno.serve(async (req) => {
       auth: { persistSession: false },
     });
 
-    // Admin → Texts: conversations with people who text the support line.
+    // Admin → Texts: private, searchable conversations from the existing logs.
     if (body.action === "texts_inbox") {
-      const { data: rows } = await db.from("sms_inbound_messages")
-        .select("from_phone, body, created_at, action_taken")
-        .eq("action_taken", "support_text")
-        .order("created_at", { ascending: false })
-        .limit(500);
-      const threads = new Map<string, { phone: string; last_text: string; last_at: string; count: number }>();
-      for (const r of rows ?? []) {
-        const t = threads.get(r.from_phone);
-        if (t) t.count += 1;
-        else threads.set(r.from_phone, { phone: r.from_phone, last_text: String(r.body ?? "").slice(0, 160), last_at: r.created_at, count: 1 });
-      }
-      // Team replies, including conversations the team started (e.g. after a callback request).
-      const { data: replies } = await db.from("sms_message_log_v2")
-        .select("recipient_phone_e164, created_at, template_variables")
-        .eq("template_id", "support_reply_freeform").eq("send_status", "sent")
-        .order("created_at", { ascending: false }).limit(500);
-      const lastReply = new Map<string, string>();
-      for (const r of replies ?? []) {
-        if (lastReply.has(r.recipient_phone_e164)) continue;
-        lastReply.set(r.recipient_phone_e164, r.created_at);
-        if (!threads.has(r.recipient_phone_e164)) {
-          const text = String((r.template_variables as Record<string, unknown> | null)?.body ?? "Text from the team");
-          threads.set(r.recipient_phone_e164, { phone: r.recipient_phone_e164, last_text: `You: ${text}`.slice(0, 160), last_at: r.created_at, count: 0 });
-        }
-      }
-      return json({
-        threads: [...threads.values()].map((t) => ({
-          ...t,
-          last_reply_at: lastReply.get(t.phone) ?? null,
-          needs_reply: t.count > 0 && (!lastReply.get(t.phone) || lastReply.get(t.phone)! < t.last_at),
-        })).sort((a, b) => (b.last_reply_at && b.last_reply_at > b.last_at ? b.last_reply_at : b.last_at)
-          .localeCompare(a.last_reply_at && a.last_reply_at > a.last_at ? a.last_reply_at : a.last_at)),
-      });
+      const [{ data: inbound }, { data: outbound }, { data: legacy }] = await Promise.all([
+        db.from("sms_inbound_messages").select("from_phone,body,created_at,action_taken")
+          .eq("action_taken", "support_text").order("created_at", { ascending: false }).limit(2000),
+        db.from("sms_message_log_v2").select("recipient_phone_e164,created_at,template_variables,template_id,send_status,delivery_status,provider_message_sid")
+          .order("created_at", { ascending: false }).limit(2000),
+        db.from("sms_send_log").select("recipient_phone,message_body,created_at,status,twilio_message_sid")
+          .order("created_at", { ascending: false }).limit(500),
+      ]);
+      type Event = { phone: string; text: string; at: string; direction: "customer" | "vendibook"; status: string | null; delivery_status: string | null; sid: string | null };
+      const events: Event[] = [
+        ...(inbound ?? []).map((row) => ({ phone: row.from_phone, text: String(row.body ?? ""), at: row.created_at, direction: "customer" as const, status: null, delivery_status: null, sid: null })),
+        ...(outbound ?? []).filter((row) => !isSensitiveSmsBody((row.template_variables as Record<string, unknown> | null)?.body)).map((row) => ({
+          phone: row.recipient_phone_e164,
+          text: String((row.template_variables as Record<string, unknown> | null)?.body ?? row.template_id.replace(/_/g, " ")),
+          at: row.created_at,
+          direction: "vendibook" as const,
+          status: row.send_status,
+          delivery_status: row.delivery_status,
+          sid: row.provider_message_sid,
+        })),
+        ...(legacy ?? []).filter((row) => !isSensitiveSmsBody(row.message_body)).map((row) => ({
+          phone: row.recipient_phone,
+          text: String(row.message_body ?? ""),
+          at: row.created_at,
+          direction: "vendibook" as const,
+          status: row.status,
+          delivery_status: row.status,
+          sid: row.twilio_message_sid,
+        })),
+      ].filter((event) => event.phone);
+      const phones = [...new Set(events.map((event) => event.phone))];
+      const [metadata, { data: states }] = await Promise.all([
+        loadSmsMetadata(db, phones),
+        db.from("sms_thread_states").select("phone_e164,unread,action_needed").in("phone_e164", phones),
+      ]);
+      const search = typeof body.search === "string" ? body.search.trim().toLowerCase().slice(0, 100) : "";
+      const threads = phones.map((phone) => {
+        const history = events.filter((event) => event.phone === phone).sort((a, b) => b.at.localeCompare(a.at));
+        const last = history[0];
+        const lastInbound = history.find((event) => event.direction === "customer")?.at ?? null;
+        const lastReply = history.find((event) => event.direction === "vendibook" && event.status === "sent")?.at ?? null;
+        const needsReply = smsActionNeeded(lastInbound, lastReply);
+        const state = (states ?? []).find((row) => row.phone_e164 === phone);
+        const match = metadata.get(phone);
+        return {
+          phone,
+          last_text: `${last.direction === "vendibook" ? "You: " : ""}${last.text}`.slice(0, 180),
+          last_at: last.at,
+          count: history.filter((event) => event.direction === "customer").length,
+          last_reply_at: lastReply,
+          needs_reply: needsReply,
+          unread: state?.unread ?? needsReply,
+          action_needed: state?.action_needed ?? needsReply,
+          delivery_status: last.delivery_status,
+          customer_name: match?.customerName ?? null,
+          listing_title: match?.listingTitle ?? null,
+          booking_id: match?.bookingId ?? null,
+          ticket_reference: match?.ticket?.reference_code ?? null,
+          search_text: `${phone} ${match?.customerName ?? ""} ${match?.listingTitle ?? ""} ${match?.ticket?.reference_code ?? ""} ${history.map((event) => event.text).join(" ")}`.toLowerCase(),
+        };
+      }).filter((thread) => !search || thread.search_text.includes(search))
+        .map(({ search_text: _searchText, ...thread }) => thread)
+        .sort((a, b) => b.last_at.localeCompare(a.last_at));
+      return json({ threads });
     }
     if (body.action === "text_thread") {
       const phone = normalizeNanpToE164(typeof body.phone === "string" ? body.phone : "");
       if (!phone) return json({ error: "Pick a conversation." }, 400);
-      const [{ data: inbound }, { data: outbound }, { data: ticket }] = await Promise.all([
-        db.from("sms_inbound_messages").select("body, created_at, action_taken").eq("from_phone", phone)
-          .order("created_at", { ascending: false }).limit(200),
-        db.from("sms_message_log_v2").select("template_id, template_variables, send_status, failure_reason, created_at")
-          .eq("recipient_phone_e164", phone).in("template_id", ["support_reply_freeform", "phone_listing_links"])
-          .order("created_at", { ascending: false }).limit(200),
-        db.from("support_tickets").select("id, reference_code, status").eq("callback_phone_e164", phone)
-          .order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      const [{ data: inbound }, { data: outbound }, { data: legacy }] = await Promise.all([
+        db.from("sms_inbound_messages").select("body,created_at,action_taken,twilio_message_sid").eq("from_phone", phone)
+          .order("created_at", { ascending: false }).limit(500),
+        db.from("sms_message_log_v2").select("template_id,template_variables,send_status,delivery_status,failure_reason,created_at,provider_message_sid")
+          .eq("recipient_phone_e164", phone).order("created_at", { ascending: false }).limit(500),
+        db.from("sms_send_log").select("message_body,status,created_at,twilio_message_sid").eq("recipient_phone", phone)
+          .order("created_at", { ascending: false }).limit(500),
       ]);
+      const modernSids = new Set((outbound ?? []).map((row) => row.provider_message_sid).filter(Boolean));
       const messages = [
-        ...(inbound ?? []).map((m) => ({ from: "customer", text: m.action_taken === "support_text" ? m.body : `${m.body} (${m.action_taken})`, at: m.created_at })),
-        ...(outbound ?? []).map((m) => ({
+        ...(inbound ?? []).map((row) => ({ id: row.twilio_message_sid ?? `in-${row.created_at}`, from: "customer", text: row.action_taken === "support_text" ? row.body : `${row.body} (${row.action_taken})`, at: row.created_at, status: "received", delivery_status: "received" })),
+        ...(outbound ?? []).filter((row) => !isSensitiveSmsBody((row.template_variables as Record<string, unknown> | null)?.body)).map((row) => ({
+          id: row.provider_message_sid ?? `out-${row.created_at}`,
           from: "vendibook",
-          text: String((m.template_variables as Record<string, unknown> | null)?.body ?? (m.template_id === "phone_listing_links" ? "Listing links from a phone call" : "Text from the team")),
-          at: m.created_at,
-          status: m.send_status === "sent" ? "sent" : `not sent (${m.failure_reason ?? m.send_status})`,
+          text: String((row.template_variables as Record<string, unknown> | null)?.body ?? row.template_id.replace(/_/g, " ")),
+          at: row.created_at,
+          status: row.send_status === "sent" ? "sent" : `not sent (${row.failure_reason ?? row.send_status})`,
+          delivery_status: row.delivery_status,
+        })),
+        ...(legacy ?? []).filter((row) => !modernSids.has(row.twilio_message_sid) && !isSensitiveSmsBody(row.message_body)).map((row) => ({
+          id: row.twilio_message_sid ?? `legacy-${row.created_at}`,
+          from: "vendibook",
+          text: row.message_body,
+          at: row.created_at,
+          status: row.status,
+          delivery_status: row.status,
         })),
       ].sort((a, b) => a.at.localeCompare(b.at));
-      return json({ phone, ticket: ticket ?? null, messages });
+      const lastInboundAt = messages.filter((row) => row.from === "customer").at(-1)?.at ?? null;
+      const lastOutboundAt = messages.filter((row) => row.from === "vendibook" && row.status === "sent").at(-1)?.at ?? null;
+      const actionNeeded = smsActionNeeded(lastInboundAt, lastOutboundAt);
+      const [metadata] = await Promise.all([
+        loadSmsMetadata(db, [phone]),
+        db.from("sms_thread_states").upsert({
+          phone_e164: phone,
+          action_needed: actionNeeded,
+          last_inbound_at: lastInboundAt,
+          last_outbound_at: lastOutboundAt,
+        }, { onConflict: "phone_e164" }),
+      ]);
+      await db.from("sms_thread_states").update({ unread: false, last_read_at: new Date().toISOString(), last_read_by: caller.id, updated_at: new Date().toISOString() }).eq("phone_e164", phone);
+      const match = metadata.get(phone);
+      return json({
+        phone,
+        ticket: match?.ticket ?? null,
+        customer: match?.customerName ? { name: match.customerName, verified: !!match.customerUserId } : null,
+        listing: match?.listingId ? { id: match.listingId, title: match.listingTitle } : null,
+        booking: match?.bookingId ? { id: match.bookingId, status: match.bookingStatus } : null,
+        messages,
+      });
     }
 
     const { data: ticket } = ticketId
@@ -224,8 +343,18 @@ Deno.serve(async (req) => {
         };
         return json({ error: why[result.reason] ?? `Text not sent (${result.reason}).` }, 422);
       }
+      const now = new Date().toISOString();
+      await db.from("sms_thread_states").upsert({
+        phone_e164: customer,
+        unread: false,
+        action_needed: false,
+        last_outbound_at: now,
+        last_read_at: now,
+        last_read_by: caller.id,
+        updated_at: now,
+      }, { onConflict: "phone_e164" });
       if (ticket) {
-        await db.from("support_tickets").update({ status: "in_progress", first_response_at: new Date().toISOString() })
+        await db.from("support_tickets").update({ status: "in_progress", first_response_at: now })
           .eq("id", ticket.id).is("first_response_at", null);
       }
       return json({ ok: true, message: "Text sent from the support line." });
