@@ -38,14 +38,17 @@ serve(async (req) => {
       // Relay-only mail stays in the existing screened monitor, never here.
       if (supportRoute(data.to, data.cc) !== 'support') return new Response('ignored', { status: 200 });
       if (typeof data.email_id !== 'string' || !/^[0-9a-f-]{36}$/i.test(data.email_id)) return new Response('invalid email id', { status: 400 });
-      const apiKey = Deno.env.get('LOVABLE_API_KEY');
-      const connectionKey = Deno.env.get('RESEND_API_KEY');
-      if (!apiKey || !connectionKey) return new Response('receiving not configured', { status: 503 });
-      const received = await fetch(`https://connector-gateway.lovable.dev/resend/emails/receiving/${data.email_id}`, {
-        headers: { Authorization: `Bearer ${apiKey}`, 'X-Connection-Api-Key': connectionKey },
+      // The existing Vendibook server key belongs to the team that owns the
+      // verified updates.vendibook.com domain. It is already used by the
+      // established Resend senders; never expose or log it.
+      const apiKey = Deno.env.get('RESEND_API_KEY');
+      if (!apiKey) return new Response('receiving not configured', { status: 503 });
+      const received = await fetch(`https://api.resend.com/emails/receiving/${data.email_id}`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
       });
       if (!received.ok) {
-        console.error('Private received-email lookup failed', { status: received.status });
+        const details = await received.text();
+        console.error(`Private received-email lookup failed [${received.status}]: ${details.slice(0, 300)}`);
         return new Response('received email unavailable', { status: 502 });
       }
       const email = await received.json();
