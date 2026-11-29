@@ -28,7 +28,6 @@ const footerSections: FooterSection[] = [
       { label: 'Help Center', href: '/help' },
       { label: 'Contact Us', href: '/contact' },
       { label: 'Press & Media', href: '/press' },
-      { label: 'Food Truck Owner University', href: '/food-truck-owner-university' },
       { label: 'Blog', href: '/blog' },
     ],
   },

@@ -1,0 +1,16 @@
+import { useState } from 'react';
+
+const labs = [
+  {label:'Minutes per batch of 8 burgers', min:2,max:8, unit:'min', output:(n:number)=>Math.floor(8*60/n)+' burgers per hour before delays',task:'Find a batch time that supports 120 burgers an hour.',pass:(n:number)=>n<=4,why:'Time your slowest station during service. Prep and handoff also limit throughput.'},
+  {label:'Door swing into a 46-inch aisle',min:0,max:30,unit:'in',output:(n:number)=>(46-n)+' inches remain while the door is open',task:'This mock-up needs 32 inches for the loaded service cart. Find a door swing that leaves room.',pass:(n:number)=>46-n>=32,why:'Measure moving equipment at its widest point. This exercise uses a cart width, not a code minimum.'},
+  {label:'Fixture drop below an 80-inch finished ceiling',min:0,max:15,unit:'in',output:(n:number)=>(80-n)+' inches under the fixture',task:'The mock-up calls for 76 inches of headroom here. Try a shallower fixture.',pass:(n:number)=>80-n>=76,why:'Repeat the measurement below hoods, rails and lights before finalizing the build.'},
+  {label:'Other loads running when a 1,200 W compressor starts',min:0,max:30,unit:'× 100 W',output:(n:number)=>(n*100+1200).toLocaleString()+' W of simultaneous demand',task:'Find a combination at or below the example 3,000 W surge budget.',pass:(n:number)=>n*100+1200<=3000,why:'A surge check is only one part of sizing. Check continuous loads, circuits and equipment specifications with the installer.'},
+  {label:'Expected meals at $6 contribution each',min:0,max:60,unit:'meals',output:(n:number)=>'$'+(6*n-120)+' after the $120 site fee',task:'Find the smallest order count that covers the site fee exactly.',pass:(n:number)=>n===20,why:'Add travel, labor and other shift costs in the notebook for a fuller estimate.'},
+  {label:'Days between checks in a 28-day maintenance log',min:1,max:14,unit:'days',output:(n:number)=>Math.floor(28/n)+' scheduled checks in this example',task:'The example manual asks for weekly inspection. Set the interval to match.',pass:(n:number)=>n===7,why:'Use the actual manual for your appliance. Record the date, condition and next service after each inspection.'},
+  {label:'Days before opening that you start a sample review',min:1,max:45,unit:'days',output:(n:number)=>(n-21)+' days of buffer against the sample 21-day review',task:'Allow at least a week of buffer beyond this example review time.',pass:(n:number)=>n>=28,why:'Confirm actual lead times with each local office. Allow time for corrections and inspection scheduling.'}
+];
+export function TrainingLab({index,onReady}:{index:number;onReady:(ready:boolean)=>void}) {
+  const lab=labs[index];
+  const [value,setValue]=useState(Math.floor((lab.max+lab.min)/2));
+  return <div className="space-y-5"><p>{lab.task}</p><div className="rounded-xl bg-slate-900 p-5 text-white"><label className="block" htmlFor="lab-control">{lab.label}</label><strong className="my-3 block text-3xl">{value} {lab.unit}</strong><input id="lab-control" className="w-full accent-orange-500" type="range" min={lab.min} max={lab.max} value={value} onChange={e=>{const n=Number(e.target.value);setValue(n);onReady(lab.pass(n));}}/><output aria-live="polite">{lab.output(value)}</output></div><button className="underline" onClick={()=>onReady(lab.pass(value))}>Check this setting</button><p className="text-sm">{lab.why}</p></div>;
+}

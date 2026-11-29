@@ -1,3 +1,7 @@
+import SEO from '@/components/SEO';
+import OwnerEvents from './OwnerEvents';
+import { TrainingLab } from './TrainingLab';
+import { useEffect } from 'react';
 import OwnerFieldwork from './OwnerFieldwork';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -61,10 +65,17 @@ export default function OwnerUniversity() {
       return lessons.filter(l => Array.isArray(stored) && stored.includes(l.name)).map(l => l.name);
     } catch { return []; }
   });
-  const [index, setIndex] = useState(() => Math.max(0, lessons.findIndex(l => !done.includes(l.name))));
+  const [resume] = useState(() => {
+    try { const value=JSON.parse(localStorage.getItem(key+'.screen') || 'null'); if(value && Number.isInteger(value.index) && lessons[value.index] && [0,1,2].includes(value.step)) return value as {index:number;step:number}; } catch {}
+    return null;
+  });
+  const [step,setStep]=useState(resume?.step ?? 0);
+  const [ready,setReady]=useState(false);
+  const [index, setIndex] = useState(() => resume?.index ?? Math.max(0, lessons.findIndex(l => !done.includes(l.name))));
   const [choice, setChoice] = useState<number | null>(null);
+  useEffect(()=>{try { localStorage.setItem(key+'.screen', JSON.stringify({index, step})); } catch {}},[index,step]);
   const lesson = lessons[index];
-  function select(i: number) { setIndex(i); setChoice(null); }
+  function select(i: number) { setIndex(i); setChoice(null); setStep(0); setReady(false); }
   function respond(i: number) {
     setChoice(i);
     if (i === lesson.answer && !done.includes(lesson.name)) {
@@ -74,7 +85,7 @@ export default function OwnerUniversity() {
     }
   }
   return <main className="min-h-screen bg-[#faf9f6] pb-36 text-[#202329]">
-    <nav aria-label="University" className="flex justify-between border-b bg-white px-[5%] py-5"><Link to="/" aria-label="Vendibook home"><img className="w-32" src="/brand/vendibook-logo-email.png" alt="Vendibook" /></Link><Link to="/build-studio">Build Studio ↗</Link></nav>
+    <SEO title="Food Truck Owner University | Vendibook" description="Interactive training for food truck owners." noindex /><nav aria-label="University" className="flex justify-between border-b bg-white px-[5%] py-5"><Link to="/" aria-label="Vendibook home"><img className="w-32" src="/brand/vendibook-logo-email.png" alt="Vendibook" /></Link><Link to="/build-studio">Build Studio ↗</Link></nav>
     <header className="relative isolate flex min-h-72 items-end overflow-hidden bg-black px-[6%] py-10 text-white">
       <img alt="" src="/images/blog/food-truck-editorial-hero.jpg" className="absolute inset-0 -z-20 h-full w-full object-cover" /><div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/95 via-black/75 to-black/30" />
       <div><h1 className="max-w-2xl text-4xl font-bold tracking-tight md:text-6xl">Food Truck Owner University</h1><p className="mt-4 max-w-xl">Practice the decisions behind your first service, from choosing a griddle to finding a place to park.</p></div>
@@ -82,13 +93,18 @@ export default function OwnerUniversity() {
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[17rem_1fr]">
       <aside><h2 className="text-xl font-bold">Your training</h2><p className="my-2 text-sm">{done.length} of {lessons.length} lessons complete on this device</p><progress aria-label="Course progress" className="mb-4 w-full accent-orange-600" value={done.length} max={lessons.length}/>
         <nav aria-label="Lessons" className="grid gap-1">{lessons.map((l,i)=><button key={l.name} aria-current={index===i?'step':undefined} onClick={()=>select(i)} className={'rounded-lg px-4 py-3 text-left font-medium '+(index===i?'bg-slate-900 text-white':'hover:bg-white')}>{done.includes(l.name)?'✓ ':''}{l.name}</button>)}</nav></aside>
-      <article className="overflow-hidden rounded-2xl border bg-white shadow-sm"><img alt="" className="h-40 w-full object-cover md:h-56" src={'/images/blog/'+lesson.image+'.jpg'}/>
-        <div className="space-y-5 p-5 md:p-8"><h2 className="text-3xl font-bold tracking-tight">{lesson.name}</h2><p className="leading-relaxed">{lesson.brief}</p>
-        <fieldset><legend className="mb-3 font-semibold">{lesson.question}</legend>{lesson.choices.map((label,i)=><button key={label} aria-pressed={choice===i} className={'mb-2 block w-full rounded-xl border p-3 text-left hover:border-orange-600 '+(choice===i?'border-orange-600 bg-orange-50':'')} onClick={()=>respond(i)}>{label}</button>)}</fieldset>
-        <div role="status">{choice!==null && (choice===lesson.answer?'Correct. '+lesson.reason:'Try again. '+lesson.reason)}</div>
-        {choice===lesson.answer && (done.length===lessons.length?<p className="font-semibold">Course complete. <Link className="underline" to="/build-studio">Plan your build →</Link></p>:<button className="rounded-full bg-slate-900 px-5 py-3 text-white" onClick={()=>select(lessons.findIndex((l,i)=>i>index && !done.includes(l.name))>=0?lessons.findIndex((l,i)=>i>index && !done.includes(l.name)):lessons.findIndex(l=>!done.includes(l.name)))}>Continue training →</button>)}</div>
+      <article className="mx-auto flex w-full max-w-xl flex-col self-start overflow-hidden rounded-2xl border bg-white shadow-md md:aspect-square">
+        <div className="flex justify-between bg-slate-900 px-5 py-3 text-sm text-white"><span>{lesson.name}</span><span>Screen {step+1} / 3</span></div>
+        <div className="h-1 bg-stone-200"><div className="h-full bg-orange-500 motion-safe:transition-all" style={{width:((step+1)/3*100)+'%'}}/></div>
+        <div key={index+'-'+step} className="flex-1 space-y-4 p-5 md:p-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-2">
+        <h2 className="text-2xl font-bold">{[lesson.name,'Try the scenario','Check your understanding'][step]}</h2>
+        {step===0 && <><img className="h-44 w-full rounded-lg object-cover" alt="" src={'/images/blog/'+lesson.image+'.jpg'}/><p>{lesson.brief}</p></>}
+        {step===1 && <><TrainingLab index={index} onReady={setReady}/><p aria-live="polite">{ready?'Target reached. Continue to the knowledge check.':'Adjust the control until you reach the target.'}</p></>}
+        {step===2 && <><fieldset><legend className="mb-3 font-semibold">{lesson.question}</legend>{lesson.choices.map((label,i)=><button key={label} aria-pressed={choice===i} className={'mb-2 block w-full rounded-xl border p-3 text-left hover:border-orange-600 '+(choice===i?'border-orange-600 bg-orange-50':'')} onClick={()=>respond(i)}>{label}</button>)}</fieldset><p role="status">{choice!==null && (choice===lesson.answer?'Correct. '+lesson.reason:'Try again. '+lesson.reason)}</p></>}
+        </div><footer className="flex items-center justify-between border-t p-4"><button disabled={step===0} className="p-2 disabled:opacity-30" onClick={()=>{setStep(step-1);setReady(false);}}>Back</button>
+        {step===2 && choice===lesson.answer && done.length===lessons.length?<span>Course complete ✓</span>:<button disabled={(step===1&&!ready)||(step===2&&choice!==lesson.answer)} className="rounded-full bg-slate-900 px-5 py-3 text-white hover:bg-slate-700 disabled:opacity-40" onClick={()=>step<2?setStep(step+1):select(lessons.findIndex(l=>!done.includes(l.name)))}>Continue →</button>}</footer>
       </article>
     </div>
-    <OwnerFieldwork />
+    <OwnerEvents />    <OwnerFieldwork />
   </main>;
 }
