@@ -15,6 +15,8 @@ export default function OwnerEvents(){
       const point=device?await new Promise<GeolocationPosition>((yes,no)=>navigator.geolocation.getCurrentPosition(yes,no,{timeout:12000})):null;
       const body=point?{latitude:point.coords.latitude,longitude:point.coords.longitude}:{location:location.trim()};
       const {data,error}=await supabase.functions.invoke('owner-university-events',{body:{...body,radiusMiles:radius}});
+      if(error?.context?.status===429){setStatus('Search limit reached. Try again later.');return;}
+      if(error?.context?.status===422){setStatus('Enter a more specific city and state or ZIP.');return;}
       if(error||!Array.isArray(data?.events))throw new Error('search');
       const found:EventCard[]=data.events.filter((r:EventCard)=>r && /^https:\/\//i.test(r.sourceUrl)&&Number.isFinite(r.distanceMiles)&&r.distanceMiles<=radius);
       setEvents(found);setStatus(found.length?found.length+' opportunities found.':'No verified upcoming opportunities found. Try a wider radius.');
