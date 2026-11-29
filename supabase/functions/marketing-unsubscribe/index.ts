@@ -57,7 +57,7 @@ serve(async (req) => {
   }
   if (!email) return new Response("Missing email", { status: 400 });
   if (!verifyUnsubToken(email, token)) {
-    return new Response("This unsubscribe link is invalid or incomplete. Use the link from your most recent email, or contact support@vendibook.com.", { status: 403 });
+    return new Response("This unsubscribe link is invalid or incomplete. Use the link from your most recent email, or contact support@updates.vendibook.com.", { status: 403 });
   }
   await unsubscribe(email);
   return new Response(PAGE(email), { status: 200, headers: { "Content-Type": "text/html" } });

@@ -87,7 +87,7 @@ const LegalDocumentPage = () => {
             <p className="text-sm text-muted-foreground">
               We couldn't find <code>/legal/{slug}</code>. It may have been
               renamed or retired. If you followed a link from an email, please
-              contact <a className="underline" href="mailto:support@vendibook.com">support@vendibook.com</a>.
+              contact <a className="underline" href="mailto:support@updates.vendibook.com">support@updates.vendibook.com</a>.
             </p>
           </div>
         )}

@@ -35,7 +35,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const ZENDESK_API_KEY = Deno.env.get("ZENDESK_API_KEY");
     const ZENDESK_SUBDOMAIN = Deno.env.get("ZENDESK_SUBDOMAIN") || "vendibook";
-    const ZENDESK_EMAIL = Deno.env.get("ZENDESK_EMAIL") || "support@vendibook.com";
+    const ZENDESK_EMAIL = Deno.env.get("ZENDESK_EMAIL") || "support@updates.vendibook.com";
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
     const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");

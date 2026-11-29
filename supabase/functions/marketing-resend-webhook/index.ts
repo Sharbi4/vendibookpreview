@@ -1,31 +1,13 @@
 // marketing-resend-webhook — receives Resend delivery events (Svix-signed).
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { decode as b64decode, encode as b64encode } from "https://deno.land/std@0.190.0/encoding/base64.ts";
+import { ingestSupportEmail, supportRoute, verifyResendSignature } from '../_shared/supportInbox.ts';
 
 const corsHeaders = { "Access-Control-Allow-Origin": "*" };
 
-async function verifySvix(secret: string, id: string, ts: string, body: string, sigHeader: string): Promise<boolean> {
-  try {
-    const secretB64 = secret.startsWith("whsec_") ? secret.slice(6) : secret;
-    const keyBytes = b64decode(secretB64);
-    const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-    const toSign = new TextEncoder().encode(`${id}.${ts}.${body}`);
-    const sig = await crypto.subtle.sign("HMAC", key, toSign);
-    const expected = b64encode(new Uint8Array(sig));
-    // header format: "v1,<sig> v1,<sig>"
-    return sigHeader.split(" ").some((s) => {
-      const [, val] = s.split(",");
-      return val === expected;
-    });
-  } catch (e) {
-    console.error("svix verify error", e);
-    return false;
-  }
-}
-
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
   try {
     const raw = await req.text();
     const secret = Deno.env.get("RESEND_WEBHOOK_SECRET");
@@ -39,19 +21,38 @@ serve(async (req) => {
     if (!svixId || !svixTs || !svixSig) {
       return new Response("missing svix headers", { status: 400 });
     }
-    const ok = await verifySvix(secret, svixId, svixTs, raw, svixSig);
+    const ok = await verifyResendSignature(secret, svixId, svixTs, raw, svixSig);
     if (!ok) {
       return new Response("invalid signature", { status: 401 });
     }
 
     const payload = JSON.parse(raw);
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
+    const url = Deno.env.get('SUPABASE_URL');
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!url || !serviceKey) return new Response('server not configured', { status: 503 });
+    const supabase = createClient(url, serviceKey);
 
     const type: string = payload.type ?? "";
     const data = payload.data ?? {};
+    if (type === 'email.received') {
+      // Relay-only mail stays in the existing screened monitor, never here.
+      if (supportRoute(data.to, data.cc) !== 'support') return new Response('ignored', { status: 200 });
+      if (typeof data.email_id !== 'string' || !/^[0-9a-f-]{36}$/i.test(data.email_id)) return new Response('invalid email id', { status: 400 });
+      const apiKey = Deno.env.get('LOVABLE_API_KEY');
+      const connectionKey = Deno.env.get('RESEND_API_KEY');
+      if (!apiKey || !connectionKey) return new Response('receiving not configured', { status: 503 });
+      const received = await fetch(`https://connector-gateway.lovable.dev/resend/emails/receiving/${data.email_id}`, {
+        headers: { Authorization: `Bearer ${apiKey}`, 'X-Connection-Api-Key': connectionKey },
+      });
+      if (!received.ok) {
+        console.error('Private received-email lookup failed', { status: received.status });
+        return new Response('received email unavailable', { status: 502 });
+      }
+      const email = await received.json();
+      if (email.id !== data.email_id) return new Response('received email mismatch', { status: 502 });
+      await ingestSupportEmail(supabase, email);
+      return new Response('ok', { status: 200 });
+    }
     const recipient: string | undefined = Array.isArray(data.to) ? data.to[0] : data.to;
     // Resend may send tags as an array of {name,value} OR as a plain object map {key: value}.
     // Normalize to an array of {name,value} so .some() always works.
@@ -95,7 +96,7 @@ serve(async (req) => {
     }
     return new Response("ok", { status: 200 });
   } catch (e) {
-    console.error("webhook error", e);
+    console.error("webhook error", { message: e instanceof SyntaxError ? 'invalid JSON' : 'private intake or delivery processing failed' });
     return new Response("error", { status: 500 });
   }
 });

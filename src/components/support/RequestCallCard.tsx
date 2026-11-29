@@ -45,7 +45,7 @@ const RequestCallCard = () => {
       });
     } catch (err: any) {
       console.error('Request call error:', err);
-      const message = 'We couldn\'t place the call right now. Please try again in a moment or email support@vendibook.com.';
+      const message = 'We couldn\'t place the call right now. Please try again in a moment or email support@updates.vendibook.com.';
       setError(message);
       toast({
         title: 'Could not place the call',

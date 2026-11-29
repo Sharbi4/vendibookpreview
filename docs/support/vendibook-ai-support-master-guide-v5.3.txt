@@ -388,10 +388,10 @@ Internal operations | Version 5.3 | October 14, 2026                            
      • Read the notice explaining that an account-closure request is reviewed by support and does not itself cancel a
        subscription or instantly delete the account.
 
-     • Choose Email closure request. The system prepares an email to support@vendibook.com with the account
+     • Choose Email closure request. The system prepares an email to support@updates.vendibook.com with the account
        address. The customer must send that email from the address registered to the account.
 
-     • If the email app does not open, the customer should send an email directly to support@vendibook.com from
+     • If the email app does not open, the customer should send an email directly to support@updates.vendibook.com from
        their registered address with the subject “Vendibook account closure request.”
 
      • Support verifies account ownership and reviews open purchases, invoices, bookings, reservations, pending
@@ -423,7 +423,7 @@ Internal operations | Version 5.3 | October 14, 2026                            
      • If a seller wants to stop advertising an item but retain their account, guide them to Dashboard → Listings and
        pause/archive the relevant listing if that option is enabled. This is not account deletion.
 
-     • For a privacy or deletion-of-personal-data request, direct the customer to support@vendibook.com from their
+     • For a privacy or deletion-of-personal-data request, direct the customer to support@updates.vendibook.com from their
        account email or privacy@vendibook.com. Vendibook verifies identity using an approved secure process.
        Never collect identity documents or credentials in ordinary chat.
 
@@ -457,7 +457,7 @@ Internal operations | Version 5.3 | October 14, 2026                            
 
 
       Delete or export personal    Request privacy assistance from                          No universal immediate deletion or
-      information                  support@vendibook.com or privacy@vendibook.com           unrestricted disclosure
+      information                  support@updates.vendibook.com or privacy@vendibook.com           unrestricted disclosure
 
 
       Change account email         Use an enabled authenticated profile flow, or verified   A caller saying an email address is
@@ -999,7 +999,7 @@ Internal operations | Version 5.3 | October 14, 2026                            
     For a ticket, collect affected listing/order/subscription ID, category, verified contact method, exact error text,
     time and timezone, URL, device/browser, expected and observed result, safe processor references and prior
     actions. Only announce ticket creation when the system returns a real ticket ID. If unavailable, direct to
-    support@vendibook.com.
+    support@updates.vendibook.com.
 
 
 
@@ -1064,7 +1064,7 @@ Internal operations | Version 5.3 | October 14, 2026                            
       Legal policies                        https://vendibook.com/legal/refund-policy (verify active route)
 
 
-      Support                               support@vendibook.com | (866) 690-6227
+      Support                               support@updates.vendibook.com | (866) 690-6227
 
 
       Privacy/data requests                 privacy@vendibook.com | https://vendibook.com/privacy
@@ -1079,7 +1079,7 @@ Internal operations | Version 5.3 | October 14, 2026                            
 
     How do I close my Vendibook account?
     “Sign in and open Dashboard → Account, then scroll to Close account. Select Close account and use Email
-    closure request to send the prefilled message to support@vendibook.com from your account email. We will
+    closure request to send the prefilled message to support@updates.vendibook.com from your account email. We will
     verify the request and review open transactions and subscriptions before confirming closure. This does not
     instantly delete the account.”
 
@@ -1096,7 +1096,7 @@ Internal operations | Version 5.3 | October 14, 2026                            
     renewal is stopped. We will then review your account-closure request.”
 
     Can you delete all my data immediately?
-    “You can request deletion by contacting support@vendibook.com or privacy@vendibook.com. We verify
+    “You can request deletion by contacting support@updates.vendibook.com or privacy@vendibook.com. We verify
     ownership first, and some records may need to be retained for legal, tax, transaction, fraud, or dispute
     obligations.”
 
@@ -1517,12 +1517,12 @@ Internal operations | Version 5.3 | October 14, 2026                            
     selected item. Active transaction obligations must still be resolved even if a listing stops appearing in search.
 
     How do I request deletion of my personal information?
-    Email support@vendibook.com from your registered address or contact privacy@vendibook.com. Your request
+    Email support@updates.vendibook.com from your registered address or contact privacy@vendibook.com. Your request
     will be verified before processing. Some records must be retained for legal, transaction, tax, fraud-prevention or
     dispute reasons.
 
     Can I download or correct my data?
-    You may request access, a copy, or correction of your information by contacting support@vendibook.com from
+    You may request access, a copy, or correction of your information by contacting support@updates.vendibook.com from
     your registered email or privacy@vendibook.com. The team follows the applicable privacy policy and verification
     requirements.
 
@@ -1657,7 +1657,7 @@ Internal operations | Version 5.3 | October 14, 2026                            
 
 
     How do I contact support?
-    Use the Help Center or contact support@vendibook.com. Published phone and hours should be confirmed on
+    Use the Help Center or contact support@updates.vendibook.com. Published phone and hours should be confirmed on
     Vendibook.com before citing a response deadline.
 
 

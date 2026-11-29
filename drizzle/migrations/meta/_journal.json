@@ -316,6 +316,13 @@
       "when": 1794861203731,
       "tag": "0044_booking_approval_watches",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1795979483537,
+      "tag": "0045_private_support_access",
+      "breakpoints": true
     }
   ]
 }

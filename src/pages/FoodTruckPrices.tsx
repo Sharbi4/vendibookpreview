@@ -658,7 +658,7 @@ const FoodTruckPrices = () => {
               </p>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                 Journalists, lenders, builders, and publishers may reference these figures with attribution
-                to "Vendibook marketplace data" and a link to this page. Questions: support@vendibook.com.
+                to "Vendibook marketplace data" and a link to this page. Questions: support@updates.vendibook.com.
               </p>
               <Link
                 to="/press"

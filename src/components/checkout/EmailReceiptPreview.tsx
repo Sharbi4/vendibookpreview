@@ -271,7 +271,7 @@ export function EmailReceiptPreview({
             Need help? Call us at{" "}
             <a href="tel:+18666906227" className="text-primary hover:underline">(866) 690-6227</a>
             {" "}or email{" "}
-            <a href="mailto:support@vendibook.com" className="text-primary hover:underline">support@vendibook.com</a>
+            <a href="mailto:support@updates.vendibook.com" className="text-primary hover:underline">support@updates.vendibook.com</a>
           </p>
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} VendiBook. All rights reserved.

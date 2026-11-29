@@ -105,7 +105,7 @@ export function PurchaseHistoryCard() {
                     <summary className="cursor-pointer underline">Payment details & help</summary>
                     <p className="mt-2">{r.status === 'pending' ? 'Payment is not confirmed. If you already approved a payment, contact support before paying again.' : r.status === 'failed' ? 'This payment attempt failed. Contact support if your payment provider shows a charge.' : r.status === 'cancelled' ? 'This attempt was cancelled. It is not confirmation of a completed purchase.' : 'The status above is the current recorded status for this purchase.'}</p>
                     <p className="break-all mt-2">Purchase reference: {r.id}</p>
-                    <a className="inline-block underline mt-2" href={`mailto:support@vendibook.com?subject=${encodeURIComponent('Payment help: ' + r.id)}`}>Contact payment support</a>
+                    <a className="inline-block underline mt-2" href={`mailto:support@updates.vendibook.com?subject=${encodeURIComponent('Payment help: ' + r.id)}`}>Contact payment support</a>
                   </details>
                   {r.stripe_session_id && (
                     <span className="text-xs text-muted-foreground font-mono">

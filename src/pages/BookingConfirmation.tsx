@@ -268,7 +268,7 @@ const BookingConfirmation = ({
     declined:
       'This booking is closed. If you previously paid, check the payment record for its refund status.',
     failed:
-      'We did not receive a completed payment for this booking, so nothing has been charged. You can try again from the listing, or contact support@vendibook.com if you think this is a mistake.',
+      'We did not receive a completed payment for this booking, so nothing has been charged. You can try again from the listing, or contact support@updates.vendibook.com if you think this is a mistake.',
     not_found:
       'We could not find that booking. Check the link in your confirmation email, or open your dashboard to see all of your bookings.',
   };
@@ -476,8 +476,8 @@ const BookingConfirmation = ({
 
           <p className="text-center text-xs text-muted-foreground">
             Questions about this booking? Email{' '}
-            <a className="underline underline-offset-2" href="mailto:support@vendibook.com">
-              support@vendibook.com
+            <a className="underline underline-offset-2" href="mailto:support@updates.vendibook.com">
+              support@updates.vendibook.com
             </a>
             .
           </p>

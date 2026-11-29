@@ -408,12 +408,12 @@ export default function WorkspaceAccount() {
             <button type="button" className={ws.secondary} onClick={() => setOpenCloseAccount(false)}>Keep my account</button>
             <a
               className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-[#1C1B1A] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#33302C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C1B1A]"
-              href={`mailto:support@vendibook.com?subject=${encodeURIComponent('Vendibook account closure request')}&body=${encodeURIComponent('Hello Vendibook Support,\n\nPlease close my Vendibook account associated with ' + (user?.email || row.email) + '. Please let me know if any open transactions or subscriptions need attention.\n\nThank you.')}`}
+              href={`mailto:support@updates.vendibook.com?subject=${encodeURIComponent('Vendibook account closure request')}&body=${encodeURIComponent('Hello Vendibook Support,\n\nPlease close my Vendibook account associated with ' + (user?.email || row.email) + '. Please let me know if any open transactions or subscriptions need attention.\n\nThank you.')}`}
             >
               Email closure request
             </a>
           </DialogFooter>
-          <p className="text-xs text-[#57514b]">If your email app doesn’t open, email support@vendibook.com from your account address.</p>
+          <p className="text-xs text-[#57514b]">If your email app doesn’t open, email support@updates.vendibook.com from your account address.</p>
         </DialogContent>
       </Dialog>
 

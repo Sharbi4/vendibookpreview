@@ -63,7 +63,7 @@ export async function dispatchCommerceEmails(admin: any, actorId: string | null 
       if (support) {
         const { error: alertError } = await invokeTransactionalEmail({
           templateName: "generic-notice",
-          recipientEmail: "support@vendibook.com",
+          recipientEmail: "support@updates.vendibook.com",
           idempotencyKey: support.key,
           templateData: {
             subject: support.subject,

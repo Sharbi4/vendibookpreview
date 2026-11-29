@@ -2,7 +2,7 @@
 // and legacy voice tools). Every request is saved as an Admin → Support ticket
 // first, then admins get an in-app notification and an email through
 // adminAlertEmails(). Until 2026-10-26 this function only emailed
-// support@vendibook.com, which has been suppressed since 2026-08-04, so
+// support@updates.vendibook.com, which has been suppressed since 2026-08-04, so
 // callback requests were silently lost.
 //
 // Promise: a callback within 2 business hours (Mon–Fri 8 AM–8 PM ET,

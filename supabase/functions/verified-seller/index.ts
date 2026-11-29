@@ -398,7 +398,7 @@ serve(async (req) => {
       if (record.current_attempt_id) {
         const { data: claimed } = await admin.rpc("claim_seller_verification_retry", { _user_id: userId });
         if (claimed !== true) {
-          return jsonError(403, "retry_limit_reached", "We couldn't verify your identity. Contact support@vendibook.com and we'll help you finish.");
+          return jsonError(403, "retry_limit_reached", "We couldn't verify your identity. Contact support@updates.vendibook.com and we'll help you finish.");
         }
         let session;
         try {

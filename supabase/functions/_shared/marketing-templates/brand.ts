@@ -75,7 +75,7 @@ export const mailingAddressConfigured = (): boolean =>
 // One verified domain (updates.vendibook.com), two marketing personas.
 export const MARKETING_FROM = "Vendibook <hello@updates.vendibook.com>";       // campaigns, digests, newsletters
 export const REPORT_FROM = "Vendibook <report@updates.vendibook.com>";         // The Vendibook Report only
-export const MARKETING_REPLY_TO = "support@vendibook.com";
+export const MARKETING_REPLY_TO = "support@updates.vendibook.com";
 
 export function esc(s: unknown): string {
   return String(s ?? "").replace(/[&<>"']/g, (c) =>

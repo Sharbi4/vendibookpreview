@@ -79,7 +79,7 @@ const Partners = () => {
         ) : filtered.length === 0 ? (
           <div className="mt-10 rounded-xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-muted-foreground">
             No partners listed here yet. Check back soon — Vendibook is onboarding vendors
-            regularly. In the meantime, contact support@vendibook.com if you need a specific
+            regularly. In the meantime, contact support@updates.vendibook.com if you need a specific
             service.
           </div>
         ) : (

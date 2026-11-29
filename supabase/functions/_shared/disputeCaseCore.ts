@@ -9,7 +9,7 @@
 import { invokeTransactionalEmail } from "./invokeTransactionalEmail.ts";
 
 export const SITE_URL = "https://vendibook.com";
-export const ADMIN_EMAIL = "support@vendibook.com";
+export const ADMIN_EMAIL = "support@updates.vendibook.com";
 
 export const ISSUE_LABEL: Record<string, string> = {
   item_not_received: "Item not received",

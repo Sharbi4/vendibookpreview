@@ -178,7 +178,7 @@ Category: ${listingInfo?.category || 'Not specified'}
       console.error('Error submitting signage request:', error);
       toast({
         title: 'Submission Failed',
-        description: 'Please try again or contact support@vendibook.com',
+        description: 'Please try again or contact support@updates.vendibook.com',
         variant: 'destructive',
       });
     } finally {

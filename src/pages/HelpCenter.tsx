@@ -289,11 +289,11 @@ const HelpCenter = () => {
                     Email support
                   </h2>
                   <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">
-                    Write to <span className="text-foreground">support@vendibook.com</span>. Support
+                    Write to <span className="text-foreground">support@updates.vendibook.com</span>. Support
                     hours are Mon–Fri, 9am–5pm Arizona time.
                   </p>
                   <Button asChild variant="outline" className="w-full rounded-2xl">
-                    <a href="mailto:support@vendibook.com">
+                    <a href="mailto:support@updates.vendibook.com">
                       <Send className="h-4 w-4 mr-2" aria-hidden="true" />
                       Email support
                     </a>

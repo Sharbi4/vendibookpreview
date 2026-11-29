@@ -245,7 +245,7 @@ serve(async (req) => {
         return jsonError(
           409,
           "refund_not_allowed",
-          "PayPal can no longer refund this payment automatically. Contact support@vendibook.com and we'll help you settle it with the buyer.",
+          "PayPal can no longer refund this payment automatically. Contact support@updates.vendibook.com and we'll help you settle it with the buyer.",
         );
       }
       return jsonError(502, "paypal_error", "PayPal could not process this refund right now. Nothing was charged or changed — please try again in a moment.");

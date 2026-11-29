@@ -25,7 +25,7 @@ const Press = () => {
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'media relations',
-      email: 'support@vendibook.com',
+      email: 'support@updates.vendibook.com',
       telephone: '+1-866-690-6227',
     },
   };
@@ -175,8 +175,8 @@ const Press = () => {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild variant="cta">
-              <a href="mailto:support@vendibook.com?subject=Media%20inquiry">
-                <Mail className="h-4 w-4" /> support@vendibook.com
+              <a href="mailto:support@updates.vendibook.com?subject=Media%20inquiry">
+                <Mail className="h-4 w-4" /> support@updates.vendibook.com
               </a>
             </Button>
             <Button asChild variant="outline" className="rounded-2xl">

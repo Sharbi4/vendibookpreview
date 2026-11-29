@@ -16,7 +16,7 @@ const corsHeaders = {
 };
 
 const ADMIN_EMAILS = (
-  Deno.env.get("ADMIN_ALERT_EMAILS") ?? "support@vendibook.com,shawnnaharbin@vendibook.com"
+  Deno.env.get("ADMIN_ALERT_EMAILS") ?? "support@updates.vendibook.com,shawnnaharbin@vendibook.com"
 )
   .split(",")
   .map((e) => e.trim().toLowerCase())

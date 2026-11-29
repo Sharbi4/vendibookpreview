@@ -2472,7 +2472,7 @@ Examples:
 - Account must be in your name or business name
 
 **Need Help?**
-Contact support from the [Help Center](/help) or email support@vendibook.com and we'll help troubleshoot.`
+Contact support from the [Help Center](/help) or email support@updates.vendibook.com and we'll help troubleshoot.`
       }
     ],
     relatedArticles: ['payout-timing-fees', 'host-onboarding']
@@ -3245,7 +3245,7 @@ We may make exceptions for:
 - Death of immediate family member
 
 **How to Request**
-1. Contact support from the Help Center or at support@vendibook.com
+1. Contact support from the Help Center or at support@updates.vendibook.com
 2. Provide documentation
 3. We will review on a case-by-case basis
 

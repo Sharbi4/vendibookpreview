@@ -744,7 +744,7 @@ Internal operations | Version 5.0 | October 14, 2026                            
     For a ticket, collect affected listing/order/subscription ID, category, verified contact method, exact error text,
     time and timezone, URL, device/browser, expected and observed result, safe processor references and prior
     actions. Only announce ticket creation when the system returns a real ticket ID. If unavailable, direct to
-    support@vendibook.com.
+    support@updates.vendibook.com.
 
 
 
@@ -795,7 +795,7 @@ Internal operations | Version 5.0 | October 14, 2026                            
       Legal policies                        https://vendibook.com/legal/refund-policy (verify active route)
 
 
-      Support                               support@vendibook.com | (866) 690-6227
+      Support                               support@updates.vendibook.com | (866) 690-6227
 
 
       Support hours                         Monday-Friday, 9:00 a.m.-5:00 p.m. Arizona time (confirm before publication)
@@ -1201,7 +1201,7 @@ Internal operations | Version 5.0 | October 14, 2026                            
     pages, but you must personally approve offers, purchase requests, payments and signatures.
 
     How do I contact support?
-    Use the Help Center or contact support@vendibook.com. Published phone and hours should be confirmed on
+    Use the Help Center or contact support@updates.vendibook.com. Published phone and hours should be confirmed on
     Vendibook.com before citing a response deadline.
 
 

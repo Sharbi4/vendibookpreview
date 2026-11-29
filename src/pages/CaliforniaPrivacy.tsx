@@ -293,8 +293,8 @@ const CaliforniaPrivacy = () => {
                 <h2 className="text-xl font-bold text-foreground mb-3">Questions?</h2>
                 <p className="text-muted-foreground">
                   If you have questions about this notice or our privacy practices, please contact us at{' '}
-                  <a href="mailto:support@vendibook.com" className="text-primary hover:underline">
-                    support@vendibook.com
+                  <a href="mailto:support@updates.vendibook.com" className="text-primary hover:underline">
+                    support@updates.vendibook.com
                   </a>
                 </p>
               </div>

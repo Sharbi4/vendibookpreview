@@ -20,7 +20,7 @@ Listing signals (guide step 3) come from `04-listing-quality.md`. 90 of 121 sale
 ## The concierge
 
 - **Use a real person**, ideally the founder, signing with their real first name. The guide is explicit that a placeholder persona ("Jill") is only a stand-in. At $10k–$80k, sellers reply to a person.
-- Sender: `Brad, Customer Success at Vendibook`, reply-to a monitored inbox. Footer: support@vendibook.com.
+- Sender: `Brad, Customer Success at Vendibook`, reply-to a monitored inbox. Footer: support@updates.vendibook.com.
 - **Honesty rule:** the concierge never claims to have "made your listing live". Sellers publish themselves on Vendibook. The concierge only says what is true about review and recommendations.
 
 ## The 4 steps, mapped to Vendibook triggers

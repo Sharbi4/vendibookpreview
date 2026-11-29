@@ -95,7 +95,7 @@ export default function UnlockedConfirmation({ listingId, className }: Props) {
           See all purchases
         </Link>
         <span className="text-muted-foreground">·</span>
-        <a href="mailto:support@vendibook.com" className="text-muted-foreground hover:text-foreground">
+        <a href="mailto:support@updates.vendibook.com" className="text-muted-foreground hover:text-foreground">
           Questions? Contact support
         </a>
       </div>

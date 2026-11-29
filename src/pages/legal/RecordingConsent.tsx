@@ -78,7 +78,7 @@ const RecordingConsent: React.FC = () => (
         captured for, and then deleted on a routine schedule — except where it is subject to an open
         support case, dispute, chargeback, investigation, or legal hold, in which case it is retained
         until that matter closes. You may ask what exists for your own sessions, and request
-        deletion, by writing to support@vendibook.com; we will tell you if we must keep something and
+        deletion, by writing to support@updates.vendibook.com; we will tell you if we must keep something and
         why.
       </p>
     </Section>

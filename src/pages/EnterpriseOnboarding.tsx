@@ -184,7 +184,7 @@ Wants Demo Call: ${formData.wantsDemoCall ? 'Yes' : 'No'}
       console.error('Enterprise form submission error:', error);
       toast({
         title: 'Submission failed',
-        description: 'Please try again or contact support@vendibook.com',
+        description: 'Please try again or contact support@updates.vendibook.com',
         variant: 'destructive'});
     } finally {
       setIsSubmitting(false);

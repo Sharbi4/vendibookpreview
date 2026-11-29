@@ -615,7 +615,7 @@ export function createAtlasTools(deps: AtlasToolDeps) {
       if (!question) return 'Ask a specific question, e.g. "how do payouts work" or "can I pay cash".';
       const hits = searchGuideFaq(question);
       if (!hits.length) {
-        return 'Nothing in the Vendibook policy guide matches. Say you are not sure, do not guess policy, and offer talk_to_person or support@vendibook.com.';
+        return 'Nothing in the Vendibook policy guide matches. Say you are not sure, do not guess policy, and offer talk_to_person or support@updates.vendibook.com.';
       }
       return JSON.stringify({
         source: 'Vendibook support policy (official). Answer in your own words, briefly, keeping every qualifier; quote numbers exactly.',
@@ -713,7 +713,7 @@ export function createAtlasTools(deps: AtlasToolDeps) {
       if (error || !data) {
         return error && /already on the way/i.test(error)
           ? 'A follow-up is already set up for them. Tell them the team will reach out at the time they were given.'
-          : `${error ?? 'The follow-up could not be set up.'} Apologize, and offer support@vendibook.com or the contact page (open_page "contact").`;
+          : `${error ?? 'The follow-up could not be set up.'} Apologize, and offer support@updates.vendibook.com or the contact page (open_page "contact").`;
       }
       return JSON.stringify({
         reference: data.reference_code,

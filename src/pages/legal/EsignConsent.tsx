@@ -30,7 +30,7 @@ const EsignConsent: React.FC = () => (
 
     <Section title="3. Withdrawing your consent">
       <p>
-        You may withdraw this consent at any time by emailing support@vendibook.com from the address
+        You may withdraw this consent at any time by emailing support@updates.vendibook.com from the address
         on your account. Withdrawal takes effect once we process it and does not undo records already
         delivered electronically. Because Vendibook is an online marketplace, withdrawing consent
         means you can no longer buy, sell, rent, or list through the platform, and we may close your
@@ -41,7 +41,7 @@ const EsignConsent: React.FC = () => (
     <Section title="4. Paper copies">
       <p>
         You can request a paper copy of any agreement or record we have given you electronically by
-        emailing support@vendibook.com. We do not charge for this.
+        emailing support@updates.vendibook.com. We do not charge for this.
       </p>
     </Section>
 

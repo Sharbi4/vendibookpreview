@@ -97,7 +97,7 @@ export function DisputeModal({ open, onOpenChange, transactionId, role, onSubmit
               rows={5}
               value={evidence}
               onChange={(e) => setEvidence(e.target.value)}
-              placeholder="Paste tracking numbers, links to photos, or key details. Email additional files to support@vendibook.com referencing this order."
+              placeholder="Paste tracking numbers, links to photos, or key details. Email additional files to support@updates.vendibook.com referencing this order."
             />
           </div>
         )}

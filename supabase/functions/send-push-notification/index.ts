@@ -8,7 +8,7 @@ const corsHeaders = {
 
 // VAPID public key for web push
 const VAPID_PUBLIC_KEY = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
-const VAPID_SUBJECT = 'mailto:support@vendibook.com';
+const VAPID_SUBJECT = 'mailto:support@updates.vendibook.com';
 
 interface PushNotificationRequest {
   user_id: string;

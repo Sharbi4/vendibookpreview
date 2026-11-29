@@ -18,7 +18,7 @@ import { invokeTransactionalEmail } from "../_shared/invokeTransactionalEmail.ts
 import { notifyUser } from "../_shared/notify.ts";
 
 const SITE_URL = "https://vendibook.com";
-const ADMIN_EMAIL = "support@vendibook.com";
+const ADMIN_EMAIL = "support@updates.vendibook.com";
 const IMMINENT_DAYS = 3;
 
 serve(async (req) => {

@@ -38,9 +38,9 @@ export const SMS_TEMPLATES = {
   enrollment_confirmation:
     "Vendibook: You're enrolled in account and booking text updates. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out.",
   opt_out_confirmation:
-    "Vendibook: You're unsubscribed and will receive no further texts. Reply START to re-enroll or email support@vendibook.com.",
+    "Vendibook: You're unsubscribed and will receive no further texts. Reply START to re-enroll or email support@updates.vendibook.com.",
   help_reply:
-    'Vendibook Support: Email support@vendibook.com or visit vendibook.com/support. Message and data rates may apply. Reply STOP to opt out.',
+    'Vendibook Support: Email support@updates.vendibook.com or visit vendibook.com/support. Message and data rates may apply. Reply STOP to opt out.',
 } as const;
 
 export const OPT_OUT_KEYWORDS = new Set([

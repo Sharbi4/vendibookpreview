@@ -19,7 +19,7 @@ The phone line uses Allison, the support agent, on ElevenLabs. It is a separate 
 5. If the caller wants a live person, she offers four options. `request_live_follow_up` turns the saved ticket into a high-priority follow-up due within 2 business hours (Mon–Fri 8 AM–8 PM ET).
    - **Phone call:** a call back from 866-690-6227.
    - **Text:** a text from 866-690-6227. She first reads the text disclosure, and the caller must say yes. Texts only go to the calling number and never to a number that has opted out with STOP.
-   - **Email:** a reply from support@vendibook.com.
+   - **Email:** a reply from support@updates.vendibook.com.
    - **Meeting:** a Calendly "Customer Success Meeting" (30 min, Zoom).
 
 6. **Listings:** Allison can do most of what the website assistants do by phone:
@@ -48,7 +48,7 @@ Both actions are admin-only (`admin-phone-actions`). Call-backs are limited to U
 
 ## 2-hour contact report
 
-The `agent-contact-report` cron runs at minute 5 of every second hour. It emails support@vendibook.com and atlasmom421@gmail.com. The report covers:
+The `agent-contact-report` cron runs at minute 5 of every second hour. It emails support@updates.vendibook.com and atlasmom421@gmail.com. The report covers:
 
 - phone, Atlas and Allison tickets;
 - overdue call-backs;
@@ -59,7 +59,7 @@ The `agent-contact-report` cron runs at minute 5 of every second hour. It emails
 
 It contains names and admin links only, never contact details. To run it manually, an admin can call the function with `{"dry_run": true}`.
 
-Caveat: support@vendibook.com has been suppressed in Resend since a 2026-08-04 bounce. Until that suppression is removed, only the atlasmom421 copy arrives.
+Historical caveat: the retired support@vendibook.com has been suppressed in Resend since a 2026-08-04 bounce. Until that suppression is removed, only the atlasmom421 copy arrives.
 
 ## Provisioning
 

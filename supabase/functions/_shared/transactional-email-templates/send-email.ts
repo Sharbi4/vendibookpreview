@@ -3,6 +3,7 @@ import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { EmailAPIError, sendLovableEmail } from 'npm:@lovable.dev/email-js@0.1.0'
 import { TEMPLATES } from './registry.ts'
 import { injectBrandHead } from '../email-brand/bulletproof.ts'
+import { supportReplyTo } from '../supportInbox.ts'
 
 // Server-only: reads LOVABLE_API_KEY. Import from edge functions only — never
 // expose sending to the browser.
@@ -20,7 +21,7 @@ const FROM_DOMAIN = "vendibook.com"
 // as its own separate email (the original recipient list is never shown), to
 // the owner's inbox. Copies of the same alert collapse into one via a
 // content-based idempotency key.
-const STAFF_INBOXES = new Set(['support@vendibook.com', 'shawnnaharbin@vendibook.com'])
+const STAFF_INBOXES = new Set(['support@updates.vendibook.com', 'shawnnaharbin@vendibook.com'])
 const OWNER_INBOX = 'atlasmom421@gmail.com'
 
 async function contentKey(templateName: string, html: string) {
@@ -94,7 +95,7 @@ export async function sendTemplateEmail(
           purpose: 'transactional',
           label: templateName,
           idempotency_key: key,
-          reply_to: options.replyTo,
+          reply_to: supportReplyTo(options.replyTo),
         },
         { apiKey, sendUrl: Deno.env.get('LOVABLE_SEND_URL') }
       )

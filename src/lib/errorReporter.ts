@@ -3,7 +3,7 @@
  *
  * Sends non-2xx / unexpected errors to the `log-error-event` edge function,
  * which assigns a VB-xxxxxx reference code, classifies priority, dedupes
- * repeated failures, and emails support@vendibook.com for HIGH-priority
+ * repeated failures, and emails support@updates.vendibook.com for HIGH-priority
  * customer-impacting failures (payments, boosts, publish, uploads, etc.).
  *
  * Usage:

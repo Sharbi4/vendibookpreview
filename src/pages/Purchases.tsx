@@ -250,7 +250,7 @@ export default function Purchases() {
           <Card className="rounded-2xl border border-dashed border-border bg-transparent">
             <CardContent className="py-4 text-xs text-muted-foreground flex items-center gap-2">
               <Receipt className="h-3.5 w-3.5" />
-              Need a refund or have a billing question? Email <a className="text-primary underline" href="mailto:support@vendibook.com">support@vendibook.com</a>.
+              Need a refund or have a billing question? Email <a className="text-primary underline" href="mailto:support@updates.vendibook.com">support@updates.vendibook.com</a>.
             </CardContent>
           </Card>
         </div>

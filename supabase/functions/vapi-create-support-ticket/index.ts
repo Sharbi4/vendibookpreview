@@ -259,7 +259,7 @@ async function processCreateSupportTicket(input: ProcessInput): Promise<Record<s
           retryable: false,
           customer_message: originalDelivered
             ? `We already opened ticket ${existing.reference_code} for this call — our support team has it.`
-            : `We already opened ticket ${existing.reference_code} for this call. If you don't hear back within a business day, please email support@vendibook.com and reference ${existing.reference_code}.`,
+            : `We already opened ticket ${existing.reference_code} for this call. If you don't hear back within a business day, please email support@updates.vendibook.com and reference ${existing.reference_code}.`,
         };
       }
     }
@@ -366,7 +366,7 @@ async function processCreateSupportTicket(input: ProcessInput): Promise<Record<s
           retryable: false,
           customer_message: originalDelivered
             ? `We already opened ticket ${dup.reference_code} for this call — our support team has it.`
-            : `We already opened ticket ${dup.reference_code} for this call. If you don't hear back within a business day, please email support@vendibook.com and reference ${dup.reference_code}.`,
+            : `We already opened ticket ${dup.reference_code} for this call. If you don't hear back within a business day, please email support@updates.vendibook.com and reference ${dup.reference_code}.`,
         };
       }
     }
@@ -377,7 +377,7 @@ async function processCreateSupportTicket(input: ProcessInput): Promise<Record<s
       retryable: true,
       error_code: "ticket_persist_failed",
       customer_message:
-        "I couldn't open the ticket right now. Please try again or email support@vendibook.com.",
+        "I couldn't open the ticket right now. Please try again or email support@updates.vendibook.com.",
     };
   }
 
@@ -478,10 +478,10 @@ async function processCreateSupportTicket(input: ProcessInput): Promise<Record<s
     retryable,
     customer_message: forwardingOk
       ? `I've opened ticket ${ticket.reference_code}. Our support team has it now.`
-      : `I've opened ticket ${ticket.reference_code}, but the handoff to our support inbox is still syncing. If you don't hear back within a business day, please email support@vendibook.com and reference ${ticket.reference_code}.`,
+      : `I've opened ticket ${ticket.reference_code}, but the handoff to our support inbox is still syncing. If you don't hear back within a business day, please email support@updates.vendibook.com and reference ${ticket.reference_code}.`,
     confirmation_message: forwardingOk
       ? `I've opened ticket ${ticket.reference_code}. Our support team has it now.`
-      : `I've opened ticket ${ticket.reference_code}, but the handoff to our support inbox is still syncing. Please email support@vendibook.com and reference ${ticket.reference_code} if you don't hear back within a business day.`,
+      : `I've opened ticket ${ticket.reference_code}, but the handoff to our support inbox is still syncing. Please email support@updates.vendibook.com and reference ${ticket.reference_code} if you don't hear back within a business day.`,
   };
 }
 
@@ -554,7 +554,7 @@ serve(async (req) => {
           retryable: true,
           error_code: "internal_error",
           customer_message:
-            "Something went wrong on our side. Please try again or email support@vendibook.com.",
+            "Something went wrong on our side. Please try again or email support@updates.vendibook.com.",
         }),
       });
     }

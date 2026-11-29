@@ -353,7 +353,7 @@ export const BrandFooter = ({ role }: { role?: Role } = {}) => {
       </Text>
 
       <Text style={{ fontSize: '11px', color: '#78716c', margin: '12px 0 0' }}>
-        Vendibook · Questions? <a href={SUPPORT_PHONE_HREF} style={{ color: 'inherit' }}>{SUPPORT_PHONE}</a> or support@vendibook.com
+        Vendibook · Questions? <a href={SUPPORT_PHONE_HREF} style={{ color: 'inherit' }}>{SUPPORT_PHONE}</a> or support@updates.vendibook.com
       </Text>
     </Section>
   )

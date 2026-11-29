@@ -150,7 +150,7 @@ const DevicePermissionsPrivacy: React.FC = () => (
         <p>
           To request access to, correction of, or deletion of data associated with your account,
           contact{' '}
-          <a href="mailto:support@vendibook.com" className="underline">support@vendibook.com</a>.
+          <a href="mailto:support@updates.vendibook.com" className="underline">support@updates.vendibook.com</a>.
           Some records, such as transaction and consent records, may be retained where we have a
           legal or dispute-resolution need.
         </p>
@@ -179,7 +179,7 @@ const DevicePermissionsPrivacy: React.FC = () => (
           <Link to="/legal/video-walkthrough-terms" className="underline">
             Video Walkthrough Terms of Use
           </Link>
-          . Questions: <a href="mailto:support@vendibook.com" className="underline">support@vendibook.com</a>{' '}
+          . Questions: <a href="mailto:support@updates.vendibook.com" className="underline">support@updates.vendibook.com</a>{' '}
           or (866) 690-6227, Monday–Friday, 9am–5pm Arizona time.
         </p>
       </Section>

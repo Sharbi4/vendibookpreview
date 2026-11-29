@@ -24,7 +24,7 @@ const corsHeaders = {
 };
 
 const FROM = "Vendibook <report@updates.vendibook.com>";
-const REPLY_TO = "support@vendibook.com";
+const REPLY_TO = "support@updates.vendibook.com";
 const CAMPAIGN_ID = SPOTLIGHT_CAMPAIGN_ID;
 const TEST_TITLE_PREFIXES = ["Demo%", "QA %", "QA_%", "QA-%", "Test %", "E2E %", "Smoke %", "Sandbox %"];
 

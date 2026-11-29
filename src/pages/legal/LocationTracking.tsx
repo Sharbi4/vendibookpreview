@@ -100,7 +100,7 @@ const LocationTracking: React.FC = () => (
       <p>
         Delivery checkpoints are retained with the transaction record as evidence, and longer where a
         dispute, claim, or legal hold is open. To ask what we hold for an order, or to request
-        deletion where the law gives you that right, email support@vendibook.com.
+        deletion where the law gives you that right, email support@updates.vendibook.com.
       </p>
     </Section>
 

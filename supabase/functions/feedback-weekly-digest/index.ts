@@ -1,5 +1,5 @@
 // Weekly AI digest of all feedback collected in the last 7 days.
-// Sends a themed summary + suggested fixes to support@vendibook.com.
+// Sends a themed summary + suggested fixes to support@updates.vendibook.com.
 // Triggered by pg_cron weekly or on-demand via POST.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { invokeTransactionalEmail } from '../_shared/invokeTransactionalEmail.ts'
@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
   const weekLabel = `Week ending ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
   let sendErr: any = null;
-  for (const adminTo of ['support@vendibook.com']) {
+  for (const adminTo of ['support@updates.vendibook.com']) {
     const { error } = await invokeTransactionalEmail({
         templateName: 'feedback-weekly-digest',
         recipientEmail: adminTo,

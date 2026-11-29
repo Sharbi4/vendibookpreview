@@ -4,13 +4,13 @@
  * feedback. Override with the ADMIN_ALERT_EMAILS secret (comma separated).
  * Never expose these addresses to the browser.
  *
- * Internal notices must never go to support@ alone: that inbox has been on the
+ * Internal notices must never go to support@ alone: the retired inbox was on the
  * managed suppression list since a bounce on 2026-08-04, so every lead routed
  * only there was silently dropped while buyers were promised a reply within
  * one business hour.
  */
 const DEFAULT_ADMIN_EMAILS = [
-  'support@vendibook.com',
+  'support@updates.vendibook.com',
   'shawnnaharbin@vendibook.com',
   'atlasmom421@gmail.com',
 ]
@@ -18,6 +18,7 @@ const DEFAULT_ADMIN_EMAILS = [
 export const adminAlertEmails = (): string[] => {
   const raw = Deno.env.get('ADMIN_ALERT_EMAILS') ?? ''
   const list = raw.split(',').map((e) => e.trim()).filter(Boolean)
+    .map(e => e.toLowerCase() === 'support@vendibook.com' ? DEFAULT_ADMIN_EMAILS[0] : e)
   return [...new Set(list.length ? list : DEFAULT_ADMIN_EMAILS)]
 }
 

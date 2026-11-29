@@ -20,7 +20,7 @@ const corsHeaders = {
 
 const RESEND_API = "https://api.resend.com";
 const FROM = "Vendibook <hello@updates.vendibook.com>";
-const REPLY_TO = "support@vendibook.com";
+const REPLY_TO = "support@updates.vendibook.com";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {

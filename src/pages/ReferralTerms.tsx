@@ -115,7 +115,7 @@ const ReferralTerms = () => (
             <section className="border-t border-[#08080a]/10 pt-8 text-sm text-[#08080a]/60">
               <p>
                 Questions? Email{" "}
-                <a className="text-[#FF5124] underline" href="mailto:support@vendibook.com">support@vendibook.com</a>{" "}
+                <a className="text-[#FF5124] underline" href="mailto:support@updates.vendibook.com">support@updates.vendibook.com</a>{" "}
                 or call (866) 690-6227 (Mon–Fri 9am–5pm AZ time).
               </p>
             </section>

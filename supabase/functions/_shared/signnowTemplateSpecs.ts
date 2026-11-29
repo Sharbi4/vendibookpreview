@@ -348,7 +348,7 @@ function buildPurchaseSaleAgreement(): { pdf: Uint8Array; fields: SignNowFieldDe
   doc.paragraph('This clause does not prevent a party from relying on a legal right or obligation that cannot lawfully be excluded.');
 
   doc.heading('21. SUPPORT');
-  doc.paragraph('Vendibook support may be contacted at support@vendibook.com.');
+  doc.paragraph('Vendibook support may be contacted at support@updates.vendibook.com.');
   doc.paragraph('Support can assist with platform records and marketplace workflows but cannot provide legal advice, mechanical inspection services, title opinions, or tax advice.');
 
   doc.heading('22. ACKNOWLEDGMENT AND SIGNATURES');
@@ -653,7 +653,7 @@ function buildRentalAgreement(variant: AssetVariant = 'general'): { pdf: Uint8Ar
   doc.paragraph('This clause does not exclude rights that cannot lawfully be excluded.');
 
   doc.heading(`${n(28)}. SUPPORT`);
-  doc.paragraph('Vendibook support may be contacted at support@vendibook.com.');
+  doc.paragraph('Vendibook support may be contacted at support@updates.vendibook.com.');
   doc.paragraph('Vendibook support can assist with marketplace workflows and records but cannot provide legal, insurance, mechanical, tax, regulatory, or emergency advice.');
 
   doc.heading(`${n(29)}. ACKNOWLEDGMENT AND SIGNATURES`);

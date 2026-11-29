@@ -13,7 +13,7 @@ import { invokeTransactionalEmail } from '../_shared/invokeTransactionalEmail.ts
  * emails Vendibook support for manual mediation.
  */
 
-const SUPPORT_EMAIL = 'support@vendibook.com';
+const SUPPORT_EMAIL = 'support@updates.vendibook.com';
 
 const REASONS: Record<string, string> = {
   not_received: 'Item or booking not received',

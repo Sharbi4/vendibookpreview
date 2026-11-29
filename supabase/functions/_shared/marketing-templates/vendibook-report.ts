@@ -338,7 +338,7 @@ ${brandHeadHtml({ meta: false })}
             <a href="${esc(p.baseUrl)}/privacy" style="color:${COLORS.textMuted};text-decoration:underline;">Privacy Policy</a> ·
             <a href="${esc(p.baseUrl)}/referral/terms" style="color:${COLORS.textMuted};text-decoration:underline;">Referral Terms</a> ·
             <a href="${esc(p.baseUrl)}/help" style="color:${COLORS.textMuted};text-decoration:underline;">Help Center</a> ·
-            <a href="mailto:support@vendibook.com" style="color:${COLORS.textMuted};text-decoration:underline;">support@vendibook.com</a>
+            <a href="mailto:support@updates.vendibook.com" style="color:${COLORS.textMuted};text-decoration:underline;">support@updates.vendibook.com</a>
           </p>
           <p style="font-family:${FONT};font-size:11px;color:${COLORS.textMuted};margin:0 0 6px;">${esc(p.mailingAddress)}</p>
           <p style="font-family:${FONT};font-size:11px;color:${COLORS.textMuted};margin:0;">© ${new Date().getFullYear()} Vendibook. All rights reserved.</p>

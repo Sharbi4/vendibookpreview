@@ -863,6 +863,6 @@ Deno.serve(async (req) => {
     return json({ error: "Unknown tool" }, 404);
   } catch (e) {
     console.error("[phone-support-tools] error", e);
-    return json({ error: "Could not complete that. Offer to take a message for support@vendibook.com." }, 500);
+    return json({ error: "Could not complete that. Offer to take a message for support@updates.vendibook.com." }, 500);
   }
 });

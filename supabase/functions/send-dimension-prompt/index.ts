@@ -19,7 +19,7 @@ const corsHeaders = {
 };
 
 const FROM = "Vendibook <report@updates.vendibook.com>";
-const REPLY_TO = "support@vendibook.com";
+const REPLY_TO = "support@updates.vendibook.com";
 const SUBJECT = "Add your listing dimensions to help buyers";
 const CAMPAIGN_ID = "dimension-backfill-v1";
 const SITE = "https://vendibook.com";

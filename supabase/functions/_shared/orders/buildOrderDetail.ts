@@ -222,7 +222,7 @@ export async function buildOrderDetail(
       booking_request_id: record.booking_request_id ?? null,
     },
     support: {
-      email: 'support@vendibook.com',
+      email: 'support@updates.vendibook.com',
       phone: '(866) 690-6227',
       dispute_url: '/help',
     },

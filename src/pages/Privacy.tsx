@@ -266,7 +266,7 @@ const Privacy = () => {
           <section>
             <h2 className="text-xl font-semibold text-foreground mb-4">Exercising Your Data Rights</h2>
             <p className="text-muted-foreground leading-relaxed">
-              To access, correct, delete, or receive a copy of your data, email support@vendibook.com from the address on
+              To access, correct, delete, or receive a copy of your data, email support@updates.vendibook.com from the address on
               your account, or call (866) 690-6227, Monday to Friday, 9am to 5pm Arizona time. We verify that the request
               comes from you before we act on it, and we respond within the period required by the law that applies to
               you. Vendibook does not sell or share personal information for cross-context behavioural advertising. Some
@@ -329,7 +329,7 @@ const Privacy = () => {
                 carrier) process messages only to deliver the service. You can opt out at
                 any time by replying <strong>STOP</strong> to any Vendibook SMS, by
                 disabling SMS in notification settings, or by emailing{' '}
-                <a className="underline" href="mailto:support@vendibook.com">support@vendibook.com</a>.
+                <a className="underline" href="mailto:support@updates.vendibook.com">support@updates.vendibook.com</a>.
               </p>
               <p>
                 <strong>

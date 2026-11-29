@@ -260,7 +260,7 @@ serve(async (req) => {
       ...(termsBlock ? [termsBlock] : ['(No transaction_terms snapshot linked to this sale.)']),
     ];
 
-    for (const adminTo of ["support@vendibook.com"]) {
+    for (const adminTo of ["support@updates.vendibook.com"]) {
       emailPromises.push(
         invokeTransactionalEmail({
             templateName: "support-reply",

@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
         .eq('id', row.id);
 
       // Best-effort instant admin ping — lets us see signal even if no comment follows.
-      for (const adminTo of ['support@vendibook.com']) {
+      for (const adminTo of ['support@updates.vendibook.com']) {
         queueTransactionalEmail({
             templateName: 'feedback-received-admin',
             recipientEmail: adminTo,

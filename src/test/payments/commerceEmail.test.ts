@@ -14,7 +14,7 @@ function client(events: unknown[], optedOut = false) {
     auth: { admin: { getUserById: vi.fn(async () => ({ data: { user: { email: 'person@example.test' } }, error: null })) } },
   };
 }
-const supportCalls = () => send.mock.calls.filter(([arg]) => arg.recipientEmail === 'support@vendibook.com');
+const supportCalls = () => send.mock.calls.filter(([arg]) => arg.recipientEmail === 'support@updates.vendibook.com');
 beforeEach(() => { send.mockReset(); send.mockResolvedValue({ data: { success: true }, error: null }); });
 describe('manual invoice admin alerts', () => {
   it('alerts support once when a seller approves, keyed by the request', async () => {

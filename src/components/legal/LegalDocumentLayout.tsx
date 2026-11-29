@@ -60,7 +60,7 @@ const LegalDocumentLayout: React.FC<Props> = ({ slug, heading, seoTitle, seoDesc
 
         <Section title="Contact">
           <p>
-            Questions about this document: <a className="underline" href="mailto:support@vendibook.com">support@vendibook.com</a>{' '}
+            Questions about this document: <a className="underline" href="mailto:support@updates.vendibook.com">support@updates.vendibook.com</a>{' '}
             or (866) 690-6227, Monday–Friday, 9am–5pm Arizona time.
           </p>
         </Section>

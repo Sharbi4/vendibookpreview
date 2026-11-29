@@ -19,7 +19,7 @@
 // ---- Brand constants -------------------------------------------------
 export const BRAND_NAME = 'Vendibook'
 export const SITE_URL = 'https://vendibook.com'
-export const SUPPORT_EMAIL = 'support@vendibook.com'
+export const SUPPORT_EMAIL = 'support@updates.vendibook.com'
 export const SUPPORT_PHONE = '(866) 690-6227'
 export const SUPPORT_PHONE_HREF = 'tel:+18666906227'
 export const SUPPORT_HOURS = 'Mon–Fri, 9am–5pm AZ'

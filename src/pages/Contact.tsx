@@ -11,7 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { invokeEdge } from '@/lib/edge/invokeFunction';
 import { startAllison } from '@/lib/atlas/allisonConfig';
 import { instantAnswers } from '@/lib/support/instantAnswers';
-import { CUSTOMER_SUCCESS_MEETING_URL, SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_E164 } from '@/lib/support/contactConfig';
+import { CUSTOMER_SUCCESS_MEETING_URL, SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_E164, SUPPORT_EMAIL } from '@/lib/support/contactConfig';
 import { followUpDueAt, formatEt, inFollowUpHours } from '../../supabase/functions/_shared/followUpWindow';
 import { trackFormSubmit } from '@/lib/analytics';
 import { trackFormSubmitConversion } from '@/lib/gtagConversions';
@@ -323,6 +323,7 @@ export default function Contact() {
           </div>
           <div>
             <h3>Always a way to reach us</h3>
+            <p><a href={`mailto:${SUPPORT_EMAIL}`} className="underline break-all">{SUPPORT_EMAIL}</a></p>
             <p>Call or text {SUPPORT_PHONE_DISPLAY} 24/7, talk to Allison, or ask for a person. During business hours we call back within 2 hours.</p>
           </div>
           <div>

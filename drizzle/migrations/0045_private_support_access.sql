@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS closed_account_access ON public.support_tickets;
+CREATE POLICY closed_account_access ON public.support_tickets AS RESTRICTIVE FOR ALL TO authenticated USING ((SELECT public.account_access_active())) WITH CHECK ((SELECT public.account_access_active()));

@@ -14,7 +14,7 @@ import { getCaller, isAdminUser, isCronCaller } from "../_shared/callerGuard.ts"
 import { formatEt } from "../_shared/followUpWindow.ts";
 import { phoneLineAgent } from "../_shared/phoneLine.ts";
 
-const REPORT_TO = ["support@vendibook.com", "atlasmom421@gmail.com"];
+const REPORT_TO = ["support@updates.vendibook.com", "atlasmom421@gmail.com"];
 const WINDOW_MS = 2 * 60 * 60 * 1000;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });

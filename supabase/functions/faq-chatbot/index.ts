@@ -62,7 +62,7 @@ const knowledgeBase = `
 
 ## Contact Support
 - Phone: (866) 690-6227
-- Email: support@vendibook.com
+- Email: support@updates.vendibook.com
 - Live chat available on website
 - Response within 2 minutes during business hours (Mon-Fri 9am-6pm, Sat 10am-4pm EST)
 
@@ -149,7 +149,7 @@ ${knowledgeBase}
 
 Guidelines:
 - Be concise and helpful (2-4 sentences max)
-- If unsure, suggest contacting support at support@vendibook.com or (866) 690-6227
+- If unsure, suggest contacting support at support@updates.vendibook.com or (866) 690-6227
 - Be friendly and professional
 - For complex issues, recommend scheduling a callback or using live chat
 - Don't make up information not in the knowledge base`

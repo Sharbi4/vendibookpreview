@@ -74,7 +74,7 @@ export default function PartnerBuildStudio() {
   if (isLoading || (user && mfrs === null)) return <div className="p-10 flex justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   if (!user) return <Navigate to="/partner/login" replace />;
   if (!mfrs?.length) return <main className="container mx-auto max-w-xl px-4 py-16"><h1 className="text-2xl font-semibold">Build Studio partners</h1>
-    <p className="mt-2 text-muted-foreground">This area is for approved manufacturing partners. Contact support@vendibook.com if you build food trucks or trailers and want to partner with Vendibook.</p></main>;
+    <p className="mt-2 text-muted-foreground">This area is for approved manufacturing partners. Contact support@updates.vendibook.com if you build food trucks or trailers and want to partner with Vendibook.</p></main>;
 
   const statusActions = (table: string, r: Row) => <>
     {r.status === 'draft' && <Button size="sm" variant="outline" onClick={() => run(db.from(table).update({ status: 'submitted' }).eq('id', r.id), 'Submitted to Vendibook for approval')}>Submit</Button>}

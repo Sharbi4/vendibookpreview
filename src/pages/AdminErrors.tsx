@@ -143,7 +143,7 @@ const AdminErrors = () => {
               Error Dashboard
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Live customer-impacting errors. High-priority alerts route to support@vendibook.com.
+              Live customer-impacting errors. High-priority alerts route to support@updates.vendibook.com.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={load} disabled={loading}>

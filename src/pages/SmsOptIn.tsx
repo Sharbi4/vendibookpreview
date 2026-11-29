@@ -28,7 +28,7 @@ import { SMS_PRIVACY_URL, SMS_TERMS_URL } from '@/lib/sms/consent';
 const DISCLOSURE_TEXT =
   'By checking this box and selecting "Sign Up for Text Updates," you agree to receive recurring automated text messages from Vendibook at the mobile number provided, including account notifications, customer-care messages, and listing or transaction updates. Message frequency varies. Message and data rates may apply. Reply STOP to opt out and HELP for help. Consent is not a condition of purchase.';
 
-const SUPPORT_EMAIL = 'support@vendibook.com';
+const SUPPORT_EMAIL = 'support@updates.vendibook.com';
 const SUPPORT_PHONE_DISPLAY = '(866) 690-6227';
 
 const SmsOptIn: React.FC = () => {

@@ -132,7 +132,7 @@ export default function LegalCenter() {
               <h2 className="text-lg font-semibold">Questions about a policy?</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Contact Vendibook Support at{' '}
-                <a href="mailto:support@vendibook.com" className="underline">support@vendibook.com</a>{' '}
+                <a href="mailto:support@updates.vendibook.com" className="underline">support@updates.vendibook.com</a>{' '}
                 or (866) 690-6227, Monday–Friday, 9am–5pm Arizona time. You can also visit the{' '}
                 <Link to="/help" className="underline">Help Center</Link>.
               </p>

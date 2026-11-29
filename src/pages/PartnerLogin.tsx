@@ -32,7 +32,7 @@ export default function PartnerLogin() {
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           <li>Use the email Vendibook added to your manufacturer account.</li>
           <li>You only ever see your own catalog and the builds assigned to you.</li>
-          <li>New partner? Email support@vendibook.com and we'll set up your account.</li>
+          <li>New partner? Email support@updates.vendibook.com and we'll set up your account.</li>
         </ul>
       </section>
       <section className="rounded-2xl border border-border p-6">

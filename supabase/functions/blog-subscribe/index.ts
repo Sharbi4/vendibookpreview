@@ -1,5 +1,5 @@
 // Public subscribe endpoint — saves email to blog_subscribers,
-// alerts support@vendibook.com, and sends a confirmation email to the subscriber.
+// alerts support@updates.vendibook.com, and sends a confirmation email to the subscriber.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { Resend } from "https://esm.sh/resend@2.0.0";
@@ -14,8 +14,8 @@ const corsHeaders = {
 };
 
 const FROM = "Vendibook <hello@updates.vendibook.com>";
-const REPLY_TO = "support@vendibook.com";
-const ADMIN_ALERT_TO = ["support@vendibook.com"];
+const REPLY_TO = "support@updates.vendibook.com";
+const ADMIN_ALERT_TO = ["support@updates.vendibook.com"];
 const HOME_URL = "https://vendibook.com";
 const BLOG_URL = "https://vendibook.com/blog";
 const LOGO_IMG = "https://nbrehbwfsmedbelzntqs.supabase.co/storage/v1/object/public/email-assets/vendibook-email-logo.png?v=2026-08";

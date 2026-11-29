@@ -81,7 +81,7 @@ const SmsTerms: React.FC = () => {
           <p>
             Reply <strong>HELP</strong>, <strong>INFO</strong>, or <strong>SUPPORT</strong> to any
             Vendibook SMS, visit the <a href="/help" className="underline">Vendibook Help Center</a>,
-            or email <a href="mailto:support@vendibook.com" className="underline">support@vendibook.com</a>.
+            or email <a href="mailto:support@updates.vendibook.com" className="underline">support@updates.vendibook.com</a>.
           </p>
         </Section>
 
@@ -110,7 +110,7 @@ const SmsTerms: React.FC = () => {
         <Section title="Contact">
           <address className="not-italic text-sm text-muted-foreground">
             Vendibook<br />
-            support@vendibook.com<br />
+            support@updates.vendibook.com<br />
             <a href="https://vendibook.com" className="underline">https://vendibook.com</a>
           </address>
         </Section>

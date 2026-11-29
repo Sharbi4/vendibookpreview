@@ -14,7 +14,7 @@ const corsHeaders = {
 
 const FUNCTIONS_BASE = `${Deno.env.get("SUPABASE_URL")}/functions/v1`;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ADMIN_EMAIL = Deno.env.get("MARKETING_TEST_EMAIL") || "support@vendibook.com";
+const ADMIN_EMAIL = Deno.env.get("MARKETING_TEST_EMAIL") || "support@updates.vendibook.com";
 
 async function invoke(path: string, body: unknown) {
   return await fetch(`${FUNCTIONS_BASE}/${path}`, {

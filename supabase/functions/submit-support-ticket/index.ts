@@ -245,7 +245,7 @@ serve(async (req) => {
 
       await invokeTransactionalEmail({
           templateName: "generic-notice",
-          recipientEmail: "support@vendibook.com",
+          recipientEmail: "support@updates.vendibook.com",
           idempotencyKey: `support-ticket-admin-${ticket.id}`,
           templateData: {
             subject: `[${priority.toUpperCase()}] Support ticket ${ticket.reference_code} — ${featureArea}`,

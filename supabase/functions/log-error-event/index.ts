@@ -2,9 +2,9 @@
 // - Generates a short "VB-xxxxxx" reference code for the user
 // - Computes a fingerprint to dedupe repeated errors
 // - Classifies HIGH priority for payment/boost/publish/upload/booking/support actions
-// - On HIGH priority, sends one alert email per fingerprint per 30 minutes to support@vendibook.com
+// - On HIGH priority, sends one alert email per fingerprint per 30 minutes to support@updates.vendibook.com
 //
-// IMPORTANT: routes admin alerts ONLY to support@vendibook.com per project rule.
+// IMPORTANT: routes admin alerts ONLY to support@updates.vendibook.com per project rule.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { invokeTransactionalEmail } from '../_shared/invokeTransactionalEmail.ts'
@@ -16,8 +16,8 @@ const corsHeaders = {
 };
 
 // All error alerts route to the support inbox (owner override reverted 2026-07-24).
-const ADMIN_EMAIL = "support@vendibook.com";
-const ADMIN_CC_EMAIL = "support@vendibook.com";
+const ADMIN_EMAIL = "support@updates.vendibook.com";
+const ADMIN_CC_EMAIL = "support@updates.vendibook.com";
 const ALERT_COOLDOWN_MINUTES = 30;
 
 const HIGH_PRIORITY_KEYWORDS = [

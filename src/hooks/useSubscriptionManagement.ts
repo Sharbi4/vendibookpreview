@@ -163,7 +163,7 @@ export function useSubscriptionManagement(product: SubscriptionProduct = 'pro') 
         toast({
           title: 'Contact support to cancel',
           description:
-            'This legacy membership is managed by our team. Email support@vendibook.com or call (866) 690-6227 and we’ll cancel it right away.',
+            'This legacy membership is managed by our team. Email support@updates.vendibook.com or call (866) 690-6227 and we’ll cancel it right away.',
         });
       }
     } catch (err) {
@@ -183,7 +183,7 @@ export function useSubscriptionManagement(product: SubscriptionProduct = 'pro') 
     toast({
       title: 'Contact support',
       description:
-        'This legacy membership is managed by our team. Email support@vendibook.com and we’ll resume it for you.',
+        'This legacy membership is managed by our team. Email support@updates.vendibook.com and we’ll resume it for you.',
     });
   }, [toast]);
 
@@ -204,7 +204,7 @@ export function useSubscriptionManagement(product: SubscriptionProduct = 'pro') 
     toast({
       title: 'Billing managed by support',
       description:
-        'This legacy membership predates PayPal billing. Email support@vendibook.com for invoices or payment changes.',
+        'This legacy membership predates PayPal billing. Email support@updates.vendibook.com for invoices or payment changes.',
     });
   }, [provider, toast]);
 

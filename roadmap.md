@@ -103,3 +103,5 @@
 - [done] 2026-11-16 blog article long-term-food-trailer-rental-pricing-2026 added (preview; needs Publish). Owner confirmed 2026-11-16: Pro does NOT discount the rental host fee — 12.9% only; article uses 12.9%.
 - [done] 2026-11-17 blog article food-truck-rental-utilization-profit-2026 added (preview; needs Publish). Uses 12.9% host fee for both plans; renter fee separate.
 - [done] Stale 10.9% "Pro host fee" copy corrected to 12.9% in the three places the owner approved: host explainer (where /become-a-host lands, 2 spots), Fee Breakdown help article (2 lines), and the homepage seller note. Verified live in preview: /how-it-works-host, /become-a-host and /help/payout-timing-fees show 12.9% and no 10.9%; new test src/test/payments/hostFeeCopy.test.ts (6 tests) guards it. Note: HomeExplainer.tsx is not imported anywhere — its copy was corrected but it renders nowhere. Needs Publish.
+
+- [ ] Support email migration: website/mail defaults, private incoming routing, fixture verification and deployment/configuration report.

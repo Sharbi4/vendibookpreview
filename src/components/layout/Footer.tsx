@@ -7,6 +7,7 @@ import { inFollowUpHours } from '../../../supabase/functions/_shared/followUpWin
 import { PayPalWordmark, ApproveFinancingLogo } from '@/components/brand/ProviderLogos';
 import { cn } from '@/lib/utils';
 import { trackFooterCitiesClicked } from '@/lib/analytics';
+import { SUPPORT_EMAIL } from '@/lib/support/contactConfig';
 import './footer.css';
 
 interface FooterSection {
@@ -180,6 +181,7 @@ const Footer = () => {
             <Link to="/contact" className="vf-pill is-solid">Contact us <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></Link>
           </div>
           <p className="vf-hours">Answered 24/7 · Team callbacks Mon–Fri, 8 AM–8 PM ET</p>
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="vf-link break-all">{SUPPORT_EMAIL}</a>
         </div>
       </div>
 

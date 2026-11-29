@@ -40,7 +40,7 @@
  *    lender).
  *  - The paid Identity Verified badge is optional and never required to
  *    publish; contact / purchase actions may need separate phone or ID checks.
- *  - Support: (866) 690-6227 · support@vendibook.com · Mon–Fri 9 a.m.–5 p.m.
+ *  - Support: (866) 690-6227 · support@updates.vendibook.com · Mon–Fri 9 a.m.–5 p.m.
  *    Arizona time.
  *  - Anything not shipped is marked "coming soon"; answers link to real routes.
  */
@@ -159,7 +159,7 @@ export const faqCategories: FaqCategory[] = [
         id: "verification-fails",
         question: "My identity check failed — what now?",
         answer:
-          "You'll see the reason on the verification page and can retry with a clearer document. Publishing listings and replying to buyers about your own listings aren't blocked by a failed check, but actions that require a phone or identity check (like starting new contact or a purchase) stay unavailable until it passes. If a retry still fails, email support@vendibook.com — never send ID images, passwords or one-time codes in chat.",
+          "You'll see the reason on the verification page and can retry with a clearer document. Publishing listings and replying to buyers about your own listings aren't blocked by a failed check, but actions that require a phone or identity check (like starting new contact or a purchase) stay unavailable until it passes. If a retry still fails, email support@updates.vendibook.com — never send ID images, passwords or one-time codes in chat.",
         actions: [A.verify, A.contactSupport],
       },
       {
@@ -172,13 +172,13 @@ export const faqCategories: FaqCategory[] = [
         id: "contact-support",
         question: "How do I contact support?",
         answer:
-          "Use the Help Center or contact support@vendibook.com. You can also call (866) 690-6227, Monday–Friday, 9:00 a.m.–5:00 p.m. Arizona time. For an order, listing or subscription issue, include its ID or link, the exact error text and the time it happened.",
+          "Use the Help Center or contact support@updates.vendibook.com. You can also call (866) 690-6227, Monday–Friday, 9:00 a.m.–5:00 p.m. Arizona time. For an order, listing or subscription issue, include its ID or link, the exact error text and the time it happened.",
         keywords: ["help", "phone", "email", "hours"],
         actions: [
           A.helpCenter,
           A.contactSupport,
           { label: "Call support", href: "tel:+18666906227" },
-          { label: "Email support", href: "mailto:support@vendibook.com" },
+          { label: "Email support", href: "mailto:support@updates.vendibook.com" },
         ],
       },
     ],
@@ -893,8 +893,8 @@ export const faqCategories: FaqCategory[] = [
         id: "report",
         question: "How do I report a listing or user?",
         answer:
-          "On any listing or profile, tap the menu (⋯) → Report. In a conversation, tap the menu → Report or Block. Reports go to our moderation team. You can also email support@vendibook.com with the URL and screenshots.",
-        actions: [{ label: "Email support", href: "mailto:support@vendibook.com" }],
+          "On any listing or profile, tap the menu (⋯) → Report. In a conversation, tap the menu → Report or Block. Reports go to our moderation team. You can also email support@updates.vendibook.com with the URL and screenshots.",
+        actions: [{ label: "Email support", href: "mailto:support@updates.vendibook.com" }],
       },
       {
         id: "disputes",
@@ -970,8 +970,8 @@ export const faqCategories: FaqCategory[] = [
         id: "delete-account",
         question: "How do I delete my account?",
         answer:
-          "Email support@vendibook.com from the address on file. Open bookings, sales, and payouts must be completed or cancelled first. Listings are unpublished, personal data is anonymized where legally possible, and transaction records are retained for tax and legal compliance.",
-        actions: [{ label: "Email support", href: "mailto:support@vendibook.com" }],
+          "Email support@updates.vendibook.com from the address on file. Open bookings, sales, and payouts must be completed or cancelled first. Listings are unpublished, personal data is anonymized where legally possible, and transaction records are retained for tax and legal compliance.",
+        actions: [{ label: "Email support", href: "mailto:support@updates.vendibook.com" }],
       },
     ],
   },

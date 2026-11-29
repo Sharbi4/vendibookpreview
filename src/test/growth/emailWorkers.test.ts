@@ -70,7 +70,7 @@ function worker(name: string, rows = fixture(), fail: (table: string, columns: s
     setTimeout: (fn: () => void) => fn(), fetch: provider, readAllRows, pageAll: readAllRows,
     unsubToken: () => "test-token", isInternalCaller: () => true, isMailableAddress: () => true, hasContactDetails,
     maskContactDetails: (v: string) => v, pickListingFixes: () => [],
-    adminAlertEmails: () => ["support@vendibook.com", "owner@vendibook.test"],
+    adminAlertEmails: () => ["support@updates.vendibook.com", "owner@vendibook.test"],
     adminNoticeKey: (base: string, recipient: string) => `${base}:${recipient}`,
     invokeTransactionalEmail: dispatch, SELLER_CONCIERGE_CAMPAIGN_ID: "concierge",
     LISTING_FIX_CAMPAIGN_ID: "listing-fix", MARKETING_FROM: "test", MARKETING_REPLY_TO: "test",
@@ -224,9 +224,9 @@ describe("unanswered message worker", () => {
     // Only the failed copy is retried; the one that went out is not re-sent.
     expect(w.dispatch.mock.calls.map(([p]) => p.idempotencyKey)).toEqual([
       "unanswered-msg-72h-message",
-      "unanswered-msg-concierge-message:support@vendibook.com",
+      "unanswered-msg-concierge-message:support@updates.vendibook.com",
       "unanswered-msg-concierge-message:owner@vendibook.test",
-      "unanswered-msg-concierge-message:support@vendibook.com",
+      "unanswered-msg-concierge-message:support@updates.vendibook.com",
     ]);
     await w.run(); expect(w.dispatch).toHaveBeenCalledTimes(4);
   });
@@ -234,7 +234,7 @@ describe("unanswered message worker", () => {
     const rows = fixture(); rows.email_send_log = [{ id: "final", idempotency_key: "unanswered-msg-72h-message", status: "sent", created_at: ago(1) }];
     const w = worker("send-unanswered-message-reminders", rows);
     expect((await w.run()).body.support_sent).toBe(1);
-    expect(w.dispatch.mock.calls.map(([p]) => p.recipientEmail)).toEqual(["support@vendibook.com", "owner@vendibook.test"]);
+    expect(w.dispatch.mock.calls.map(([p]) => p.recipientEmail)).toEqual(["support@updates.vendibook.com", "owner@vendibook.test"]);
     await w.run(); expect(w.dispatch).toHaveBeenCalledTimes(2);
   });
   it("treats an earlier support-only escalation as already done", async () => {

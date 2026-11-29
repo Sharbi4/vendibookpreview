@@ -257,11 +257,11 @@ serve(async (req) => {
       
       // Fallback to hardcoded admin email if no admins found
       if (adminEmails.length === 0) {
-        adminEmails = ["support@vendibook.com"];
+        adminEmails = ["support@updates.vendibook.com"];
       }
       // Admin doc alerts route to support inbox only
-      if (!adminEmails.includes("support@vendibook.com")) {
-        adminEmails.push("support@vendibook.com");
+      if (!adminEmails.includes("support@updates.vendibook.com")) {
+        adminEmails.push("support@updates.vendibook.com");
       }
       
       logStep("Sending document upload notification to admins", { adminEmails });
@@ -336,7 +336,7 @@ serve(async (req) => {
             },
             ctaLabel: "View your booking",
             ctaUrl: DASHBOARD_URL,
-            footnote: "Need help? Call (866) 690-6227 or email support@vendibook.com.",
+            footnote: "Need help? Call (866) 690-6227 or email support@updates.vendibook.com.",
           },
         });
       }
@@ -370,7 +370,7 @@ serve(async (req) => {
             },
             ctaLabel: "View dashboard",
             ctaUrl: DASHBOARD_URL,
-            footnote: "Need help? Call (866) 690-6227 or email support@vendibook.com.",
+            footnote: "Need help? Call (866) 690-6227 or email support@updates.vendibook.com.",
           },
         });
       }
@@ -477,7 +477,7 @@ serve(async (req) => {
                       },
                       ctaLabel: "View booking details",
                       ctaUrl: DASHBOARD_URL,
-                      footnote: "Need help? Call (866) 690-6227 or email support@vendibook.com.",
+                      footnote: "Need help? Call (866) 690-6227 or email support@updates.vendibook.com.",
                     },
                   });
                 }
@@ -523,7 +523,7 @@ serve(async (req) => {
                   },
                   ctaLabel: "View dashboard",
                   ctaUrl: DASHBOARD_URL,
-                  footnote: "Need help? Call (866) 690-6227 or email support@vendibook.com.",
+                  footnote: "Need help? Call (866) 690-6227 or email support@updates.vendibook.com.",
                 },
               });
             }

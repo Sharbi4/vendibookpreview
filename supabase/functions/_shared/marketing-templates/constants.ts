@@ -27,7 +27,7 @@ export const MAILING_ADDRESS = mailingAddress();
 // Verified domain: updates.vendibook.com
 //   report@  → The Vendibook Report (recurring editorial)
 //   hello@   → every other marketing campaign/digest/newsletter
-// Reply-To is always support@vendibook.com.
+// Reply-To is always support@updates.vendibook.com.
 export const FROM_NAME = "Vendibook";
 export const FROM_EMAIL = "report@updates.vendibook.com";
 export const MARKETING_FROM_EMAIL = "hello@updates.vendibook.com";

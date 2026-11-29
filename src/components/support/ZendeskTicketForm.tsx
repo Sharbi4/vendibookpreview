@@ -85,7 +85,7 @@ const ZendeskTicketForm = () => {
       console.error('Callback request error:', error);
       toast({
         title: 'Something went wrong',
-        description: 'Please try again or email us directly at support@vendibook.com',
+        description: 'Please try again or email us directly at support@updates.vendibook.com',
         variant: 'destructive',
       });
     } finally {

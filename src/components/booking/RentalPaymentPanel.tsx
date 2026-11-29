@@ -258,7 +258,7 @@ export default function RentalPaymentPanel(props: RentalPaymentPanelProps) {
         <p className="text-sm font-medium text-foreground flex items-center gap-2"><AlertCircle className="h-4 w-4 text-muted-foreground" /> Card payment is temporarily unavailable</p>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Your booking is saved and nothing was charged. Please try again shortly from your booking,
-          or contact support@vendibook.com and we'll help you finish.
+          or contact support@updates.vendibook.com and we'll help you finish.
         </p>
         <Link className="text-xs underline" to={`/dashboard/bookings/${bookingId}`}>Open your booking</Link>
       </div>

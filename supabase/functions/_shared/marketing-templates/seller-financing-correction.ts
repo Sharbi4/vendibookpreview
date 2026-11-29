@@ -145,7 +145,7 @@ ${brandHeadHtml()}
       <tr><td style="background:#faf8f6;padding:24px 28px;border-top:1px solid #ece7e1;font-size:12px;line-height:1.7;color:#8a8a92;text-align:center;">
         <p style="margin:0 0 6px 0;color:#1c1c1e;font-weight:700;letter-spacing:0.06em;">VENDIBOOK</p>
         <p style="margin:0 0 10px 0;">The marketplace for the mobile food economy.</p>
-        <p style="margin:0 0 6px 0;"><a href="${BASE}" style="color:#6b6b73;text-decoration:underline;">vendibook.com</a> &middot; <a href="mailto:support@vendibook.com" style="color:#6b6b73;text-decoration:underline;">support@vendibook.com</a> &middot; <a href="${unsubUrl}" style="color:#6b6b73;text-decoration:underline;">Unsubscribe</a></p>
+        <p style="margin:0 0 6px 0;"><a href="${BASE}" style="color:#6b6b73;text-decoration:underline;">vendibook.com</a> &middot; <a href="mailto:support@updates.vendibook.com" style="color:#6b6b73;text-decoration:underline;">support@updates.vendibook.com</a> &middot; <a href="${unsubUrl}" style="color:#6b6b73;text-decoration:underline;">Unsubscribe</a></p>
         <p style="margin:0;color:#9a9aa2;">Vendibook &middot; 1 S Church St, Tucson, AZ</p>
       </td></tr>
     </table>

@@ -117,7 +117,7 @@ then press Sync Atlas in admin.
   a team follow-up due within 2 business hours (Mon–Fri 8 AM–8 PM ET;
   `supabase/functions/_shared/followUpWindow.ts`). The `atlas-follow-up`
   function opens a high-priority Admin → Support ticket, notifies every admin
-  in the app and emails support@vendibook.com through Resend (Lovable email
+  in the app and emails support@updates.vendibook.com through Resend (Lovable email
   as fallback). Rate limited per IP and per contact.
 - Listing creation: Atlas fills the listing editor with the seller (text,
   dropdowns, condition and equipment choices), but photo uploads, agreement

@@ -98,7 +98,7 @@ export const ConsentModal: React.FC<Props> = ({
         description:
           err instanceof Error
             ? err.message
-            : 'Please try again. If the problem continues, contact support@vendibook.com.',
+            : 'Please try again. If the problem continues, contact support@updates.vendibook.com.',
         variant: 'destructive',
       });
     }

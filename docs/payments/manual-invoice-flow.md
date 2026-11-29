@@ -8,7 +8,7 @@ see the right status. Database: `supabase/migrations/20261013180000_manual_invoi
 |---|---|---|
 | 1. Request to buy (or accepted offer) | Buyer | Request is created. Seller gets a dashboard notification and email. |
 | 2. Approve or decline (max 14 days) | Seller | Reminders on day 2, day 7 and 2 days before the deadline. Unanswered requests cancel automatically at 14 days and both sides are told. |
-| 3. Approved | System | Equipment reserved (badge "Payment pending"). Every admin plus support@vendibook.com gets "Send invoice". |
+| 3. Approved | System | Equipment reserved (badge "Payment pending"). Every admin plus support@updates.vendibook.com gets "Send invoice". |
 | 4. Send invoice | Admin | Calculate the invoice (8.7% seller fee is pre-filled; edit if needed), send it, then **Record invoice sent** at `/admin/invoices`. Buyer gets a Pay Invoice email and button. |
 | 5. Buyer pays | Buyer | Admin confirms the money arrived and clicks **Record payment** with the reference. Sale becomes paid ("Sale pending"); the seller payout waits for the handoff steps. Overdue manual invoices only alert admins, they are never auto-cancelled. |
 | 6. Handoff | Both | Buyer confirms, both sign the SignNow purchase agreement, walkthrough video saved. |

@@ -305,7 +305,7 @@ const ListingPublished: React.FC = () => {
                     Call (866) 690-6227
                   </a>
                   <a
-                    href={`mailto:support@vendibook.com?subject=Featured%20boost%20not%20active%20${
+                    href={`mailto:support@updates.vendibook.com?subject=Featured%20boost%20not%20active%20${
                       featuredStuckRef ?? ''
                     }&body=Listing%20ID%3A%20${listingId}`}
                     className="underline"

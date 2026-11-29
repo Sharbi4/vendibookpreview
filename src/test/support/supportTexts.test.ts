@@ -64,7 +64,7 @@ function load(env: Record<string, string> = {}, emailDue = true) {
     followUpDueAt: (d: Date) => new Date(d.getTime() + 2 * 3600_000),
     formatEt: () => 'Tue 3:00 PM ET',
     inFollowUpHours: () => true,
-    adminAlertEmails: () => ['support@vendibook.com', 'owner@vendibook.test'],
+    adminAlertEmails: () => ['support@updates.vendibook.com', 'owner@vendibook.test'],
     adminNoticeKey: (b: string, r: string) => `${b}:${r}`,
     invokeTransactionalEmail: emails,
     checkRateLimit: async () => emailDue,
@@ -87,7 +87,7 @@ describe('texts to the support line', () => {
     expect(t.tables.support_tickets[0]).toMatchObject({ category: 'text_message', callback_phone_e164: '+16025551234', title: 'Text from (602) 555-1234', priority: 'high' });
     expect(t.tables.support_tickets[0].description).toContain('2019 step van');
     expect(t.tables.notifications[0]).toMatchObject({ user_id: 'admin-1', link: '/admin/texts?phone=%2B16025551234' });
-    expect(t.emails.mock.calls.map(([i]) => i.recipientEmail)).toEqual(['support@vendibook.com', 'owner@vendibook.test']);
+    expect(t.emails.mock.calls.map(([i]) => i.recipientEmail)).toEqual(['support@updates.vendibook.com', 'owner@vendibook.test']);
   });
 
   it('adds follow-up texts to the same ticket without another auto-reply', async () => {
