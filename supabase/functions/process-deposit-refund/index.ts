@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { refundPayment } from "../_shared/paymentOps.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { getCaller, isAdminUser, isBackendCaller, forbiddenResponse, unauthorizedResponse } from "../_shared/callerGuard.ts";
+import { squareDepositRefundGuard } from "../_shared/rentalDepositState.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -52,6 +53,10 @@ serve(async (req) => {
       const isHost = (booking as any).listings?.host_id === caller.id || (booking as any).host_id === caller.id;
       if (!isHost && !(await isAdminUser(caller.id))) return forbiddenResponse(corsHeaders);
     }
+    // Square rental deposits are returned manually by Vendibook only after completion.
+    // Never mark a refund completed or call another provider from this legacy path.
+    const squareGuard = squareDepositRefundGuard(booking);
+    if (squareGuard) return new Response(JSON.stringify({ error: squareGuard.error, code: squareGuard.code }), { status: squareGuard.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     const deposit = Number(booking.deposit_amount ?? 0);
     const deduction = Number(deduction_amount);
     if (!['full', 'partial', 'forfeit'].includes(String(refund_type)) || !Number.isFinite(deduction) || deduction < 0 || deduction > deposit) {

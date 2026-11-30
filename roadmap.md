@@ -1,8 +1,8 @@
 # Roadmap
 
-- [open] Verify Miguel’s approved rental: identify booking and payment state; check renter payment, itemized deposit and rental funds hold/manual payout safeguards without charging or contacting customers.
+- [done] Miguel/Nikola approved rental verified unpaid: live renter Square production form loads with $540 rental + $69.66 renter fee + $37.69 tax + $3,000 deposit = $3,647.35. Capture-only deposit state recording and manual/completion-only Square refund guard fixed and deployed; 51 focused training/rental tests pass. Existing completion-only manual host payout guard verified. No cards entered, charges/refunds/messages or customer booking changes; actual charge/completed rental not exercised.
 
-- [open] Comprehensive training upgrade: expand instructional depth, multi-question assessments with answer explanations, reliable practice/assessment progression, and premium learning workspace; preserve saved progress and frontend-only scope.
+- [done] Comprehensive training upgrade: all eight workshops gain extended teaching and 5–8-question knowledge assessments; eleven skills modules gain deeper study and four-question assessments. Retry/check/Continue progression, practice gating and saved results verified desktop/tablet/mobile; premium syllabus workspace and bottom-control clearance added. Saved progress preserved, no external certification claims; frontend needs Publish.
 
 - [done] Dynamic local opportunity cards: 250-mile location icon/city search, geocoded city/state, source-backed setup fees and historical earnings evidence; initial search plus two daily refreshes enforced in deployed private ledger. 79 tests and tablet/mobile isolated fixture flows pass. No fabricated earnings or production sample events; frontend not published.
 - [open] Live local opportunity results and real organizer photos: Firecrawl still denies research with provider 403 (app 502). No safe photo rights or live result evidence available; image discovery and high/low earnings rankings remain held rather than guessed.

@@ -16,6 +16,7 @@ import { notifySellerPaymentOutcome } from "./notifySellerPayment.ts";
 import { fulfillMonetizationPurchase } from "./fulfillMonetizationPurchase.ts";
 import { fulfillConciergeOrder } from "./concierge.ts";
 import { getListingPurchaseState, LISTING_UNAVAILABLE_MESSAGE } from "./listingGuard.ts";
+import { capturedSquareRentalDeposit } from "./rentalDepositState.ts";
 
 
 export interface CaptureFacts {
@@ -677,6 +678,7 @@ async function propagateToDomainRecord(
 
 
       const update: Record<string, unknown> = {
+        ...capturedSquareRentalDeposit(record, facts),
         payment_status: "paid",
         payment_provider: facts.provider ?? "paypal",
         payment_intent_id: facts.captureId,

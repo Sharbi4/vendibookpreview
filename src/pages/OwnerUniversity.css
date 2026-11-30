@@ -138,3 +138,6 @@
 .ou-learning .ou-answer { width:100%; height:auto; white-space:normal; line-height:1.6; padding:1rem; justify-content:flex-start; background:hsl(var(--card)); }
 @media(max-width:1000px) { .ou-learning { grid-template-columns:240px minmax(0,1fr); gap:1.5rem; } .ou-learning .ou-syllabus h1 { font-size:23px; } .ou-learning .ou-panel>h2 { font-size:28px; } }
 @media(max-width:740px) { .ou-learning { display:block; } .ou-learning .ou-syllabus { position:static; margin-bottom:1.5rem; } .ou-syllabus-photo { height:100px; } .ou-syllabus>div { padding:1.25rem; } .ou-learning .ou-syllabus h1 { font-size:25px; } .ou-syllabus ol,.ou-syllabus .ou-assessment-nav { display:none; } .ou-learning .ou-panel footer { bottom:64px; } .ou-assessment legend { font-size:18px; } .ou-learning .ou-panel>h2 { font-size:28px; } }
+.ou-learning .ou-panel h2[tabindex]:focus { outline:none; }
+@media(min-width:741px) and (max-width:1024px) { .ou-learning .ou-panel footer { bottom:64px; } }
+@media(max-width:1024px) { .ou-learning .ou-panel footer { bottom:136px; } }
