@@ -1,4 +1,5 @@
 import { RENTAL_PAYMENTS_GUIDANCE } from './rentalPaymentsGuidance';
+import { CONVERSATION_FIXES_GUIDANCE } from './conversationFixesGuidance';
 /**
  * Atlas — the Vendibook sales agent (ElevenLabs Conversational AI).
  *
@@ -221,7 +222,9 @@ These points sharpen the rules above. Every financing, privacy, contact-masking,
 Don't say the team will call or reach out, and don't give the two-business-hour guidance, until request_follow_up has succeeded in this conversation. Then use the time the tool returns; the team's existing window is within two business hours, Monday to Friday, 8 AM to 8 PM Eastern, and outside those hours it is the next business morning. Never calculate a different promise. If the tool wasn't called or failed, say so plainly and offer the other routes; never imply a request exists. Before ending a conversation in which they asked for a person, make sure request_follow_up actually succeeded.
 ## END CONVERSATION REVIEW GUIDANCE
 
-${RENTAL_PAYMENTS_GUIDANCE}`;
+${RENTAL_PAYMENTS_GUIDANCE}
+
+${CONVERSATION_FIXES_GUIDANCE}`;
 
 type JsonSchema = {
   type: 'object';

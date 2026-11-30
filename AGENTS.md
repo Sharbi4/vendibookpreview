@@ -39,3 +39,4 @@
 - Blog article typography (headings, lists, spacing) comes from scoped `.article-body` rules in src/index.css; the Tailwind typography plugin is not enabled, so `prose-*` classes are no-ops. Why: enabling the plugin globally would restyle legal, help, consent and chat text.
 - Signed Resend receiving uses `_shared/supportInbox.ts` for exact support-before-relay classification, deterministic ticket/notice IDs and admin-private tickets; the account-active ticket policy is restrictive. Why: support correspondence must not acquire inquiry visibility or duplicate on webhook retries.
 - Atlas/Allison rental/payout/financing rules: src/lib/atlas/rentalPaymentsGuidance.ts, mirrored live. Why: stale guides resurfaced.
+- Atlas/Allison fixes from real-conversation reviews live in src/lib/atlas/conversationFixesGuidance.ts, appended live after the rental guidance; re-push by marker. Why: keeps reviewed answers from reverting on sync.
