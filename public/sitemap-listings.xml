@@ -178,7 +178,7 @@
   </url>
   <url>
     <loc>https://vendibook.com/listing/1c1d92fa-fd77-4d48-9dfe-e5348e19b672</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -475,7 +475,7 @@
   </url>
   <url>
     <loc>https://vendibook.com/listing/3b52b865-520b-4084-a883-451666cd88fc</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -706,7 +706,7 @@
   </url>
   <url>
     <loc>https://vendibook.com/listing/55edfe53-5622-438f-b663-7ced764cc9ca</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -816,7 +816,7 @@
   </url>
   <url>
     <loc>https://vendibook.com/listing/62b96f82-7424-4bba-b2c4-d3c23404a9d5</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -1058,7 +1058,7 @@
   </url>
   <url>
     <loc>https://vendibook.com/listing/80199c47-a1d7-4b4d-b7c5-edad6442d6ee</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -1366,7 +1366,7 @@
   </url>
   <url>
     <loc>https://vendibook.com/listing/a3ead971-38c7-4c0c-8f3f-2b02185c7c2f</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -1993,7 +1993,7 @@
   </url>
   <url>
     <loc>https://vendibook.com/listing/e804f9a2-bddd-4784-b2a2-4ac047930594</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -2154,6 +2154,17 @@
       <image:loc>https://nbrehbwfsmedbelzntqs.supabase.co/storage/v1/object/public/listing-images/b0600ac3-a65a-49d9-a4ae-92b840e47866/fb260439-9fb3-4b56-8371-5912f8fd3f1b/1795023199229-ylktkn.jpg</image:loc>
       <image:title>2024 8 x 20 Fully Equipped Commercial Kitchen Trailer</image:title>
       <image:caption>2024 8 x 20 Fully Equipped Commercial Kitchen Trailer in Atlanta, GA on Vendibook</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vendibook.com/listing/fbebf4f1-a4bd-44de-8975-05e93e827050</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://nbrehbwfsmedbelzntqs.supabase.co/storage/v1/object/public/listing-images/992cb1ef-e490-42ec-bb78-4c4695e50a07/fbebf4f1-a4bd-44de-8975-05e93e827050/1796060032413-uccstf.jpeg</image:loc>
+      <image:title>Fully equipped 2024 foodtruck</image:title>
+      <image:caption>Fully equipped 2024 foodtruck in Little Rock, AR on Vendibook</image:caption>
     </image:image>
   </url>
   <url>
