@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 
-const labs = [
+export const labs = [
   {label:'Minutes per batch of 8 burgers', min:2,max:8, unit:'min', output:(n:number)=>Math.floor(8*60/n)+' burgers per hour before delays',task:'Find a batch time that supports 120 burgers an hour.',pass:(n:number)=>n<=4,why:'Time your slowest station during service. Prep and handoff also limit throughput.'},
   {label:'Door swing into a 46-inch aisle',min:0,max:30,unit:'in',output:(n:number)=>(46-n)+' inches remain while the door is open',task:'This mock-up needs 32 inches for the loaded service cart. Find a door swing that leaves room.',pass:(n:number)=>46-n>=32,why:'Measure moving equipment at its widest point. This exercise uses a cart width, not a code minimum.'},
   {label:'Fixture drop below an 80-inch finished ceiling',min:0,max:15,unit:'in',output:(n:number)=>(80-n)+' inches under the fixture',task:'The mock-up calls for 76 inches of headroom here. Try a shallower fixture.',pass:(n:number)=>80-n>=76,why:'Repeat the measurement below hoods, rails and lights before finalizing the build.'},
@@ -12,5 +13,6 @@ const labs = [
 export function TrainingLab({index,onReady}:{index:number;onReady:(ready:boolean)=>void}) {
   const lab=labs[index];
   const [value,setValue]=useState(Math.floor((lab.max+lab.min)/2));
-  return <div className="space-y-5"><p>{lab.task}</p><div className="rounded-xl bg-slate-900 p-5 text-white"><label className="block" htmlFor="lab-control">{lab.label}</label><strong className="my-3 block text-3xl">{value} {lab.unit}</strong><input id="lab-control" className="w-full accent-orange-500" type="range" min={lab.min} max={lab.max} value={value} onChange={e=>{const n=Number(e.target.value);setValue(n);onReady(lab.pass(n));}}/><output aria-live="polite">{lab.output(value)}</output></div><button className="underline" onClick={()=>onReady(lab.pass(value))}>Check this setting</button><p className="text-sm">{lab.why}</p></div>;
+  const [checked,setChecked]=useState(false);
+  return <div className="space-y-5"><p>{lab.task}</p><div className="ou-practice-stage"><label className="block" htmlFor="lab-control">{lab.label}</label><strong className="my-3 block text-3xl">{value} {lab.unit}</strong><input id="lab-control" className="w-full accent-primary" type="range" min={lab.min} max={lab.max} value={value} onChange={e=>{const n=Number(e.target.value);setValue(n);setChecked(false);onReady(lab.pass(n));}}/><output aria-live="polite">{lab.output(value)}</output></div><Button variant="secondary" onClick={()=>{setChecked(true);onReady(lab.pass(value));}}>Check this setting</Button>{checked&&<p role="status">{lab.pass(value)?'Target met. Continue to the next lesson.':'Not at the target yet. Adjust the setting and check again.'}</p>}<p className="text-sm">{lab.why}</p></div>;
 }

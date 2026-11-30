@@ -13,11 +13,13 @@ import { UnionMarketplace } from './UnionMarketplace';
 import { OperatorWorkshop, WorkshopCatalog } from './OperatorWorkshop';
 import { workshops } from './operatorWorkshops';
 import { EquipmentGuides } from './EquipmentGuides';
+import { KnowledgeAssessment } from './KnowledgeAssessment';
+import { skillDeepDives, skillQuestions } from './skillKnowledge';
 import './OwnerUniversity.css';
 
 const key = 'vendibook.owner-university.v2';
 const screens = ['Briefing','Station study','Practice','Field assignment','Completion'];
-type RecordEntry = {step:number; completed?:string; passed?:boolean; seconds?:number};
+type RecordEntry = {step:number; completed?:string; passed?:boolean; seconds?:number; knowledgeVersion?:number};
 type Journal = Record<string,RecordEntry>;
 
 function loadJournal():Journal {
@@ -59,10 +61,8 @@ export default function OwnerUniversity() {
   const record = journal[studio?.id] || {step:0};
   const step = record.step;
   const [ready,setReady] = useState(false);
-  const [assessment,showAssessment] = useState(false);
-  const [choice,choose] = useState<number|null>(null);
   useEffect(()=>{try {localStorage.setItem(key,JSON.stringify(journal));} catch {/* In-memory progress remains usable. */}},[journal]);
-  useEffect(()=>{window.scrollTo(0,0);setReady(false);choose(null);showAssessment(false);},[index,step]);
+  useEffect(()=>{window.scrollTo(0,0);setReady(false);},[index,step]);
   useEffect(()=>{
     if(!studio || step===4)return;
     let start = document.hidden ? 0 : Date.now();
@@ -99,16 +99,15 @@ export default function OwnerUniversity() {
       {activeSection==='events' && <OwnerEvents/>}
       {activeSection==='buying-plan' && <UnionMarketplace/>}
       </div>
-    </> : <div className="ou-player">
-      <aside className="ou-coursecover" style={{backgroundImage:`linear-gradient(0deg,#111a1e 5%,transparent 100%),url(/images/blog/${lesson.image}.jpg)`}}><div><p className="ou-kicker">{studio.category} · {studio.minutes} min estimated</p><h1>{lesson.name}</h1><p>{studio.outcome}</p><ol>{screens.map((name,i)=><li aria-current={i===step?'step':undefined} key={name}>{i<step?'✓':String(i+1).padStart(2,'0')} <span>{name}</span></li>)}</ol></div></aside>
+    </> : <div className="ou-player ou-learning">
+      <aside className="ou-coursecover ou-syllabus"><img className="ou-syllabus-photo" src={'/images/blog/'+lesson.image+'.jpg'} alt=""/><div><p className="ou-kicker">{studio.category} · Skills module</p><h1>{lesson.name}</h1><p>{studio.outcome}</p><ol>{screens.map((name,i)=><li aria-current={i===step?'step':undefined} key={name}>{i<step?'✓':String(i+1).padStart(2,'0')} <span>{name}</span></li>)}</ol></div></aside>
       <article key={studio.id+step} className="ou-panel"><small>Screen {step+1} of 5</small><h2>{screens[step]}</h2>
-      {step===0 && <><p className="ou-lede">{lesson.brief}</p><h3>What you’ll practice</h3><p>{studio.outcome}</p><ul>{studio.stations.map(s=><li key={s}>{s}</li>)}</ul></>}
-      {step===1 && <StationStudy index={index}/>}
+      {step===0 && <><p className="ou-lede">{lesson.brief}</p><div className="ou-lesson-reading"><h3>{skillDeepDives[index]?.[0]}</h3>{skillDeepDives[index]?.slice(1).map(p=><p key={p}>{p}</p>)}</div><h3>Learning objectives</h3><ul>{studio.stations.map((s,i)=><li key={s}><strong>{s}:</strong> {studio.notes[i]}</li>)}</ul></>}
+      {step===1 && <><StationStudy index={index}/><div className="ou-lesson-reading">{studio.stations.map((s,i)=><section key={s}><h3>{s}</h3><p>{studio.notes[i]}</p><p>For your operation, record the observation, its source and the person responsible for verification. Compare the result with the actual equipment instructions or applicable operating plan before relying on it.</p></section>)}</div></>}
       {step===2 && <>{index<7?<TrainingLab index={index} onReady={setReady}/>:<ShiftLab index={index} onReady={setReady}/>}<p role="status">{ready?'Practice complete. Continue when ready.':index<7?'Adjust the control to meet the target.':''}</p></>}
       {step===3 && <><p className="ou-lede">{studio.takeaway}</p><EquipmentGuides course={index}/></>}
-      {step===4 && <><p className="ou-kicker">✓ Training completed</p><p>{record.completed && record.completed!=='previous' && new Date(record.completed).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})} {record.seconds? ' · '+duration(record.seconds)+' in training':''}</p><p>{studio.takeaway}</p>
-      {record.passed?<strong>✓ Assessment passed</strong>:assessment?<fieldset><legend>{lesson.question}</legend>{lesson.choices.map((c,i)=><button className="ou-answer" key={c} aria-pressed={choice===i} onClick={()=>{choose(i);if(i===lesson.answer)update({passed:true});}}>{c}</button>)}{choice!==null && <p role="status">Try again. {lesson.reason}</p>}</fieldset>:<button className="ou-secondary" onClick={()=>showAssessment(true)}>Take optional assessment</button>}</>}
-      <footer>{step>0 && <button onClick={()=>update({step:step===4?0:step-1})}>{step===4?'Review training':'← Back'}</button>}{step===4?<button className="ou-cta" onClick={()=>setParams({})}>Training library →</button>:<button className="ou-cta" disabled={step===2&&!ready} onClick={()=>update(step===3?{step:4,completed:record.completed||new Date().toISOString()}:{step:step+1})}>{step===3?'Complete training':'Continue'} →</button>}</footer>
+      {step===4 && <><p className="ou-kicker">Knowledge assessment</p><p>{record.seconds?duration(record.seconds)+' in training':''}</p><p>{studio.takeaway}</p>{record.knowledgeVersion===2?<strong>✓ Knowledge assessment passed · Saved on this device</strong>:<KnowledgeAssessment key={studio.id} questions={skillQuestions(lesson,studio)} onPass={()=>update({passed:true,knowledgeVersion:2,completed:record.completed||new Date().toISOString()})}/>}</>}
+      <footer>{step>0 && <Button variant="ghost" onClick={()=>update({step:step===4?0:step-1})}>{step===4?'Review training':'← Back'}</Button>}{step===4?<Button className="ou-cta" onClick={()=>setParams({})}>Training library →</Button>:<Button className="ou-cta" disabled={step===2&&!ready} onClick={()=>update({step:step+1})}>{step===3?'Start assessment':'Continue'} →</Button>}</footer>
       </article></div>}
   </main>;
 }

@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { UnionMarketplace } from './UnionMarketplace';
 import { references, workshops } from './operatorWorkshops';
+import { Button } from '@/components/ui/button';
+import { BookOpen, CheckCircle2, Download, Plus, ArrowRight, ArrowLeft } from 'lucide-react';
+import { KnowledgeAssessment } from './KnowledgeAssessment';
+import { workshopKnowledge } from './trainingKnowledge';
 
 type Workshop = typeof workshops[number];
-type Run = {id:string; label:string; step:number; notes:string[]; numbers:number[]; completed:string; passed:boolean};
+type Run = {id:string; label:string; step:number; notes:string[]; numbers:number[]; completed:string; passed:boolean; knowledgeVersion?:number};
 type Workbook = {selected:string; runs:Run[]};
 const prefix='vendibook.owner-workshop.v1.';
 function fresh(course:Workshop):Run {
@@ -35,12 +39,13 @@ function PracticeSheet({course,run,change}:{course:Workshop;run:Run;change:(valu
 export function OperatorWorkshop({course}:{course:Workshop}){
   const [book,setBook]=useState(()=>read(course));
   const [storageError,setStorageError]=useState(false);
-  const [quiz,setQuiz]=useState('');
+  const extensions = workshopKnowledge[course.id] || [];
+  const questions = [...extensions.map(e=>e.checkpoint), {prompt:course.quiz[0],choices:[course.quiz[2],course.quiz[1]],answer:1,explanation:course.product+' Base the decision on verified evidence, not assumptions.'}];
   const title=useRef<HTMLHeadingElement>(null);
   const run=book.runs.find(r=>r.id===book.selected)||book.runs[0];
   const chapter=course.chapters[run.step];
   useEffect(()=>{try{localStorage.setItem(prefix+course.id,JSON.stringify(book));setStorageError(false);}catch{setStorageError(true);}},[book,course.id]);
-  useEffect(()=>{title.current?.focus();setQuiz('');},[run.step,run.id]);
+  useEffect(()=>{title.current?.focus();},[run.step,run.id]);
   function update(values:Partial<Run>){setBook(prev=>({...prev,runs:prev.runs.map(r=>r.id===run.id?{...r,...values}:r)}));}
   function exportPlan(){
     const lines=[course.title,run.label,'Completion: '+(run.completed||'In progress'),'Assessment: '+(run.passed?'Passed':'Optional'),...course.chapters.flatMap((c,i)=>['',c.title,c.task,run.notes[i]||'(No field notes yet)',...c.sources.map(s=>references[s].join(' — '))])];
@@ -49,23 +54,23 @@ export function OperatorWorkshop({course}:{course:Workshop}){
     if(course.id==='vendor-taxes')lines.push('Ticket worksheet: $'+run.numbers[0]+' inclusive at '+run.numbers[1]+'%.');
     const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=course.id+'-workbook.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  return <div className="ou-player"><aside className="ou-coursecover" style={{backgroundImage:`linear-gradient(0deg,#111a1e 10%,transparent 110%),url(/images/blog/${course.image}.jpg)`}}><div><p className="ou-kicker">Field workshop · {course.minutes} min with fieldwork</p><h1>{course.title}</h1><p>{course.product}</p><ol>{course.chapters.map((c,i)=><li key={c.title} aria-current={i===run.step?'step':undefined}><button onClick={()=>update({step:i})}>{i+1} · {c.title}</button></li>)}</ol></div></aside>
-  <article className="ou-panel"><div className="ou-worktools"><label>Saved workbook<select value={run.id} onChange={e=>setBook({...book,selected:e.target.value})}>{book.runs.map((r,i)=><option key={r.id} value={r.id}>{i+1}. {r.label||'Untitled plan'}{r.completed?' ✓':''}</option>)}</select></label><button onClick={()=>{const next=fresh(course);next.label='Operating plan '+(book.runs.length+1);setBook({...book,selected:next.id,runs:[...book.runs,next]});}}>+ New plan</button></div>
+  return <div className="ou-player ou-learning"><aside className="ou-coursecover ou-syllabus"><img className="ou-syllabus-photo" src={'/images/blog/'+course.image+'.jpg'} alt=""/><div><p className="ou-kicker">Operator learning path</p><h1>{course.title}</h1><p>{course.product}</p><div className="ou-course-meta"><BookOpen size={15}/>{course.chapters.length} lessons · {questions.length} knowledge checks</div><ol>{course.chapters.map((c,i)=><li key={c.title} aria-current={i===run.step?'step':undefined}><Button variant="ghost" onClick={()=>update({step:i})}><span>{String(i+1).padStart(2,'0')}</span>{c.title}</Button></li>)}</ol><Button variant="ghost" className="ou-assessment-nav" onClick={()=>update({step:course.chapters.length})}><CheckCircle2/>Knowledge assessment</Button></div></aside>
+  <article className="ou-panel"><div className="ou-worktools"><label>Saved workbook<select value={run.id} onChange={e=>setBook({...book,selected:e.target.value})}>{book.runs.map((r,i)=><option key={r.id} value={r.id}>{i+1}. {r.label||'Untitled plan'}{r.completed?' ✓':''}</option>)}</select></label><Button variant="ghost" onClick={()=>{const next=fresh(course);next.label='Operating plan '+(book.runs.length+1);setBook({...book,selected:next.id,runs:[...book.runs,next]});}}>+ New plan</Button></div>
   {storageError&&<p role="alert">Browser storage is unavailable. Download your workbook before leaving.</p>}
   <small>{chapter?'Chapter '+(run.step+1)+' of '+course.chapters.length:'Workshop review'}</small><h2 ref={title} tabIndex={-1}>{chapter?.title||'Your operating plan'}</h2>
-  {chapter?<><p>{chapter.reading}</p><div className="ou-example"><h3>Worked example</h3><p>{chapter.example}</p></div>
+  {chapter?<><div className="ou-lesson-reading"><p className="ou-lede">{chapter.reading}</p>{extensions[run.step]&&<section><h3>{extensions[run.step].title}</h3>{extensions[run.step].paragraphs.map(p=><p key={p}>{p}</p>)}</section>}</div><div className="ou-example"><h3>Worked example</h3><p>{chapter.example}</p></div>
   {run.step===2 && ['commissary','vendor-taxes'].includes(course.id) && <PracticeSheet course={course} run={run} change={numbers=>update({numbers})}/>}
   {course.id==='finance-the-route' && run.step===3 && <RouteBudget values={run.numbers} change={numbers=>update({numbers})}/>}
   {course.id==='finance-the-route' && run.step===6 && <aside className="ou-example"><h3>Financing on Vendibook</h3><p>Compare written quotes from your bank, a local credit union and an SBA-participating lender. For a convenient starting point inside the marketplace, Vendibook also partners with a network of equipment lenders. Each participating lender determines its offers.</p><a className="ou-partner" href="https://financing.approvepayments.com/vendibook" target="_blank" rel="noreferrer">Explore with <img src="/brand/approve-logo-primary.svg" alt="APPROVE"/> ↗</a></aside>}
   <section className="ou-writing"><h3>Apply it to your operation</h3>{run.step===0&&<label>Plan name<input value={run.label} maxLength={100} onChange={e=>update({label:e.target.value})}/></label>}
   <label>{chapter.task}<textarea rows={4} maxLength={5000} value={run.notes[run.step]||''} onChange={e=>{const notes=[...run.notes];notes[run.step]=e.target.value;update({notes});}}/></label><small>Saved on this device. Use roles and business locations; omit private IDs and medical details.</small></section>
   <div className="ou-reading"><h3>Read the source</h3>{chapter.sources.map(s=><a key={s} href={references[s][1]} target="_blank" rel="noreferrer">{references[s][0]} ↗</a>)}</div></>:
-  <><p>{run.completed?'Completed '+new Date(run.completed).toLocaleDateString():course.product}</p>{course.chapters.map((c,i)=><details key={c.title}><summary>{c.title}</summary><p>{run.notes[i]||'No field notes yet.'}</p><button className="underline" onClick={()=>update({step:i})}>Edit field notes</button></details>)}<button className="ou-secondary" onClick={exportPlan}>Download workbook</button>{course.id==='finance-the-route'&&<UnionMarketplace/>}{run.passed?<strong>✓ Assessment passed</strong>:<fieldset><legend>Optional assessment · {course.quiz[0]}</legend>{(workshops.indexOf(course)%2?[1,2]:[2,1]).map(i=><button className="ou-answer" key={i} onClick={()=>{if(i===1)update({passed:true});else setQuiz('Revisit the worked examples and try again.');}}>{course.quiz[i]}</button>)}<p role="status">{quiz}</p></fieldset>}</>}
-  <footer>{run.step>0&&<button onClick={()=>update({step:run.step-1})}>← Back</button>}{chapter?<button className="ou-cta" onClick={()=>update({step:run.step+1})}>{run.step===course.chapters.length-1?'Review workbook':'Continue'} →</button>:run.completed?<Link className="ou-cta" to="?">Training library →</Link>:<button className="ou-cta" onClick={()=>update({completed:new Date().toISOString()})}>Complete workshop ✓</button>}</footer></article></div>;
+  <><p>{run.completed?'Completed '+new Date(run.completed).toLocaleDateString():course.product}</p>{course.chapters.map((c,i)=><details key={c.title}><summary>{c.title}</summary><p>{run.notes[i]||'No field notes yet.'}</p><Button variant="ghost" className="underline" onClick={()=>update({step:i})}>Edit field notes</Button></details>)}<Button variant="ghost" className="ou-secondary" onClick={exportPlan}>Download workbook</Button>{course.id==='finance-the-route'&&<UnionMarketplace/>}{run.knowledgeVersion===2?<section className="ou-assessment-result"><CheckCircle2/><h3>Knowledge assessment passed</h3><p>{questions.length} of {questions.length} concepts verified. Saved on this device; not an external credential.</p></section>:<KnowledgeAssessment key={run.id} questions={questions} onPass={()=>update({passed:true,knowledgeVersion:2})}/>}</>}
+  <footer>{run.step>0&&<Button variant="ghost" onClick={()=>update({step:run.step-1})}>← Back</Button>}{chapter?<Button variant="ghost" className="ou-cta" onClick={()=>update({step:run.step+1})}>{run.step===course.chapters.length-1?'Review workbook':'Continue'} →</Button>:run.completed?<Link className="ou-cta" to="?">Training library →</Link>:<Button variant="ghost" className="ou-cta" disabled={run.knowledgeVersion!==2} onClick={()=>update({completed:new Date().toISOString()})}>Complete workshop ✓</Button>}</footer></article></div>;
 }
 export function WorkshopCatalog(){
   return <section className="ou-library"><header><h2>Operator field workshops</h2></header><div className="ou-cards">{workshops.map(w=>{
     let status='';try{const runs:Run[]=JSON.parse(localStorage.getItem(prefix+w.id)||'null')?.runs||[];if(runs.some(r=>r.completed))status='✓ Completed';else if(runs.length)status='In progress';}catch{}
-    return <Link className="ou-card" key={w.id} to={'?workshop='+w.id}><div className="ou-photo"><img src={'/images/blog/'+w.image+'.jpg'} alt="" loading="lazy"/>{status&&<span>{status}</span>}</div><div className="ou-cardbody"><small>{w.chapters.length} chapters · {w.minutes} min with fieldwork</small><h3>{w.title}</h3><p>{w.product}</p><strong>{status?'Open workbook':'Start workshop'} ↗</strong></div></Link>;
+    return <Link className="ou-card" key={w.id} to={'?workshop='+w.id}><div className="ou-photo"><img src={'/images/blog/'+w.image+'.jpg'} alt="" loading="lazy"/>{status&&<span>{status}</span>}</div><div className="ou-cardbody"><small>{w.chapters.length} lessons · {(workshopKnowledge[w.id]?.length||0)+1} knowledge checks</small><h3>{w.title}</h3><p>{w.product}</p><strong>{status?'Open workbook':'Start workshop'} ↗</strong></div></Link>;
   })}</div></section>;
 }
