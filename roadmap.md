@@ -1,5 +1,7 @@
 # Roadmap
 
+- [open] Verify Miguel’s approved rental: identify booking and payment state; check renter payment, itemized deposit and rental funds hold/manual payout safeguards without charging or contacting customers.
+
 - [open] Comprehensive training upgrade: expand instructional depth, multi-question assessments with answer explanations, reliable practice/assessment progression, and premium learning workspace; preserve saved progress and frontend-only scope.
 
 - [done] Dynamic local opportunity cards: 250-mile location icon/city search, geocoded city/state, source-backed setup fees and historical earnings evidence; initial search plus two daily refreshes enforced in deployed private ledger. 79 tests and tablet/mobile isolated fixture flows pass. No fabricated earnings or production sample events; frontend not published.
