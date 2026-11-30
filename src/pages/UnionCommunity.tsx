@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 type Entry={id:string;body:string;authorLabel:string;verified?:boolean;createdAt:string};
@@ -29,10 +30,10 @@ export function UnionCommunity(){
   }
   return <section id="community" className="ou-library"><header><h2>Community board</h2></header><p>Share a service experiment, compare menu ideas and learn what other operators have tried.</p>
   {!user?<a className="ou-secondary" href="https://vendibook.com/auth?redirect=/food-truck-union">Sign in to join the community</a>:<>
-  <div className="ou-stations">{['recent','trending'].map(s=><button key={s} disabled={busy} aria-pressed={s===sort} onClick={()=>setSort(s)}>{s==='recent'?'Latest posts':'Trending ideas'}</button>)}<button disabled={busy} onClick={()=>refresh(x=>x+1)}>Refresh</button></div>
-  {feed&&!feed.joined&&<button className="ou-cta" disabled={busy} onClick={()=>send('join')}>Join Food Truck Union</button>}
-  {feed?.joined && (feed.canContribute===true?<form className="ou-writing" onSubmit={e=>{e.preventDefault();void send('post',idea);}}><label>Share an idea<textarea required maxLength={1200} value={idea} onChange={e=>setIdea(e.target.value)}/></label><button className="ou-secondary" disabled={busy||!idea.trim()}>Post idea</button></form>:<p>Posting and commenting are available to identity-verified contributors. <a className="underline" href="/verify-identity">Verify your identity</a></p>)}
+  <div className="ou-stations">{['recent','trending'].map(s=><Button variant="ghost" key={s} disabled={busy} aria-pressed={s===sort} onClick={()=>setSort(s)}>{s==='recent'?'Latest posts':'Trending ideas'}</Button>)}<Button variant="ghost" disabled={busy} onClick={()=>refresh(x=>x+1)}>Refresh</Button></div>
+  {feed&&!feed.joined&&<Button variant="ghost" className="ou-cta" disabled={busy} onClick={()=>send('join')}>Join Food Truck Union</Button>}
+  {feed?.joined && (feed.canContribute===true?<form className="ou-writing" onSubmit={e=>{e.preventDefault();void send('post',idea);}}><label>Share an idea<textarea required maxLength={1200} value={idea} onChange={e=>setIdea(e.target.value)}/></label><Button variant="ghost" className="ou-secondary" disabled={busy||!idea.trim()}>Post idea</Button></form>:<p>Posting and commenting are available to identity-verified contributors. <a className="underline" href="/verify-identity">Verify your identity</a></p>)}
   {feed?.posts.length===0&&<p>{sort==='recent'?'No posts yet.':'No trending discussions yet.'}</p>}
-  {feed?.posts.map(post=><article className="ou-thread" key={post.id}>{byline(post)}<p>{post.body}</p><details><summary>Comments ({post.comments.length})</summary>{post.comments.map(c=><blockquote key={c.id}>{byline(c)}<p>{c.body}</p></blockquote>)}{feed.joined&&feed.canContribute===true&&<form className="ou-writing" onSubmit={e=>{e.preventDefault();void send('comment',replies[post.id],post.id);}}><label>Your comment<textarea maxLength={600} value={replies[post.id]||''} onChange={e=>setReplies({...replies,[post.id]:e.target.value})}/></label><button disabled={busy||!replies[post.id]?.trim()}>Submit comment</button></form>}</details></article>)}
+  {feed?.posts.map(post=><article className="ou-thread" key={post.id}>{byline(post)}<p>{post.body}</p><details><summary>Comments ({post.comments.length})</summary>{post.comments.map(c=><blockquote key={c.id}>{byline(c)}<p>{c.body}</p></blockquote>)}{feed.joined&&feed.canContribute===true&&<form className="ou-writing" onSubmit={e=>{e.preventDefault();void send('comment',replies[post.id],post.id);}}><label>Your comment<textarea maxLength={600} value={replies[post.id]||''} onChange={e=>setReplies({...replies,[post.id]:e.target.value})}/></label><Button variant="ghost" disabled={busy||!replies[post.id]?.trim()}>Submit comment</Button></form>}</details></article>)}
   <p role="status">{notice||(!feed?'Loading discussions…':'')}</p></>}</section>;
 }

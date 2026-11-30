@@ -3813,3 +3813,27 @@ a.approve-premium-cta:focus-visible { outline: 3px solid #3276fa; outline-offset
   .article-body table { margin: 0; }
   .article-body th { color: hsl(var(--foreground)); }
 }
+
+/* Food Truck Union: scoped editorial surfaces and charcoal navigation. */
+.ou {
+  --background: 0 0% 97%;
+  --foreground: 240 6% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 6% 12%;
+  --muted: 240 4% 93%;
+  --muted-foreground: 240 3% 44%;
+  --secondary: 240 4% 93%;
+  --secondary-foreground: 240 6% 12%;
+  --accent: 240 4% 91%;
+  --accent-foreground: 240 6% 12%;
+  --border: 240 4% 85%;
+  --input: 240 4% 75%;
+  --primary: var(--vendibook-orange);
+  --primary-foreground: 0 0% 100%;
+  --union-charcoal: 240 8% 5%;
+  --union-on-dark: 0 0% 98%;
+  --union-metal: 165 8% 52%;
+  --union-metal-top: 165 12% 76%;
+  --union-shadow: 0 12px 28px hsl(var(--foreground) / .07);
+  --union-hero-shade: linear-gradient(90deg, hsl(var(--union-charcoal) / .91), hsl(var(--union-charcoal) / .52) 65%, hsl(var(--union-charcoal) / .12));
+}

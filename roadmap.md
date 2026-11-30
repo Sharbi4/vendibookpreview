@@ -1,5 +1,7 @@
 # Roadmap
 
+- [done] Food Truck Union premium simplification: compact section tabs, horizontally scrollable training shelves, streamlined marketplace without standalone calculators; frontend only. Tablet/phone/desktop section switching, shelf scrolling and workshop access verified without overflow or runtime errors; preview only.
+
 - [done] Backend-only Food Truck Union community: authenticated explicit join, active/non-anonymous/non-banned account gates, identity-verified writes, private moderation-held content, distinct seven-day trending, bounded reads and atomic rates. Community and event extensions deployed; 77 tests pass (including isolated endpoint → database join/post/comment/feed), live feeds 200, unsigned 401, forged ownership 400, unjoined writes 403; production membership/post/comment counts remain zero. No frontend changes, publication or payment changes.
 
 - [open] Backend-only owner-university-events live results: approved one/minute, six/member/day, 100/global/day limits are applied; optional attendance/vendor counts/attributed gross-sales evidence validation deployed with unknowns null. City and coordinate searches reach Firecrawl but its existing direct-API connection returns provider HTTP 403 (app 502); repeat quota 429 verified. Blocker: external research provider denial, not the budget or an empty result. Live organizer-result success remains unverified. No frontend changes or publication.

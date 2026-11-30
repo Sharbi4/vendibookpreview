@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { BookOpen, Users, MapPin, Truck, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
 import OwnerEvents from './OwnerEvents';
-import OwnerFieldwork from './OwnerFieldwork';
 import { ShiftLab } from './ShiftLab';
 import { TrainingLab } from './TrainingLab';
 import { StationStudy } from './StationStudy';
@@ -42,6 +43,14 @@ function duration(seconds:number) {
 
 export default function OwnerUniversity() {
   const [params,setParams] = useSearchParams();
+  const location = useLocation();
+  const sections = [
+    { id: 'workshops', label: 'Training', icon: BookOpen },
+    { id: 'community', label: 'Community', icon: Users },
+    { id: 'events', label: 'Local events', icon: MapPin },
+    { id: 'buying-plan', label: 'Marketplace', icon: Truck },
+  ];
+  const activeSection = sections.some(s => '#'+s.id === location.hash) ? location.hash.slice(1) : 'workshops';
   const [journal,save] = useState(loadJournal);
   const index = studios.findIndex(s=>s.id===params.get('course'));
   const workshop = workshops.find(w=>w.id===params.get('workshop'));
@@ -75,14 +84,21 @@ export default function OwnerUniversity() {
   const next = studios.find(s=>journal[s.id]&&!journal[s.id].completed) || (journal[studios[7].id]?.completed ? undefined : studios[7]) || studios.find(s=>!journal[s.id]?.completed) || studios[0];
   return <main className="ou">
     <SEO title={(workshop?.title || lesson?.name || 'Food Truck Union')+' | Vendibook'} description="Hands-on training for food truck owners." noindex/>
-    <nav className="ou-nav"><Link to="/"><img src="/brand/vendibook-logo-email.png" alt="Vendibook"/></Link>{(studio || workshop)?<button onClick={()=>setParams({})}>← Training library</button>:<Link to="/build-studio">Build Studio ↗</Link>}</nav>
+    <nav className="ou-nav"><Link to="/"><img src="/brand/vendibook-logo-email-white.png" alt="Vendibook"/></Link>{(studio || workshop)?<Button variant="ghost" onClick={()=>setParams({})}>← Training library</Button>:<Link to="/dashboard">My dashboard <ArrowRight size={16}/></Link>}</nav>
     {workshop ? <OperatorWorkshop key={workshop.id} course={workshop}/> : !studio ? <>
-      <header className="ou-hero"><img src="/images/blog/food-truck-editorial-hero.jpg" alt=""/><div><p className="ou-kicker">By Vendibook</p><h1>Food Truck<br/>Union</h1><p>Train for service, build your operating plan and trade ideas with food truck owners.</p><Link className="ou-cta" to={'?course='+next.id}>{completed===lessons.length?'Review training':journal[next.id]?'Resume training':'Start training'} →</Link></div></header>
-      <nav className="ou-links" aria-label="Food Truck Union sections"><a href="#workshops">Trainings</a><a href="#community">Community</a><a href="#events">Local festivals</a><a href="#creation">Creation tools</a><a href="#buying-plan">Browse listings</a></nav>
-      <div id="workshops"><WorkshopCatalog/></div>
+      <header className="ou-hero"><img src="/images/blog/food-truck-editorial-hero.jpg" alt="Food truck at a neighborhood service"/><div><p className="ou-kicker">For the people behind the counter · By Vendibook</p><h1>Food Truck Union</h1><p>Sharpen your skills. Connect with operators.<br/>Find your next opportunity.</p><Button asChild className="ou-cta"><Link to={'?course='+next.id}>{completed===lessons.length?'Review training':journal[next.id]?'Resume training':'Start training'} <ArrowRight/></Link></Button></div></header>
+      <nav className="ou-links" aria-label="Food Truck Union sections">{sections.map(({id,label,icon:Icon})=><Button asChild variant="ghost" key={id} className="ou-tab"><Link to={{pathname:location.pathname,hash:'#'+id}} aria-current={activeSection===id?'page':undefined}><Icon size={18}/>{label}</Link></Button>)}</nav>
+      <div className="ou-content" id={activeSection}>
+      {activeSection==='workshops' && <>
+      <WorkshopCatalog/>
       <section className="ou-library"><header><h2>Skills training</h2><div>{completed} of {lessons.length} completed on this device<progress aria-label="Completed trainings" value={completed} max={lessons.length}/></div></header>
       <div className="ou-cards">{[7,8,9,10,0,1,2,3,4,5,6].map(i=>{const item=lessons[i], s=studios[i], entry=journal[s.id];return <Link key={s.id} className="ou-card" to={'?course='+s.id}><div className="ou-photo"><img src={'/images/blog/'+item.image+'.jpg'} alt="" loading="lazy"/>{entry && <span>{entry.completed?'✓ Completed':'In progress'}</span>}</div><div className="ou-cardbody"><small>{s.category} · {s.minutes} min estimated</small><h3>{item.name}</h3><p>{s.outcome}</p><strong>{entry?.completed?'Review training':entry?'Resume training':'Open training'} <b>↗</b></strong></div></Link>;})}</div></section>
-      <div className="ou-library"><EquipmentGuides/></div><UnionCommunity/><div id="events"><OwnerEvents/></div><section id="creation" className="ou-library"><header><h2>Startup creation tools</h2></header><div className="ou-stations"><a className="ou-secondary" href="https://vendibook.com/build-studio">Design your truck ↗</a><a className="ou-secondary" href="?workshop=finance-the-route">Build a financing plan →</a><a className="ou-secondary" href="https://vendibook.com/tools/permitpath">Research permit requirements ↗</a></div></section><UnionMarketplace/><OwnerFieldwork/>
+      <details className="ou-resource"><summary>Equipment reference guides</summary><EquipmentGuides/></details>
+      </>}
+      {activeSection==='community' && <UnionCommunity/>}
+      {activeSection==='events' && <OwnerEvents/>}
+      {activeSection==='buying-plan' && <UnionMarketplace/>}
+      </div>
     </> : <div className="ou-player">
       <aside className="ou-coursecover" style={{backgroundImage:`linear-gradient(0deg,#111a1e 5%,transparent 100%),url(/images/blog/${lesson.image}.jpg)`}}><div><p className="ou-kicker">{studio.category} · {studio.minutes} min estimated</p><h1>{lesson.name}</h1><p>{studio.outcome}</p><ol>{screens.map((name,i)=><li aria-current={i===step?'step':undefined} key={name}>{i<step?'✓':String(i+1).padStart(2,'0')} <span>{name}</span></li>)}</ol></div></aside>
       <article key={studio.id+step} className="ou-panel"><small>Screen {step+1} of 5</small><h2>{screens[step]}</h2>
