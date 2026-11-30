@@ -66,8 +66,16 @@ describe('owner events endpoint contract', () => {
     const r = await createHandler(d, {})(request({ location: 'Tucson AZ', radiusMiles: 50 }));
     expect(r.status).toBe(200);
     const body = await r.json(); expect(Object.keys(body).sort()).toEqual(['asOf', 'events']); expect(body.events).toHaveLength(1);
-    expect(Object.keys(body.events[0]).sort()).toEqual(['attendance', 'checkedAt', 'date', 'distanceMiles', 'earningsSourceUrl', 'feeUsd', 'name', 'reportedVendorSalesUsd', 'sourceUrl', 'vendorCount', 'vendorStatus', 'venue']);
+    expect(Object.keys(body.events[0]).sort()).toEqual(['attendance', 'checkedAt', 'city', 'date', 'distanceMiles', 'earningsSourceUrl', 'feeUsd', 'name', 'reportedVendorSalesUsd', 'sourceUrl', 'state', 'vendorCount', 'vendorStatus', 'venue']);
     expect(body.events[0]).toMatchObject({ date: '2026-12-05', feeUsd: 50, sourceUrl: source.url });
+  });
+  it('returns geocoded city/state and remaining refreshes for 250-mile discovery', async () => {
+    const d = deps(); d.claimBudget = async () => ({remaining: 2});
+    d.venuePoint = async () => ({latitude:32.23,longitude:-110.98,city:'Tucson',state:'AZ'});
+    const body = await (await createHandler(d, {})(request({latitude:32.22,longitude:-110.97,radiusMiles:250}))).json();
+    expect(body.searchesRemaining).toBe(2);
+    expect(body.events[0]).toMatchObject({city:'Tucson',state:'AZ'});
+    expect(d.research).toHaveBeenCalledWith('Tucson, AZ, US',250,now);
   });
   it('keeps coordinates transient and sends only resolved city to research', async () => {
     const d = deps(); await createHandler(d, {})(request({ latitude: 32.2234567, longitude: -110.971234, radiusMiles: 25 }));
@@ -91,8 +99,15 @@ describe('owner events endpoint contract', () => {
     expect((await createHandler(d, {})(request({ location: 'Tucson', radiusMiles: 50 }))).status).toBe(503);
     expect(d.research).not.toHaveBeenCalled();
   });
+  it('reports consumed quota even when upstream discovery fails', async () => {
+    const d = deps(); d.claimBudget = async () => ({ remaining: 1 });
+    d.research = async () => { throw new SearchError(502, 'research_provider_error', 'Unavailable', 403); };
+    const response = await createHandler(d, {})(request({ location: 'Tucson AZ', radiusMiles: 250 }));
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ searchesRemaining: 1, providerStatus: 403 });
+  });
   it('enforces bounded research and output values', () => {
     expect(RADII).toEqual([10, 25, 50, 100, 250]);
-    expect(LIMITS).toMatchObject({ memberMinute: 1, memberDay: 6, globalDay: 100, searches: 2, pages: 8, candidates: 8, outputTokens: 4000 });
+    expect(LIMITS).toMatchObject({ memberMinute: 1, memberDay: 3, globalDay: 100, searches: 2, pages: 8, candidates: 8, outputTokens: 4000 });
   });
 });

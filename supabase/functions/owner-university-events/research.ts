@@ -26,8 +26,8 @@ export async function research(city: string, radius: number, now: Date): Promise
   const end = new Date(now.getTime() + LIMITS.horizonDays * 86400000).toISOString().slice(0, 10);
   const dates = `${now.toISOString().slice(0, 10)} to ${end}`;
   const queries = [
-    `${city} upcoming farmers markets food truck food vendor applications ${dates} within ${radius} miles official organizer`,
-    `${city} festivals events accepting food vendors ${dates} official organizer vendor application`,
+    `${city} food truck parks farmers markets upcoming dated food vendor opportunities ${dates} within ${radius} miles official organizer`,
+    `${city} upcoming concerts festivals events accepting food trucks vendors setup fees ${dates} within ${radius} miles official venue organizer`,
   ];
   const responses = await Promise.all(queries.map(query => firecrawl('search', { query, limit: LIMITS.resultsPerSearch, sources: ['web'], scrapeOptions: { formats: ['markdown'], onlyMainContent: true } })));
   const results: WebResult[] = [];

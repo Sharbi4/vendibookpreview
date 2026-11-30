@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
-it('atomically enforces minute, six-member/day, 100-global/day budgets with private counters', async () => {
+it('atomically enforces minute, initial search plus two refreshes/day, 100-global/day budgets with private counters', async () => {
   const db = new PGlite();
   const uid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   try {
@@ -10,13 +10,14 @@ it('atomically enforces minute, six-member/day, 100-global/day budgets with priv
       CREATE FUNCTION pg_advisory_xact_lock(integer,integer) RETURNS void LANGUAGE sql AS $$ SELECT $$;`);
     await db.exec(readFileSync('supabase/functions/owner-university-events/budget.sql', 'utf8'));
     const claim = async () => (await db.query<{ result: { allowed: boolean } }>(`SELECT claim_owner_events_budget('${uid}') AS result`)).rows[0]?.result;
-    expect(await claim()).toEqual({ allowed: true });
-    expect(await claim()).toEqual({ allowed: false });
+    expect(await claim()).toMatchObject({ allowed: true, remaining: 2 });
+    expect(await claim()).toMatchObject({ allowed: false, reason: 'minute' });
     expect((await db.query('SELECT count(*)::int AS n FROM owner_event_usage')).rows).toEqual([{ n: 1 }]);
-    await db.exec(`TRUNCATE owner_event_usage; INSERT INTO owner_event_usage(user_id,created_at) SELECT '${uid}', date_trunc('day',now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' FROM generate_series(1,6);`);
-    expect(await claim()).toEqual({ allowed: false });
+    await db.exec(`TRUNCATE owner_event_usage; INSERT INTO owner_event_usage(user_id,created_at) SELECT '${uid}', now()-interval '2 minutes' FROM generate_series(1,2);`);
+    expect(await claim()).toMatchObject({ allowed: true, remaining: 0 });
+    expect(await claim()).toMatchObject({ allowed: false, reason: 'daily', remaining: 0 });
     await db.exec(`TRUNCATE owner_event_usage; INSERT INTO owner_event_usage(user_id) SELECT gen_random_uuid() FROM generate_series(1,100);`);
-    expect(await claim()).toEqual({ allowed: false });
+    expect(await claim()).toMatchObject({ allowed: false, reason: 'global' });
     await db.exec('SET ROLE authenticated;');
     await expect(db.query('SELECT * FROM owner_event_usage')).rejects.toThrow(/permission denied/);
     await expect(claim()).rejects.toThrow(/permission denied/);

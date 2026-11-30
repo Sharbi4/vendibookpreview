@@ -1,6 +1,6 @@
 export const RADII = [10, 25, 50, 100, 250] as const;
-export const LIMITS = { memberMinute: 1, memberDay: 6, globalDay: 100, searches: 2, resultsPerSearch: 5, pages: 8, pageCharacters: 6000, candidates: 8, horizonDays: 90, outputTokens: 4000 } as const;
-export type Point = { latitude: number; longitude: number };
+export const LIMITS = { memberMinute: 1, memberDay: 3, globalDay: 100, searches: 2, resultsPerSearch: 5, pages: 8, pageCharacters: 6000, candidates: 8, horizonDays: 90, outputTokens: 4000 } as const;
+export type Point = { latitude: number; longitude: number; city?: string; state?: string };
 export type SearchInput = { radiusMiles: number; location?: string; point?: Point };
 export type Source = { url: string; text: string };
 export type Candidate = {
@@ -15,6 +15,7 @@ export type Candidate = {
   metricsOccurrenceDate?: string | null; metricsDateEvidence?: string;
 };
 export type Event = { name: string; date: string; venue: string; distanceMiles: number; sourceUrl: string; vendorStatus: string; feeUsd: number | null;
+  city?: string | null; state?: string | null;
   attendance?: number | null; vendorCount?: number | null; reportedVendorSalesUsd?: number | null; earningsSourceUrl?: string | null; checkedAt?: string;
 };
 export class SearchError extends Error {

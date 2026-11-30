@@ -407,6 +407,13 @@
       "when": 1795996424615,
       "tag": "0057_community_auth_lifecycle_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1795997467791,
+      "tag": "0058_owner_events_two_daily_refreshes",
+      "breakpoints": true
     }
   ]
 }

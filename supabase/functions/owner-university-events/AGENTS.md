@@ -2,3 +2,5 @@
 - Use bounded live organizer-page research and evidence-checked extraction; filter dated occurrences and geocoded venue distances on the server before returning the OwnerEvents contract.
 - Research errors must remain non-2xx responses, never successful empty inventories; fail closed when authentication or spending protection cannot be verified.
 - Return optional festival metrics only from exact, dated organizer or attributable vendor evidence; unknown values stay null and historical reports never become forecasts or crowd-based income rankings.
+- Daily quota is enforced by the service-only atomic ledger, with remaining attempts returned to clients; browsers never authorize refreshes from local storage. Why: account-wide limits must survive reloads and device changes.
+- City/state on opportunity cards comes from venue geocoding; unknown earnings remain unknown, never crowd-derived dollar rankings. Why: useful discovery must not imply unsupported income.

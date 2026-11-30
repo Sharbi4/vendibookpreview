@@ -33,7 +33,8 @@ async function venuePoint(venue: string): Promise<Point | null> {
   const result = await geocode({ address: venue });
   const p = result?.geometry?.location;
   if (!result || result.partial_match || !p || !Number.isFinite(p.lat) || !Number.isFinite(p.lng) || result.geometry?.location_type === 'APPROXIMATE' || !result.types?.some((t: string) => ['street_address', 'premise', 'subpremise', 'establishment', 'point_of_interest', 'park', 'stadium'].includes(t))) return null;
-  return { latitude: p.lat, longitude: p.lng };
+  const components: { long_name: string; short_name: string; types: string[] }[] = result.address_components ?? [];
+  return { latitude: p.lat, longitude: p.lng, city: components.find(c => c.types.includes('locality'))?.long_name, state: components.find(c => c.types.includes('administrative_area_level_1'))?.short_name };
 }
 Deno.serve(createHandler({
   authenticate: async req => {
@@ -48,7 +49,8 @@ Deno.serve(createHandler({
   claimBudget: async userId => {
     const { data, error } = await service.rpc('claim_owner_events_budget', { p_user_id: userId });
     if (error || !data) throw new SearchError(503, 'budget_unavailable', 'Search spending protection is unavailable. Please try again later.');
-    if (!data.allowed) throw new SearchError(429, 'search_limit', 'Search limit reached: one per minute, six per member daily, and 100 overall daily.');
+    if (!data.allowed) throw new SearchError(429, data.reason === 'daily' ? 'daily_limit' : data.reason === 'minute' ? 'minute_limit' : 'search_limit', data.reason === 'daily' ? 'Come back tomorrow for new opportunities.' : data.reason === 'minute' ? 'Wait a minute before refreshing.' : 'Event discovery is busy. Try again tomorrow.');
+    return { remaining: Math.max(0, Number(data.remaining) || 0) };
   },
   resolveOrigin, research, extract, venuePoint,
 }, corsHeaders));
