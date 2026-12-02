@@ -348,8 +348,8 @@ const STATE_CONTENT_OVERRIDES: Record<string, {
   extraRelated?: { href: string; label: string }[];
 }> = {
   'texas:food_truck': {
-    title: 'Food Trucks for Sale in Texas | Used & Owner-Listed | Vendibook',
-    description: 'Compare owner-listed food trucks for sale in Texas by asking price, photos and equipment. Browse Houston, DFW, Austin and San Antonio, and plan your inspection.',
+    title: 'Food Trucks for Sale in Texas | Used, by Owner | Vendibook',
+    description: 'Used food trucks for sale in Texas by owner. Compare asking prices, photos and kitchen equipment in Houston, Dallas, Austin and San Antonio before you buy.',
     intro: 'Compare owner-listed food trucks in Texas by asking price, photos, condition and kitchen equipment. Browse Houston, Dallas–Fort Worth, Austin and San Antonio, then review a listing and ask questions through Vendibook. Texas listings come first; nationwide alternatives are labeled separately.',
     sections: [
       {
@@ -361,6 +361,20 @@ const STATE_CONTENT_OVERRIDES: Record<string, {
         links: [
           { href: '/food-truck-prices', label: 'Compare food truck asking prices' },
           { href: '/food-trailers-for-sale/texas', label: 'Compare Texas food trailers instead' },
+        ],
+      },
+      {
+        heading: 'Food trucks for sale in Houston, Dallas, Austin and San Antonio',
+        paragraphs: [
+          'Most Texas food truck listings sit along the Houston, Dallas–Fort Worth, Austin and San Antonio corridors. Open a city page to compare trucks for sale near you, or stay on this page to see every Texas listing together. A truck a few hours away can still be worth a look if the inspection trip and pickup plan fit your budget.',
+          'Only need the kitchen gear? Used food truck equipment, standalone machines and rolling carts are listed separately under Carts & Equipment, so you can price a build-out or replacement without buying a whole truck.',
+        ],
+        links: [
+          { href: '/food-trucks-for-sale/houston-tx', label: 'Food trucks for sale in Houston' },
+          { href: '/food-trucks-for-sale/dallas-tx', label: 'Food trucks for sale in Dallas' },
+          { href: '/food-trucks-for-sale/austin-tx', label: 'Food trucks for sale in Austin' },
+          { href: '/food-trucks-for-sale/san-antonio-tx', label: 'Food trucks for sale in San Antonio' },
+          { href: '/search?category=food_cart&mode=sale', label: 'Used food truck equipment & carts' },
         ],
       },
       {
