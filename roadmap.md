@@ -1,5 +1,7 @@
 # Roadmap
 
+- [done] Texas food truck sales review: Google clicks 11→3 and impressions 4,756→2,827 across equal 28-day periods; buyer-focused snippet, concise introduction, inspection/budget guidance and source-verified DSHS/local-rule correction added only to Texas truck config. Real inventory/listing navigation and desktop/mobile preview verified; release remains separate and public HTML currently has generic site metadata. No backend, payments or generated feed changes.
+
 - [done] Miguel/Nikola approved rental verified unpaid: live renter Square production form loads with $540 rental + $69.66 renter fee + $37.69 tax + $3,000 deposit = $3,647.35. Capture-only deposit state recording and manual/completion-only Square refund guard fixed and deployed; 51 focused training/rental tests pass. Existing completion-only manual host payout guard verified. No cards entered, charges/refunds/messages or customer booking changes; actual charge/completed rental not exercised.
 
 - [done] Comprehensive training upgrade: all eight workshops gain extended teaching and 5–8-question knowledge assessments; eleven skills modules gain deeper study and four-question assessments. Retry/check/Continue progression, practice gating and saved results verified desktop/tablet/mobile; premium syllabus workspace and bottom-control clearance added. Saved progress preserved, no external certification claims; frontend needs Publish.

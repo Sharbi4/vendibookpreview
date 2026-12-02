@@ -340,55 +340,92 @@ const STATE_SALE_SPECS: StateSaleSpec[] = [
 const STATE_CONTENT_OVERRIDES: Record<string, {
   title?: string;
   description?: string;
+  intro?: string;
   introExtra?: string;
+  faqs?: { q: string; a: string }[];
   sections?: CategoryIndexSection[];
   extraFaqs?: { q: string; a: string }[];
   extraRelated?: { href: string; label: string }[];
 }> = {
   'texas:food_truck': {
-    title: 'Food Trucks for Sale in Texas — Houston, Dallas, Austin, San Antonio',
-    description: 'Browse used food trucks for sale in Texas with real photos, full equipment specs, and the owner\'s asking price. Message sellers directly — financing and statewide delivery available.',
-    introExtra: 'Texas is one of the strongest mobile food markets in the country, and buyers here typically shop the Houston, Dallas–Fort Worth, Austin, and San Antonio corridors. It is also getting easier to operate statewide: as of July 1, 2026, Texas mobile food vendors move to a single statewide DSHS license, replacing the patchwork of county-by-county permits — so a truck bought in one metro can trade across the state with far less paperwork.',
+    title: 'Food Trucks for Sale in Texas | Used & Owner-Listed | Vendibook',
+    description: 'Compare owner-listed food trucks for sale in Texas by asking price, photos and equipment. Browse Houston, DFW, Austin and San Antonio, and plan your inspection.',
+    intro: 'Compare owner-listed food trucks in Texas by asking price, photos, condition and kitchen equipment. Browse Houston, Dallas–Fort Worth, Austin and San Antonio, then review a listing and ask questions through Vendibook. Texas listings come first; nationwide alternatives are labeled separately.',
     sections: [
       {
-        heading: 'Buying a food truck in Texas',
+        heading: 'Comparing used food trucks for sale by owner',
         paragraphs: [
-          'Most Texas buyers compare asking price against equipment package first — a well-maintained truck with a working generator, refrigeration, and a compliant hood system is worth more than a newer shell that needs a build-out. On Vendibook you can message the seller directly to ask for service records, inspection history, and equipment lists before you drive out to see a truck.',
-          'If the right truck is not in your metro, Vendibook surfaces statewide and nationwide options below the local inventory, and freight delivery is available on many purchases.',
+          'Start with your menu and required equipment, not just the lowest asking price. Compare cooking capacity, refrigeration, ventilation, power supply and water systems with the work you plan to do. Check the seller-declared condition in each listing; this collection is not limited to used trucks.',
+          'Ask what is included in the price, whether equipment is owned outright, and which items need repair or replacement. An asking price is not a completed-sale price or an independent appraisal. Compare trucks separately from towable concession trailers and standalone equipment.',
+        ],
+        links: [
+          { href: '/food-truck-prices', label: 'Compare food truck asking prices' },
+          { href: '/food-trailers-for-sale/texas', label: 'Compare Texas food trailers instead' },
         ],
       },
       {
-        heading: 'Texas permits, licensing, and local rules',
+        heading: 'Inspect the truck before committing to a purchase',
         paragraphs: [
-          'Before you buy, check what your city and county require for commissary agreements, fire suppression inspections, and mobile vending zones — those rules decide whether a specific truck can start earning right away or needs work first. PermitPath builds a checklist for your Texas city, and the Regulations Hub covers the statewide license change and health-department basics.',
-        ],
-        links: [
-          { href: '/tools/permitpath', label: 'Texas permit checklist (PermitPath)' },
-          { href: '/tools/regulations-hub', label: 'Mobile food regulations hub' },
-          { href: '/blog/texas-mobile-food-vendor-law-2026', label: 'Texas 2026 statewide license explained' },
+          'Request the VIN, title and ownership records, lien or payoff information, maintenance history and a written equipment inventory. Compare the identifiers on the truck and documents. Ask which kitchen items are separately financed; a vehicle title alone does not settle equipment ownership.',
+          'Arrange an independent vehicle inspection and have qualified personnel demonstrate the generator, refrigeration, electrical, propane and fire-suppression systems safely. Record dimensions, mileage, equipment serial numbers and existing damage. Confirm any repairs and the agreed inventory in writing before proceeding through Vendibook.',
         ],
       },
       {
-        heading: 'Financing a food truck in Texas',
+        heading: 'Budget beyond the asking price',
         paragraphs: [
-          'Qualified Texas buyers can explore equipment financing on eligible listings instead of paying the full asking price up front. Financing availability, terms, and approval are determined by the financing partner — check any listing for the financing option or start with our financing overview.',
+          'Include applicable tax, title and registration costs, an inspection trip, necessary repairs, permits, insurance, initial supplies and working capital. For a truck outside your area, confirm pickup arrangements or request a freight quote before committing; delivery availability and cost depend on the listing and route.',
+          'Financing can be explored through APPROVE. Lenders determine approval, available offers and terms; neither an advertised truck nor a financing application guarantees funding. Keep purchase arrangements and payments within the Vendibook process.',
         ],
         links: [
-          { href: 'https://financing.approvepayments.com/vendibook', label: 'Explore food truck financing' },
-          { href: '/ship-your-food-truck', label: 'Freight delivery for purchases' },
-          { href: '/food-truck-prices', label: 'What food trucks actually sell for' },
+          { href: 'https://financing.approvepayments.com/vendibook', label: 'Explore financing through APPROVE' },
+          { href: '/ship-your-food-truck', label: 'Request a freight quote' },
+        ],
+      },
+      {
+        heading: 'Texas licensing: buying a truck is not permission to operate',
+        paragraphs: [
+          'Since July 1, 2026, Texas mobile food vendors must be licensed through the Texas Department of State Health Services (DSHS). DSHS says an initial pre-licensing inspection is required before a license is issued. Buying a truck does not establish that you are licensed or that its kitchen meets the requirements for your menu.',
+          'The statewide licensing change does not remove applicable local fire codes, zoning or location restrictions. Confirm your planned operating location, commissary arrangements where required, and inspection requirements with DSHS and the relevant local authorities before buying. Vendibook guides support planning; the issuing authorities determine compliance.',
+        ],
+        links: [
+          { href: 'https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors', label: 'Texas DSHS mobile food vendor requirements' },
+          { href: '/tools/permitpath', label: 'Plan your permit checklist' },
+          { href: '/tools/regulations-hub', label: 'Review mobile food regulations' },
         ],
       },
     ],
-    extraFaqs: [
+    faqs: [
       {
-        q: 'What changed for Texas food truck permits in 2026?',
-        a: 'Starting July 1, 2026, Texas mobile food vendors operate under a statewide DSHS license instead of separate county permits. That makes buying a truck anywhere in Texas more flexible, since you are no longer tied to one county\'s rules.',
+        q: 'Where can I find food trucks for sale in Texas?',
+        a: 'Compare the Texas listings on this page, or browse the Houston, Dallas, Austin and San Antonio pages. Seller locations and asking prices appear with the listings. If Texas inventory is limited, nationwide alternatives are shown in a separately labeled section.',
+      },
+      {
+        q: 'How much does a used food truck cost in Texas?',
+        a: 'Use current asking prices rather than a single statewide estimate. Size, condition, equipment and required repairs can change the purchase budget substantially. Add inspection, applicable tax, registration, transport and startup costs; the listed price is not evidence of a completed sale.',
+      },
+      {
+        q: 'Are all trucks on this page used or ready to operate?',
+        a: 'No. Review the condition and included equipment declared by each seller. A listing is not a guarantee of operational readiness or licensing. Request records and arrange an independent inspection before committing.',
+      },
+      {
+        q: 'What should I check when buying a food truck from an owner?',
+        a: 'Check the VIN, title, seller authority, liens, maintenance records and included equipment. Ask about separately financed kitchen equipment and arrange qualified inspections. Document condition, repairs and the agreed inventory before proceeding through Vendibook.',
+      },
+      {
+        q: 'Does a Texas statewide food vendor license replace every local rule?',
+        a: 'No. DSHS licensing applies statewide from July 1, 2026, but applicable local fire codes, zoning and location restrictions still apply. Confirm the requirements for your menu and intended location with DSHS and local authorities.',
+      },
+      {
+        q: 'Can I finance a food truck or arrange delivery?',
+        a: 'Explore financing through APPROVE; lenders determine approval, offers and terms. For delivery, check the listing and request a freight quote for your route. Neither financing approval nor delivery is guaranteed by the listing.',
+      },
+      {
+        q: 'Can I list my Texas food truck for sale on Vendibook?',
+        a: 'Yes. Creating a listing is free. Add accurate photos, seller-declared condition, location, asking price and equipment details. Free listing does not mean every transaction method is fee-free; review the applicable sale terms before choosing a payment method.',
       },
     ],
     extraRelated: [
-      { href: '/blog/texas-mobile-food-vendor-law-2026', label: 'Texas 2026 mobile food vendor law explained' },
-      { href: 'https://financing.approvepayments.com/vendibook', label: 'Financing options' },
+      { href: 'https://financing.approvepayments.com/vendibook', label: 'Financing through APPROVE' },
     ],
   },
   'texas:food_trailer': {
@@ -543,9 +580,9 @@ CITY_CATEGORY_CONFIGS.push(
       h1: `${pluralTitle} for Sale in ${s.stateName}`,
       title: override?.title ?? `${pluralTitle} for Sale in ${s.stateName} | Vendibook`,
       description: override?.description ?? `Browse ${plural} for sale across ${s.stateName} on Vendibook. Owner-listed inventory with photos and specs, with nationwide options when local listings are limited.`,
-      intro: `Browse ${plural} for sale across ${s.stateName}, listed by independent sellers. Each listing includes photos, equipment specs, and direct messaging with the owner. When statewide inventory is limited, Vendibook also surfaces nationwide listings so you can compare more options.${override?.introExtra ? ` ${override.introExtra}` : ''}`,
+      intro: override?.intro ?? `Browse ${plural} for sale across ${s.stateName}, listed by independent sellers. Each listing includes photos, equipment specs, and direct messaging with the owner. When statewide inventory is limited, Vendibook also surfaces nationwide listings so you can compare more options.${override?.introExtra ? ` ${override.introExtra}` : ''}`,
       sections: [...metroSection, ...(override?.sections ?? [])],
-      faqs: [...stateSaleFaqs(s.stateName, s.category), ...(override?.extraFaqs ?? [])],
+      faqs: override?.faqs ?? [...stateSaleFaqs(s.stateName, s.category), ...(override?.extraFaqs ?? [])],
       related: [
         { href: `/${citySaleSlug(s.category)}`, label: `All ${pluralTitle.toLowerCase()} for sale` },
         { href: s.category === 'food_trailer' ? '/sell-food-trailer' : '/sell-my-food-truck', label: `Sell your ${s.category === 'food_trailer' ? 'food trailer' : 'food truck'} in ${s.stateName}` },
