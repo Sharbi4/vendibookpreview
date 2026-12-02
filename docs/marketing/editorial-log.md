@@ -1,5 +1,18 @@
 # Vendibook Editorial Log
 
+## 2026-12-02 assignment — Winter Food Truck Rentals: Budget for Weather, Not Just Rent
+
+- **Draft / canonical:** `docs/marketing/drafts/2026-12-02-winter-food-truck-rental-operating-costs-draft.md` → https://vendibook.com/blog/winter-food-truck-rental-operating-costs. Undated draft; not registered in BLOG_POSTS. `datePublished` set only at actual release.
+- **Blocker:** unrelated unpublished work is pending (Texas sales page, food trailers for rent page, Dec 2 agent changes), so a normal Publish would release it. Public slug renders a different article (redirects to `/blog/food-truck-rental-renewal-extension-costs`, rendered H1 checked 2026-12-02) → not live.
+- **Backlog check:** Nov 30 deposit draft commit `55c1548c2` confirmed (draft + log + asset). No Dec 1 delivery-handoff article exists: commit `5e0ae68c4` ("Added one article draft") contains only generated feed/sitemap files. Delivery-handoff angle remains queued and was not duplicated.
+- **Overlap decision:** Nov 12 `winter-food-truck-rental-off-season-cash-flow-2026` already covers weather-adjusted break-even, so this piece narrows to weather-cancellation economics, risk allocation, winterization duties, water/wastewater, heat/power and cold stress; it links to Nov 12 rather than repeating it. Assigned slug kept.
+- **SEO / words:** title tag "Winter Food Truck Rentals: Weather Cancellation Costs" (53); meta 154 chars; assigned H1; ~1,785 body words excluding H1, byline, credit and sources. Related queries listed in front matter.
+- **Model (hypothetical, labelled):** $3,000 rent + $900 other fixed = $3,900; 60% margin → $6,500/month; $325/day at 20 days vs $541.67 at 12; before owner compensation, tax, loans, repairs. Reserve example 8 × $325 × 0.60 = $1,560.
+- **Sources opened 2026-12-02:** OSHA cold stress (breaks in warm dry areas, warmest part of day, wind/wetness); OSHA 2023-02-07 release (page marked archive, cited as historical); SBA startup-costs page (break-even definition); FDA Food Code page (cited generally, local rules govern); City of Milton Wanderlust Crabapple, Dec 10 2026, 4–8 PM ET, two locations (scheduled, no demand claims); Winters Holiday Tractor Parade, Sat Dec 5 2026, food truck spaces, "Rain or Shine" (scheduled, no demand claims).
+- **Image:** Ruben Boekeloo, Pexels photo 19469684, Prague, Czech Republic, Dec 2023; page shows Free download; Pexels License "free to use" checked. Credited as illustrative, not U.S. Optimized 1600×1064, 379 KB; pointer `src/assets/blog/winter-food-truck-wet-square.jpg.asset.json`.
+- **Internal links (rendered H1 checked on vendibook.com 2026-12-02):** Nov 12 winter cash flow, Nov 11 agreement clauses, Nov 10 commissary; `/search` and `/contact` load.
+- **Next angle:** food trailer rental delivery handoff and transport damage responsibility (still queued from Nov 30).
+
 ## 2026-11-30 assignment — Food Truck Rental Security Deposits: Preventing Damage Disputes
 
 - **Entry / dates:** exactly one original draft, Vendibook Editorial Team, Business Tips. Prepared for November 30; researched and assembled December 1, 2026. `datePublished` intentionally absent: set actual release date only at approved publication, never backdate to assignment.
