@@ -1,5 +1,7 @@
 # Roadmap
 
+- [done] Austin food-trailer guest follow-up: consolidated the buyer’s two latest questions into one Chase V. seller relay using verified propane details and an explicit electric/generator unknown; sent Chase a separate concierge video-upload request. Resend confirmed both delivered; replies use private participant relay routing, with no seller-inbox sent record or notification.
+
 - [done] Texas food truck sales review: Google clicks 11→3 and impressions 4,756→2,827 across equal 28-day periods; buyer-focused snippet, concise introduction, inspection/budget guidance and source-verified DSHS/local-rule correction added only to Texas truck config. Real inventory/listing navigation and desktop/mobile preview verified; release remains separate and public HTML currently has generic site metadata. No backend, payments or generated feed changes.
 
 - [done] Miguel/Nikola approved rental verified unpaid: live renter Square production form loads with $540 rental + $69.66 renter fee + $37.69 tax + $3,000 deposit = $3,647.35. Capture-only deposit state recording and manual/completion-only Square refund guard fixed and deployed; 51 focused training/rental tests pass. Existing completion-only manual host payout guard verified. No cards entered, charges/refunds/messages or customer booking changes; actual charge/completed rental not exercised.
