@@ -286,11 +286,11 @@ export const CATEGORY_INDEX_CONFIGS: CategoryIndexConfig[] = [
     category: 'food_trailer',
     mode: 'rent',
     h1: 'Food Trailers for Rent',
-    title: 'Food Trailers for Rent — Daily, Weekly & Monthly | Vendibook',
+    title: 'Food Trailer Rental: Concession Trailers for Rent | Vendibook',
     description:
-      'Rent a food trailer or concession trailer near you. Owner-listed trailers with real rates, photos, and equipment details — daily, weekly, and monthly terms, delivery available.',
+      'Compare food trailer rentals and concession trailers for rent from owners. See listed daily, weekly and monthly rates, equipment, photos and pickup or delivery terms.',
     intro:
-      'Rent a food trailer for your next season, market, pop-up, or full-time operation. Concession trailers tow behind a standard vehicle and typically rent for less than a self-propelled truck. Every listing is owner-managed with photos, equipment lists, transparent rates, and direct messaging.',
+      'Compare food trailer rentals for a market, festival season, pop-up or full-time operation. Each concession trailer for rent is listed by its owner with photos, kitchen equipment and the owner\'s asking rates, so you can shortlist trailers near you and confirm dates, pickup or delivery and the full booking total before you pay.',
     clarification:
       'This is equipment rental: you rent the trailer and operate it yourself. Rental terms — daily, weekly, or monthly — are set by each owner and shown on the listing.',
     sections: [
@@ -315,6 +315,38 @@ export const CATEGORY_INDEX_CONFIGS: CategoryIndexConfig[] = [
           { href: '/rent/food-trailers/miami-fl', label: 'Food trailers for rent in Miami' },
           { href: '/rent/food-trailers/atlanta-ga', label: 'Food trailers for rent in Atlanta' },
           { href: '/food-trucks-for-rent', label: 'Food trucks for rent nationwide' },
+        ],
+      },
+      {
+        heading: 'Food trailer rental prices: what changes the cost',
+        paragraphs: [
+          'Food trailer rental prices are set by each owner, so compare listings rather than a published average. Size, kitchen equipment (fryers, flat-tops, hood and fire suppression, refrigeration), generator or shore power, condition, location and rental length all change the rate. Longer terms may carry a different rate than a single weekend — check what each listing shows for your dates.',
+          'When you book on Vendibook, checkout shows an itemized total before you pay: rent, the renter service fee, any applicable tax and the refundable security deposit. Ask the owner up front about delivery, setup, cleaning, propane and mileage so nothing is a surprise.',
+        ],
+        links: [
+          { href: '/search?category=food_trailer&mode=rent', label: 'Compare listed food trailer rental rates' },
+        ],
+      },
+      {
+        heading: 'Concession trailer rentals near you',
+        paragraphs: [
+          'Searching for food trailer rentals near me? Start with the city pages below or search by your location. If the closest trailer is a few hours away, ask the owner whether they deliver, what delivery costs, and who handles towing, setup and return. Local health departments set their own mobile food rules, so confirm what your county requires before your first event.',
+        ],
+        links: [
+          { href: '/rent/food-trailers/houston-tx', label: 'Concession trailers for rent in Houston' },
+          { href: '/rent/food-trailers/miami-fl', label: 'Concession trailers for rent in Miami' },
+          { href: '/rent/food-trailers/los-angeles-ca', label: 'Concession trailers for rent in Los Angeles' },
+          { href: '/tools/permitpath', label: 'Check local permit requirements' },
+        ],
+      },
+      {
+        heading: 'Food trailer leasing and rent-to-own',
+        paragraphs: [
+          'For a longer food trailer lease, ask the owner whether the listing supports monthly or seasonal terms and agree on maintenance, insurance, mileage and early return in writing. A Vendibook rental does not transfer ownership and is not a rent-to-own agreement. If owning the trailer is the goal, compare food trailers for sale; financing for purchases is available to apply for through APPROVE, where lenders decide any offer and terms.',
+        ],
+        links: [
+          { href: '/food-trailers-for-sale', label: 'Food trailers for sale' },
+          { href: '/financing', label: 'Financing for a purchase' },
         ],
       },
       {
@@ -348,6 +380,14 @@ export const CATEGORY_INDEX_CONFIGS: CategoryIndexConfig[] = [
       {
         q: 'How much does it cost to rent a food trailer?',
         a: 'Cost depends on trailer size, location, rental term, equipment, and condition. Each Vendibook listing shows the owner\'s current rates so you can compare real options.',
+      },
+      {
+        q: 'Is there a deposit to rent a food trailer?',
+        a: 'Many listings require a refundable security deposit. On Vendibook it is shown as its own line in the checkout total and is reviewed after the trailer is returned, based on the rental terms and return condition.',
+      },
+      {
+        q: 'Can I rent a food trailer and buy it later?',
+        a: 'A rental does not transfer ownership or count toward a purchase. If you decide to buy, browse food trailers for sale or ask an owner whether they will list the trailer for sale separately.',
       },
     ],
     related: [
