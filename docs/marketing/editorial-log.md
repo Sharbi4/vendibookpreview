@@ -1,5 +1,18 @@
 # Vendibook Editorial Log
 
+## 2026-12-03 assignment — Food Truck Catering Minimums: Can Booked Events Cover Your Rent?
+
+- **Draft / canonical:** `docs/marketing/drafts/2026-12-03-food-truck-catering-minimums-rental-costs-draft.md` → https://vendibook.com/blog/food-truck-catering-minimums-rental-costs. Undated draft, not registered in BLOG_POSTS; `datePublished` set only at actual release.
+- **Blocker:** unrelated unpublished work is still pending, so a normal Publish is not narrow. Public slug checked 2026-12-03 in Chromium: redirects to `/blog/food-truck-rental-renewal-extension-costs`, rendered H1 "Food Truck Rental Renewal: When Is an Extension Worth It?" → not live.
+- **Backlog check:** Dec 2 draft commit `359596177` and Nov 30 draft `55c1548c2` confirmed; still no Dec 1 delivery-handoff article. Only pricing article in BLOG_POSTS is `long-term-food-trailer-rental-pricing-2026`; no catering-minimum article. Narrowed to client-paid minimum contribution, deposits vs earned revenue and cash collection; links to Nov 12 winter cash flow rather than repeating weather/break-even.
+- **SEO / words:** title tag "Food Truck Catering Minimums vs. Rental Costs" (45); meta 157 chars; assigned H1; 1,638 words (H1 to Sources, link URLs removed). Related queries in front matter.
+- **Model (hypothetical):** $3,000 rent + $900 other = $3,900; $1,200 minimum − $420 − $240 − $90 = $450; 8.67 → 9 events = $4,050, before owner pay/tax. Sensitivity $350→12, $550→8; $4,300 fixed → 10. Deposit $360 (30%) unearned; overtime $60; shortfall $950 → $250.
+- **Sources opened 2026-12-03:** Savannah Waterfront (new date Dec 12 2026, 12–5 PM, free and open to the public); Luce Line Brewing calendar (trucks scheduled Dec 3, 11, 12 among Dec 3–13); SBA startup-costs page (break-even analysis); FDA Food Code; Texas DSHS Mobile Food Vendors (both HTTP 200). No attendance/revenue claims.
+- **Not used:** Jacksonville NC Winterfest form URL returned the city's "no web page matching your entry" 404, so its date, $150 fee and refund terms were NOT cited; article keeps only a generic "read each organizer's terms" note.
+- **Image:** Richard Issa Bockari, Pexels photo 15013957; photo page shows Free download; https://www.pexels.com/license/ checked (free to use, attribution not required, no implied endorsement). Night scene, food trailer with menu board; captioned illustrative. Optimized 1600×1070, 364,610 bytes; pointer `src/assets/blog/food-truck-customer-line.jpg.asset.json`. Hosted delivery not browser-verified.
+- **Internal links (rendered H1 checked on vendibook.com 2026-12-03):** Nov 12 winter cash flow, Nov 10 commissary; CTA https://vendibook.com/search; /contact.
+- **Next angle:** food trailer rental delivery handoff and transport damage responsibility (still queued).
+
 ## 2026-12-02 assignment — Winter Food Truck Rentals: Budget for Weather, Not Just Rent
 
 - **Draft / canonical:** `docs/marketing/drafts/2026-12-02-winter-food-truck-rental-operating-costs-draft.md` → https://vendibook.com/blog/winter-food-truck-rental-operating-costs. Undated draft; not registered in BLOG_POSTS. `datePublished` set only at actual release.
