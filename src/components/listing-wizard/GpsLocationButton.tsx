@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Navigation, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 interface GpsLocationButtonProps {
   onLocationDetected: (data: {
@@ -37,38 +38,26 @@ export const GpsLocationButton: React.FC<GpsLocationButtonProps> = ({ onLocation
       });
 
       const { latitude, longitude } = position.coords;
-      const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-
-      if (!apiKey) {
-        toast({ title: 'Configuration error', description: 'Maps API key is not configured.', variant: 'destructive' });
-        setIsLoading(false);
-        return;
-      }
-
-      const response = await fetch(
-        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
-      );
-      const data = await response.json();
-
-      if (data.status !== 'OK' || !data.results?.[0]) {
+      // Address lookup runs on the server; the browser key cannot geocode.
+      const { data, error } = await supabase.functions.invoke('geocode-location', {
+        body: { query: `${latitude},${longitude}`, limit: 1 },
+      });
+      const formatted: string | undefined = data?.results?.[0]?.placeName;
+      if (error || !formatted) {
         toast({ title: 'Could not detect address', description: 'Try entering it manually.', variant: 'destructive' });
         setIsLoading(false);
         return;
       }
 
-      const result = data.results[0];
-      const components = result.address_components || [];
-
-      const getComponent = (type: string): string => {
-        const comp = components.find((c: any) => c.types.includes(type));
-        return comp?.short_name || comp?.long_name || '';
-      };
-
-      const streetNumber = getComponent('street_number');
-      const route = getComponent('route');
-      const city = getComponent('locality') || getComponent('sublocality_level_1') || getComponent('administrative_area_level_2');
-      const state = getComponent('administrative_area_level_1');
-      const zip = getComponent('postal_code');
+      // e.g. "123 Main St, Phoenix, AZ 85004, USA"
+      const parts = formatted.split(',').map((p) => p.trim()).filter((p) => p && !/^(USA|United States)$/i.test(p));
+      const stateZip = parts.length ? parts[parts.length - 1].match(/^([A-Z]{2})\s*(\d{5})?/) : null;
+      const state = stateZip?.[1] || '';
+      const zip = stateZip?.[2] || '';
+      const city = stateZip ? (parts[parts.length - 2] || '') : '';
+      const streetParts = stateZip ? parts.slice(0, -2) : [];
+      const streetNumber = '';
+      const route = streetParts.join(', ');
 
       const streetAddress = [streetNumber, route].filter(Boolean).join(' ');
 

@@ -12,7 +12,7 @@ const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_maps";
 
 const creds = () => ({
   lovable: Deno.env.get("LOVABLE_API_KEY") ?? "",
-  connector: Deno.env.get("GOOGLE_MAPS_API_KEY") ?? "",
+  connector: Deno.env.get("GOOGLE_MAPS_API_KEY_1") ?? Deno.env.get("GOOGLE_MAPS_API_KEY") ?? "",
 });
 
 export function isGoogleRoutingConfigured(): boolean {

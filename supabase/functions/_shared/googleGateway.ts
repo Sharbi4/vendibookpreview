@@ -11,11 +11,21 @@ const env = (key: string): string | undefined =>
   (globalThis as { Deno?: { env: { get(k: string): string | undefined } } }).Deno?.env.get(key);
 
 const serverKey = () => env("GOOGLE_API_KEY");
-const gatewayReady = () => !!env("LOVABLE_API_KEY") && !!env("GOOGLE_MAPS_API_KEY");
+// GOOGLE_MAPS_API_KEY_1 = Lovable-managed "Vendibook maps" connection (working);
+// GOOGLE_MAPS_API_KEY = older owner-key connection (kept as last resort).
+const managedKey = () => env("GOOGLE_MAPS_API_KEY_1");
+const legacyKey = () => env("GOOGLE_MAPS_API_KEY");
+const lovableKey = () => env("LOVABLE_API_KEY");
 
 export function googleGatewayConfigured(): boolean {
-  return !!serverKey() || gatewayReady();
+  return !!serverKey() || (!!lovableKey() && (!!managedKey() || !!legacyKey()));
 }
+
+const viaGateway = (path: string, connKey: string, init: Init) =>
+  send(`${GATEWAY_URL}${path}`, {
+    Authorization: `Bearer ${lovableKey()}`,
+    "X-Connection-Api-Key": connKey,
+  }, init);
 
 type Init = { method?: string; body?: unknown; fieldMask?: string };
 
@@ -44,25 +54,28 @@ async function send(url: string, headers: Record<string, string>, init: Init): P
 
 /** Fetch a Google path (e.g. "/maps/api/geocode/json?address=..." or "/places/v1/places:autocomplete"). */
 export async function googleGatewayFetch(path: string, init: Init = {}): Promise<any> {
+  let lastError: unknown = null;
+  const managed = managedKey();
+  if (lovableKey() && managed) {
+    try { return await viaGateway(path, managed, init); } catch (e) {
+      lastError = e;
+      console.error("Google managed connection request failed:", e instanceof Error ? e.message : e);
+    }
+  }
   const key = serverKey();
-  let directError: unknown = null;
   if (key) {
     try {
       const headers: Record<string, string> = path.startsWith("/places/") ? { "X-Goog-Api-Key": key } : {};
       return await send(directUrl(path, key), headers, init);
     } catch (e) {
-      directError = e;
+      lastError = e;
       console.error("Google server key request failed:", e instanceof Error ? e.message : e);
     }
   }
-  if (!gatewayReady()) {
-    if (directError) throw directError;
-    throw new Error("Google Maps is not configured");
-  }
-  return await send(`${GATEWAY_URL}${path}`, {
-    Authorization: `Bearer ${env("LOVABLE_API_KEY")}`,
-    "X-Connection-Api-Key": env("GOOGLE_MAPS_API_KEY")!,
-  }, init);
+  const legacy = legacyKey();
+  if (lovableKey() && legacy) return await viaGateway(path, legacy, init);
+  if (lastError) throw lastError;
+  throw new Error("Google Maps is not configured");
 }
 
 /** Geocoding API (legacy JSON shape). */

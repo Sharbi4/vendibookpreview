@@ -26,19 +26,28 @@ serve(async (req) => {
       if (value[field]?.trim()) address[field] = value[field].trim();
     }
     if (address.regionCode && !/^[A-Z]{2}$/.test(String(address.regionCode))) return jsonError(400, 'invalid_country', 'Choose a country.');
-    // GOOGLE_API_KEY is the server key with Address Validation enabled; the
-    // connector-managed GOOGLE_MAPS_API_KEY is rejected by this API.
-    const key = Deno.env.get('GOOGLE_ADDRESS_VALIDATION_API_KEY') || Deno.env.get('GOOGLE_API_KEY') || Deno.env.get('GOOGLE_MAPS_API_KEY');
-    if (!key) return jsonError(503, 'validation_unavailable', 'Address checking is temporarily unavailable.');
-    const response = await fetch('https://addressvalidation.googleapis.com/v1:validateAddress', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key },
-      body: JSON.stringify({ address }), signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) {
-      // Never log the submitted address, credentials or Google's echoed request.
-      console.warn('Address validation provider status', response.status);
-      return jsonError(503, 'validation_unavailable', 'Address checking is temporarily unavailable.');
+    // Prefer the Lovable-managed connection (GOOGLE_MAPS_API_KEY_1) via the gateway,
+    // then a direct server key. Never log the address or credentials.
+    const lovable = Deno.env.get('LOVABLE_API_KEY');
+    const managed = Deno.env.get('GOOGLE_MAPS_API_KEY_1');
+    const key = Deno.env.get('GOOGLE_ADDRESS_VALIDATION_API_KEY') || Deno.env.get('GOOGLE_API_KEY');
+    const payload = JSON.stringify({ address });
+    let response: Response | null = null;
+    if (lovable && managed) {
+      response = await fetch('https://connector-gateway.lovable.dev/google_maps/addressvalidation/v1:validateAddress', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${lovable}`, 'X-Connection-Api-Key': managed },
+        body: payload, signal: AbortSignal.timeout(10000),
+      }).catch(() => null);
+      if (response && !response.ok) { console.warn('Address validation (managed) status', response.status); response = null; }
     }
+    if (!response && key) {
+      response = await fetch('https://addressvalidation.googleapis.com/v1:validateAddress', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key },
+        body: payload, signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) { console.warn('Address validation provider status', response.status); response = null; }
+    }
+    if (!response) return jsonError(503, 'validation_unavailable', 'Address checking is temporarily unavailable.');
     return jsonResponse(200, checkoutAddressResult(await response.json()));
   } catch {
     return jsonError(503, 'validation_unavailable', 'Address checking is temporarily unavailable.');
