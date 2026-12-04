@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AddressAutocomplete } from '@/components/listing-detail/AddressAutocomplete';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -168,8 +169,23 @@ export default function PayoutMethodForm({
         </div>
         <div>
           <Label htmlFor="payout-line1" className="text-xs">Street address</Label>
-          <Input id="payout-line1" autoComplete="address-line1" value={line1}
-            onChange={(e) => setLine1(e.target.value)} className="mt-1 text-base" />
+          <div className="mt-1">
+            <AddressAutocomplete
+              id="payout-line1"
+              value={line1}
+              onChange={setLine1}
+              placeholder="Start typing your address"
+              requireComplete={false}
+              showSavedAddresses={false}
+              onAddressSelect={({ validation }) => {
+                const a = validation.parsedAddress;
+                if (a.street) setLine1(a.street);
+                if (a.city) setCity(a.city);
+                if (a.state) setRegion(a.state);
+                if (a.zipCode) setPostal(a.zipCode);
+              }}
+            />
+          </div>
         </div>
         <div>
           <Label htmlFor="payout-line2" className="text-xs">Apt, suite (optional)</Label>

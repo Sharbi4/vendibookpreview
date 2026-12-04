@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { AddressAutocomplete } from '@/components/listing-detail/AddressAutocomplete';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -472,7 +473,21 @@ Category: ${listingInfo?.category || 'Not specified'}
                         <FormItem>
                           <FormLabel>Street Address *</FormLabel>
                           <FormControl>
-                            <Input placeholder="123 Main Street" {...field} />
+                            <AddressAutocomplete
+                              id="signage-street"
+                              value={field.value}
+                              onChange={field.onChange}
+                              placeholder="Start typing your address"
+                              requireComplete={false}
+                              showSavedAddresses={false}
+                              onAddressSelect={({ validation }) => {
+                                const a = validation.parsedAddress;
+                                if (a.street) form.setValue('streetAddress', a.street, { shouldValidate: true });
+                                if (a.city) form.setValue('city', a.city, { shouldValidate: true });
+                                if (a.state && US_STATES.includes(a.state)) form.setValue('state', a.state, { shouldValidate: true });
+                                if (a.zipCode) form.setValue('zipCode', a.zipCode, { shouldValidate: true });
+                              }}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
