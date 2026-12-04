@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { LocateFixed } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Truck, Store, Building2, MapPin, Tag, ShoppingBag, MapPinned, Loader2, Check, CheckCircle2, AlertCircle} from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -275,43 +276,42 @@ export const QuickStartWizard: React.FC<QuickStartWizardProps> = ({
     setData(prev => ({ ...prev, location: e.target.value }));
   };
 
+  const [isLocating, setIsLocating] = useState(false);
   const handleUseMyLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            // Use the geocode-location edge function for reverse geocoding
-            const { data: geocodeData } = await supabase.functions.invoke('geocode-location', {
-              body: { 
-                query: `${position.coords.latitude},${position.coords.longitude}`,
-                limit: 1 
-              }
-            });
-            
-            if (geocodeData?.results?.[0]?.placeName) {
-              setData(prev => ({ 
-                ...prev, 
-                location: geocodeData.results[0].placeName 
-              }));
-            } else {
-              // Fallback to coordinates if geocoding fails
-              setData(prev => ({ 
-                ...prev, 
-                location: `${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}` 
-              }));
-            }
-          } catch {
-            setData(prev => ({ 
-              ...prev, 
-              location: `${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}` 
-            }));
-          }
-        },
-        () => {
-          toast({ title: 'Could not get location', variant: 'destructive' });
-        }
-      );
+    if (!navigator.geolocation) {
+      toast({ title: 'Location not supported', description: 'Enter your ZIP code instead.', variant: 'destructive' });
+      return;
     }
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { data: geocodeData } = await supabase.functions.invoke('geocode-location', {
+            body: { query: `${position.coords.latitude},${position.coords.longitude}`, limit: 1 },
+          });
+          const placeName: string = geocodeData?.results?.[0]?.placeName || '';
+          const zip = placeName.match(/\b[A-Z]{2}\s+(\d{5})(?:-\d{4})?\b/)?.[1];
+          if (!zip) throw new Error('no zip');
+          // Setting the ZIP runs the normal lookup, which confirms city and state.
+          setData(prev => ({ ...prev, zipCode: zip, city: '', state: '', latitude: null, longitude: null, location: '' }));
+          setZipConfirmed(false);
+          setZipError(null);
+        } catch {
+          toast({ title: "Couldn't find your ZIP", description: 'Enter your ZIP code instead.', variant: 'destructive' });
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (err) => {
+        setIsLocating(false);
+        toast({
+          title: err?.code === 1 ? 'Location access denied' : 'Could not get your location',
+          description: err?.code === 1 ? 'Allow location access in your browser, or enter your ZIP code.' : 'Enter your ZIP code instead.',
+          variant: 'destructive',
+        });
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
   };
 
   const handleCreateDraft = async () => {
@@ -643,6 +643,10 @@ export const QuickStartWizard: React.FC<QuickStartWizardProps> = ({
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground">Use the 5-digit ZIP where the truck, trailer, kitchen, or space is based.</p>
+                    <Button type="button" variant="outline" size="sm" onClick={handleUseMyLocation} disabled={isLocating || isLookingUpZip} className="gap-2">
+                      {isLocating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
+                      {isLocating ? 'Finding your location…' : 'Use my location'}
+                    </Button>
                   </div>
 
                   {zipError && (
