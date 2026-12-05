@@ -32,6 +32,7 @@ const Body = z.object({
   testEmail: z.string().optional(),
   previewFirstName: z.string().max(40).optional(),
   confirm: z.string().optional(),
+  limit: z.number().int().min(1).max(150).optional(), // batch size so a run fits the function time limit
   posts: z.array(z.object({ slug: z.string().regex(/^[a-z0-9-]+$/), title: z.string().max(140), excerpt: z.string().max(300), image: z.string().max(400) })).max(3).optional(),
 });
 
@@ -130,6 +131,8 @@ Deno.serve(async (req) => {
       queue = [{ email: t, user_id: callerId ?? "00000000-0000-0000-0000-000000000000", first_name: b.previewFirstName ?? null }];
     } else if (b.confirm !== campaignId) {
       return json({ error: "Broadcast requires confirm equal to the campaignId." }, 400);
+    } else {
+      queue = queue.slice(0, b.limit ?? 150);
     }
 
     let ok = 0, failed = 0;
@@ -153,7 +156,7 @@ Deno.serve(async (req) => {
       }
       await sleep(550);
     }
-    return json({ ok: true, mode: b.mode, campaignId, attempted: queue.length, sent: ok, failed });
+    return json({ ok: true, mode: b.mode, campaignId, attempted: queue.length, sent: ok, failed, remaining: isTest ? 0 : recipients.length - queue.length });
   } catch (e) {
     console.error("send-whats-new error:", (e as Error).message);
     return json({ error: "Unexpected error" }, 500);
