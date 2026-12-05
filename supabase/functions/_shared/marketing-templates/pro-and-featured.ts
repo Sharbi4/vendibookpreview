@@ -28,6 +28,8 @@ export const PRO_FEATURED_SUBJECT = "Your listing could be getting 3.7x more vie
 export const PRO_FEATURED_PREHEADER =
   "Featured listings averaged about 3.7x the views of standard listings. Here's how to get yours seen first.";
 export const VIEWS_MULTIPLIER = 3.7;
+export const PRO_FEATURED_FOLLOWUP_CAMPAIGN_ID = "2026-12-pro-and-featured-followup";
+export const PRO_FEATURED_FOLLOWUP_SUBJECT = "Still thinking it over? Get your listing seen first";
 
 export function proUtm(path: string, content: string): string {
   const url = `${SITE_URL}${path}`;
@@ -55,6 +57,8 @@ export interface ProFeaturedOpts {
   featuredPrice?: string; // e.g. "$49"
   proMonthly?: string; // "$79"
   proAnnual?: string; // "$790"
+  /** Follow-up for sellers who opened the first email. */
+  followup?: boolean;
 }
 
 export function buildProFeaturedHtml(o: ProFeaturedOpts): string {
@@ -65,12 +69,16 @@ export function buildProFeaturedHtml(o: ProFeaturedOpts): string {
     ? `Your listing <strong style="color:${MK.text};">${esc(o.primary.title)}</strong> is live, but right now it sits in standard results.`
     : "Your listing is live, but right now it sits in standard results.";
 
+  const headline = o.followup ? "Thanks for taking a look." : "Be the listing buyers see first.";
+  const lead = o.followup
+    ? `${o.primary ? `You checked out how to get <strong style="color:${MK.text};">${esc(o.primary.title)}</strong> seen first.` : "You checked out how to get your listing seen first."} Here's the quick version, so you can pick what fits.`
+    : `${listingLine} Two upgrades change that.`;
   const hero = `
   <tr><td style="padding:22px 28px 6px;">
     <p style="font-family:${FONT};font-size:15px;color:${MK.textSecondary};margin:0 0 14px;">${greeting}</p>
     <div style="font-family:${FONT};font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:${MK.orangeOnWhite};margin:0 0 8px;">For serious sellers and hosts</div>
-    <h1 style="font-family:${HFONT};font-size:30px;line-height:1.2;font-weight:800;color:${MK.text};margin:0 0 12px;">Be the listing buyers see first.</h1>
-    <p style="font-family:${FONT};font-size:16px;line-height:1.6;color:${MK.textSecondary};margin:0;">${listingLine} Two upgrades change that.</p>
+    <h1 style="font-family:${HFONT};font-size:30px;line-height:1.2;font-weight:800;color:${MK.text};margin:0 0 12px;">${headline}</h1>
+    <p style="font-family:${FONT};font-size:16px;line-height:1.6;color:${MK.textSecondary};margin:0;">${lead}</p>
   </td></tr>`;
 
   const stat = `
@@ -148,7 +156,7 @@ export function buildProFeaturedText(o: ProFeaturedOpts): string {
   const name = o.firstName?.trim()?.split(/\s+/)[0];
   return [
     name ? `Hi ${name},` : "Hi there,", "",
-    "Be the listing buyers see first.", "",
+    o.followup ? "Thanks for taking a look. Here's the quick version, so you can pick what fits." : "Be the listing buyers see first.", "",
     `Featured listings on Vendibook averaged about ${VIEWS_MULTIPLIER}x the views of standard listings over a recent 30-day period (past results, not a guarantee).`, "",
     `VENDIBOOK PRO — ${pm}/month or ${pa}/year (save $158)`,
     "- BuyerMatch AI priority buyer and renter discovery",

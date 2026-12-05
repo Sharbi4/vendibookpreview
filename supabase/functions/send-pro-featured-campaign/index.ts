@@ -24,6 +24,8 @@ import {
   PRO_FEATURED_SUBJECT as FEATURE_SUBJECT,
   buildProFeaturedHtml,
   buildProFeaturedText,
+  PRO_FEATURED_FOLLOWUP_CAMPAIGN_ID,
+  PRO_FEATURED_FOLLOWUP_SUBJECT,
 } from "../_shared/marketing-templates/pro-and-featured.ts";
 import { unsubToken } from "../_shared/unsubscribeToken.ts";
 
@@ -32,7 +34,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-ops-token",
 };
 
-const CAMPAIGN_ID = FEATURE_CAMPAIGN_ID;
 const BOOST_SLUG = "featured_listing_monthly";
 const TEST_TITLE_PREFIXES = ["Demo%", "QA %", "QA_%", "QA-%", "Test %", "E2E %", "Smoke %", "Sandbox %"];
 const LISTING_COLUMNS =
@@ -80,6 +81,14 @@ serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const mode: "preview_count" | "preview_html" | "test" | "broadcast" =
       body.mode ?? "preview_count";
+    // Follow-up: only the given sellers (e.g. those who opened the first email).
+    const followup = body.followup === true;
+    const onlyUsers: Set<string> | null = followup
+      ? new Set((Array.isArray(body.userIds) ? body.userIds : []).filter((x: unknown) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)))
+      : null;
+    if (followup && !onlyUsers!.size) return json({ error: "followup requires userIds" }, 400);
+    const CAMPAIGN_ID = followup ? PRO_FEATURED_FOLLOWUP_CAMPAIGN_ID : FEATURE_CAMPAIGN_ID;
+    const SUBJECT = followup ? PRO_FEATURED_FOLLOWUP_SUBJECT : FEATURE_SUBJECT;
 
     const unsubFor = (email: string) =>
       `${supabaseUrl}/functions/v1/marketing-unsubscribe?e=${encodeURIComponent(email)}&t=${unsubToken(email)}`;
@@ -150,7 +159,7 @@ serve(async (req) => {
     if (mode === "preview_html") {
       const sample = (bySeller.values().next().value ?? []) as CampaignListing[];
       return json({
-        subject: FEATURE_SUBJECT,
+        subject: SUBJECT,
         priceLabel,
         html: buildProFeaturedHtml({
           firstName: body.previewFirstName ?? "Sam",
@@ -161,7 +170,7 @@ serve(async (req) => {
       });
     }
 
-    const hostIds = Array.from(bySeller.keys());
+    const hostIds = Array.from(bySeller.keys()).filter((id) => !onlyUsers || onlyUsers.has(id));
 
     // ---- recipients ----
     const profiles: any[] = [];
@@ -227,7 +236,7 @@ serve(async (req) => {
     if (mode === "preview_count") {
       return json({
         campaignId: CAMPAIGN_ID,
-        subject: FEATURE_SUBJECT,
+        subject: SUBJECT,
         priceLabel,
         eligibleRecipients: recipients.length,
         counts,
@@ -277,12 +286,13 @@ serve(async (req) => {
         primary: r.listings[0] ?? null,
         unsubscribeUrl,
         featuredPrice: priceLabel,
+        followup,
       };
       try {
         const { data, error } = await resend.emails.send({
           from: MARKETING_FROM,
           to: [r.email],
-          subject: isTest ? `[TEST] ${FEATURE_SUBJECT}` : FEATURE_SUBJECT,
+          subject: isTest ? `[TEST] ${SUBJECT}` : SUBJECT,
           html: buildProFeaturedHtml(payload),
           text: buildProFeaturedText(payload),
           reply_to: MARKETING_REPLY_TO,
@@ -292,7 +302,7 @@ serve(async (req) => {
           },
           tags: [
             { name: "type", value: "marketing" },
-            { name: "campaign", value: "pro_featured_2026_12" },
+            { name: "campaign", value: followup ? "pro_featured_2026_12_followup" : "pro_featured_2026_12" },
           ],
         });
         if (error) throw new Error(error.message);
