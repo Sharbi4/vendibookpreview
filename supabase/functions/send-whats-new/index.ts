@@ -15,15 +15,7 @@ import { MARKETING_FROM, MARKETING_REPLY_TO } from "../_shared/marketing-templat
 import { unsubToken } from "../_shared/unsubscribeToken.ts";
 import { buildWhatsNewHtml, buildWhatsNewText, WHATS_NEW_SUBJECT_DEFAULT, type WhatsNewPost } from "../_shared/marketing-templates/whats-new.ts";
 
-// Latest published guides; pass `posts` in the request to use newer ones.
-const DEFAULT_POSTS: WhatsNewPost[] = [
-  { slug: "food-truck-rental-generator-shore-power-costs", title: "Food Truck Rental Power Costs: Generator vs. Shore Power",
-    excerpt: "Compare generator and shore power with a 160-hour example, venue compatibility checks and an outage plan before booking.",
-    image: "/__l5e/assets-v1/7f9fe0b9-e04d-4059-9fcc-ca425cbec179/food-truck-street-festival-power.jpg" },
-  { slug: "food-trailer-rental-delivery-costs-insurance", title: "Food Trailer Rental Delivery: Costs, Insurance and Handoff",
-    excerpt: "Compare delivery costs, check carrier insurance and document the handoff before a rental trailer goes on the road.",
-    image: "/__l5e/assets-v1/9531fb5f-fe73-42f9-86d3-eb0b2a969532/food-truck-trailer-body-parked.jpg" },
-];
+import { NEWSLETTER_BLOG_CATALOG } from "../_shared/newsletterBlogCatalog.ts";
 
 const Body = z.object({
   mode: z.enum(["preview_count", "preview_html", "test", "broadcast"]).default("preview_count"),
@@ -63,8 +55,7 @@ Deno.serve(async (req) => {
     const b = parsed.data;
     const campaignId = b.campaignId ?? `whats-new-${new Date().toISOString().slice(0, 10)}`;
     const subject = b.subject ?? WHATS_NEW_SUBJECT_DEFAULT;
-    const posts = b.posts ?? DEFAULT_POSTS;
-    const unsubFor = (e: string) => `${url}/functions/v1/marketing-unsubscribe?e=${encodeURIComponent(e)}&t=${unsubToken(e)}`;
+        const unsubFor = (e: string) => `${url}/functions/v1/marketing-unsubscribe?e=${encodeURIComponent(e)}&t=${unsubToken(e)}`;
 
     // ---- live listings (public, unlisted excluded, test titles excluded) ----
     const base = () => {
@@ -75,16 +66,41 @@ Deno.serve(async (req) => {
       return q;
     };
     const now = new Date().toISOString();
-    const [f, n, r] = await Promise.all([
-      base().eq("featured_enabled", true).gt("featured_expires_at", now).order("published_at", { ascending: false }).limit(3),
-      base().eq("mode", "sale").order("published_at", { ascending: false }).limit(8),
-      base().eq("mode", "rent").order("published_at", { ascending: false }).limit(8),
+    const [f, n, r, hist, mine] = await Promise.all([
+      base().eq("featured_enabled", true).gt("featured_expires_at", now).order("published_at", { ascending: false }).limit(60),
+      base().eq("mode", "sale").order("published_at", { ascending: false }).limit(60),
+      base().eq("mode", "rent").order("published_at", { ascending: false }).limit(60),
+      admin.from("newsletter_highlights").select("kind, item_key, created_at").neq("campaign_id", campaignId).order("created_at", { ascending: false }).limit(5000),
+      admin.from("newsletter_highlights").select("kind, item_key").eq("campaign_id", campaignId),
     ]);
-    if (f.error || n.error || r.error) return json({ error: `Listing query failed: ${(f.error ?? n.error ?? r.error)!.message}` }, 500);
-    const featured = f.data ?? [];
+    if (f.error || n.error || r.error || hist.error || mine.error) return json({ error: `Query failed: ${(f.error ?? n.error ?? r.error ?? hist.error ?? mine.error)!.message}` }, 500);
+    // Rotation: never-shown items first (newest first), then the ones shown longest ago.
+    const lastShown = new Map<string, number>();
+    for (const h of hist.data ?? []) { const k = `${h.kind}:${h.item_key}`; if (!lastShown.has(k)) lastShown.set(k, new Date(h.created_at).getTime()); }
+    const rotate = <T,>(kind: string, pool: T[], key: (x: T) => string, count: number, skip = new Set<string>()) =>
+      pool.map((x, i) => ({ x, i, t: lastShown.get(`${kind}:${key(x)}`) ?? -1 }))
+        .filter(({ x }) => !skip.has(key(x)))
+        .sort((a, b) => a.t - b.t || a.i - b.i).slice(0, count).map(({ x }) => x);
+    // A campaign keeps the picks it started with so every batch matches.
+    const locked = new Map<string, Set<string>>();
+    for (const h of mine.data ?? []) { if (!locked.has(h.kind)) locked.set(h.kind, new Set()); locked.get(h.kind)!.add(h.item_key); }
+    const pick = <T,>(kind: string, pool: T[], key: (x: T) => string, count: number, skip?: Set<string>) =>
+      locked.has(kind) ? pool.filter((x) => locked.get(kind)!.has(key(x))) : rotate(kind, pool, key, count, skip);
+    const featured = pick("featured", f.data ?? [], (l: any) => l.id, 3);
     const fIds = new Set(featured.map((l: any) => l.id));
-    const newListings = (n.data ?? []).filter((l: any) => !fIds.has(l.id)).slice(0, 3);
-    const rentals = (r.data ?? []).filter((l: any) => !fIds.has(l.id)).slice(0, 3);
+    const newListings = pick("new", (n.data ?? []).filter((l: any) => !fIds.has(l.id)), (l: any) => l.id, 3);
+    const rentals = pick("rental", (r.data ?? []).filter((l: any) => !fIds.has(l.id)), (l: any) => l.id, 3);
+    const posts = b.posts ?? pick("post", NEWSLETTER_BLOG_CATALOG, (p) => p.slug, 2);
+    const recordPicks = async () => {
+      if (locked.size) return;
+      const rows = [
+        ...featured.map((l: any) => ({ kind: "featured", item_key: l.id })),
+        ...newListings.map((l: any) => ({ kind: "new", item_key: l.id })),
+        ...rentals.map((l: any) => ({ kind: "rental", item_key: l.id })),
+        ...posts.map((p) => ({ kind: "post", item_key: p.slug })),
+      ].map((x) => ({ ...x, campaign_id: campaignId }));
+      await admin.from("newsletter_highlights").upsert(rows, { onConflict: "campaign_id,kind,item_key", ignoreDuplicates: true });
+    };
     const content = { campaignId, subject, featured, newListings, rentals, posts } as any;
 
     if (b.mode === "preview_html") {
@@ -135,6 +151,7 @@ Deno.serve(async (req) => {
       queue = queue.slice(0, b.limit ?? 150);
     }
 
+    if (!isTest) await recordPicks();
     let ok = 0, failed = 0;
     for (const rcp of queue) {
       const unsubscribeUrl = unsubFor(rcp.email);
