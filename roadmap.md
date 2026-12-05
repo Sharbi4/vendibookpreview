@@ -1,5 +1,7 @@
 # Roadmap
 
+- [in progress] Dec 5 editorial: reconcile Nov 30–Dec 4 backlog; verify event/official sources and fresh landscape photo; create exactly one 1,200–2,000-word generator-vs-shore-power article with model, metadata, draft and dated log; publish only if no unrelated work would release, then verify public H1/photo.
+
 - [done] Austin food-trailer guest follow-up: consolidated the buyer’s two latest questions into one Chase V. seller relay using verified propane details and an explicit electric/generator unknown; sent Chase a separate concierge video-upload request. Resend confirmed both delivered; replies use private participant relay routing, with no seller-inbox sent record or notification.
 
 - [done] Texas food truck sales review: Google clicks 11→3 and impressions 4,756→2,827 across equal 28-day periods; buyer-focused snippet, concise introduction, inspection/budget guidance and source-verified DSHS/local-rule correction added only to Texas truck config. Real inventory/listing navigation and desktop/mobile preview verified; release remains separate and public HTML currently has generic site metadata. No backend, payments or generated feed changes.
