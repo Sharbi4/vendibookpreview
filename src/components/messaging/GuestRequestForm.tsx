@@ -1,3 +1,4 @@
+import { QuickQuestions } from './QuickQuestions';
 import { useId, useRef, useState } from 'react';
 import { z } from 'zod';
 import { Loader2, Send } from 'lucide-react';
@@ -121,6 +122,7 @@ export const GuestRequestForm = ({ listingId, hostId, kind, defaultMessage = '',
       </div>
       <div className="space-y-1">
         <label htmlFor={`${uid}-msg`} className="block text-sm font-medium">{kind === 'message' ? 'Your message' : 'Anything else? (optional)'}</label>
+        {kind === 'message' && <><p className="text-xs text-muted-foreground">Type your own question, or tap a quick question to add it (optional).</p><QuickQuestions message={form.message} onChange={(m) => setForm((f) => ({ ...f, message: m }))} disabled={loading} /></>}
         <Textarea id={`${uid}-msg`} rows={4} maxLength={4000} value={form.message} onChange={set('message')} className="text-base" disabled={loading} />
         {errors.message && <p className="text-xs text-destructive">{errors.message}</p>}
       </div>

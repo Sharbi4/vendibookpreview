@@ -10,6 +10,7 @@ import { useConversations } from '@/hooks/useConversations';
 import { useToast } from '@/hooks/use-toast';
 import { trackHostContacted } from '@/lib/analytics';
 import GuestRequestForm from './GuestRequestForm';
+import { QuickQuestions } from './QuickQuestions';
 
 const DRAFT_KEY = 'listingMessageDraft';
 
@@ -30,8 +31,8 @@ const MessageHostForm = ({
   initialMessage,
 }: MessageHostFormProps) => {
   const defaultMessage = listingTitle
-    ? `Hi! I’m interested in "${listingTitle}". Could you share a video walkthrough here on Vendibook?`
-    : "Hi! I’m interested in this listing. Could you share a video walkthrough here on Vendibook?";
+    ? `Hi! I’m interested in "${listingTitle}".`
+    : "Hi! I’m interested in this listing.";
 
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -122,7 +123,8 @@ const MessageHostForm = ({
   return (
     <div className={`space-y-3 ${className}`}>
       <label htmlFor={messageId} className="block text-sm font-medium">Your message</label>
-      <p className="text-xs text-muted-foreground">Start with a video walkthrough request, or edit it to ask your own question.</p>
+      <p className="text-xs text-muted-foreground">Type your own question, or tap a quick question to add it (optional).</p>
+      <QuickQuestions message={message} onChange={setMessage} disabled={isLoading} />
       <Textarea
         id={messageId}
         maxLength={5000}

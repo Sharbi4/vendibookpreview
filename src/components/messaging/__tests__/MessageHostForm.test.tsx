@@ -82,11 +82,11 @@ describe('MessageHostForm seller routing', () => {
 });
 
 describe('listing message draft and delivery', () => {
-  it('prefills an editable walkthrough request without sending anything', () => {
+  it('prefills a plain editable greeting without sending anything', () => {
     mocks.user = { id: 'buyer-1' };
     renderForm();
     expect(screen.getByRole('textbox', { name: 'Your message' })).toHaveValue(
-      'Hi! I’m interested in "Coffee Trailer". Could you share a video walkthrough here on Vendibook?'
+      'Hi! I’m interested in "Coffee Trailer".'
     );
     expect(mocks.sendMessage).not.toHaveBeenCalled();
     expect(mocks.insert).not.toHaveBeenCalled();
