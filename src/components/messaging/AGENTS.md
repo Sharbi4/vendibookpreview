@@ -1,0 +1,1 @@
+- Buyer message boxes start with a plain greeting plus optional QuickQuestions chips, never a built-in question. Why: owner 2026-12-05.
