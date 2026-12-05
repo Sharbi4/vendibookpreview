@@ -1,9 +1,9 @@
 ---
-status: draft
+status: published
 editorialAssignment: 2026-12-05
 preparedFor: 2026-12-05
 preparedOn: 2026-12-05
-# datePublished is absent until the actual approved public release.
+datePublished: 2026-12-05  # actual public release date, verified on the live page.
 slug: "food-truck-rental-generator-shore-power-costs"
 metaTitle: "Food Truck Rental Power Costs: Generator vs. Shore Power"
 title: "Food Truck Rental Power Costs: Generator vs. Shore Power"

@@ -1,6 +1,6 @@
 # Roadmap
 
-- [in progress] Dec 5 editorial: reconcile Nov 30–Dec 4 backlog; verify event/official sources and fresh landscape photo; create exactly one 1,200–2,000-word generator-vs-shore-power article with model, metadata, draft and dated log; publish only if no unrelated work would release, then verify public H1/photo.
+- [done] Dec 5 editorial: reconciled Nov 30–Dec 4 backlog; verified event/official sources and fresh landscape photo; published one 1,866-word generator-vs-shore-power article with model, metadata, draft and dated log. Public H1, canonical, photo and mobile layout verified; no unrelated work released.
 
 - [done] Austin food-trailer guest follow-up: consolidated the buyer’s two latest questions into one Chase V. seller relay using verified propane details and an explicit electric/generator unknown; sent Chase a separate concierge video-upload request. Resend confirmed both delivered; replies use private participant relay routing, with no seller-inbox sent record or notification.
 
