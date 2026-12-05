@@ -428,6 +428,13 @@
       "when": 1796513434085,
       "tag": "0060_seller_offer_responses",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796515096045,
+      "tag": "0061_offer_reminder_email_id",
+      "breakpoints": true
     }
   ]
 }

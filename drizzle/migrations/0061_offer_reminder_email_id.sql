@@ -1,0 +1,1 @@
+ALTER TABLE public.seller_offer_responses ADD COLUMN reminder_email_id text, ADD COLUMN reminder_scheduled_at timestamptz;

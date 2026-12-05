@@ -12527,6 +12527,8 @@ export type Database = {
           expires_at: string
           id: string
           listing_id: string
+          reminder_email_id: string | null
+          reminder_scheduled_at: string | null
           responded_at: string | null
           seller_id: string
           seller_message: string | null
@@ -12541,6 +12543,8 @@ export type Database = {
           expires_at?: string
           id?: string
           listing_id: string
+          reminder_email_id?: string | null
+          reminder_scheduled_at?: string | null
           responded_at?: string | null
           seller_id: string
           seller_message?: string | null
@@ -12554,6 +12558,8 @@ export type Database = {
           expires_at?: string
           id?: string
           listing_id?: string
+          reminder_email_id?: string | null
+          reminder_scheduled_at?: string | null
           responded_at?: string | null
           seller_id?: string
           seller_message?: string | null

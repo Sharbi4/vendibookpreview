@@ -46,6 +46,15 @@ Deno.serve(async (req) => {
       .eq('id', row.id).is('decision', null).select('id').maybeSingle();
     if (upErr) throw upErr;
     if (!updated) return json({ ...view, already: true });
+    let reminderNote: string | null = null;
+    if (row.reminder_email_id && row.reminder_scheduled_at && new Date(row.reminder_scheduled_at) > new Date()) {
+      const key = Deno.env.get('RESEND_API_KEY');
+      const r = key ? await fetch(`https://api.resend.com/emails/${row.reminder_email_id}/cancel`, { method: 'POST', headers: { Authorization: `Bearer ${key}` } }).catch(() => null) : null;
+      if (!r?.ok) {
+        console.error('reminder cancel failed', r?.status, r ? await r.text() : 'no key');
+        reminderNote = `Note: a reminder email to the seller is still scheduled (Resend ID ${row.reminder_email_id}). It tells the seller there is nothing more to do if they already answered.`;
+      }
+    }
     const verb = p.decision === 'accepted' ? 'accepted' : 'declined';
     await Promise.all(adminAlertEmails().map((to) => invokeTransactionalEmail({
       templateName: 'generic-notice', recipientEmail: to,
@@ -56,6 +65,7 @@ Deno.serve(async (req) => {
           `Listing: ${listing?.title ?? row.listing_id}. Buyer: ${row.buyer_label}.`,
           message ? `Seller's message (held for review, not sent to the buyer): "${message}"` : 'No message was included.',
           p.decision === 'accepted' ? 'Next step: send the buyer the purchase link and relay the reviewed message.' : 'Next step: let the buyer know the seller passed.',
+          ...(reminderNote ? [reminderNote] : []),
         ],
         ctaLabel: 'Open listing', ctaUrl: `https://vendibook.com/listing/${row.listing_id}`,
       },
