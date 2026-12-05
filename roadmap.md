@@ -134,3 +134,5 @@
 - [done] Secure admin SMS inbox: reused Twilio logs/guards; added admin-private history, verified matching, search, unread/action state, replies, repaired signed delivery callbacks and hourly paginated reconciliation. Ten blank statuses verified delivered; one support message recovered; OTPs excluded. 28 focused tests pass; signed-in desktop/mobile checks pass. Backend deployed; frontend needs Publish. No real SMS or routing/agent changes.
 - [done] Dec 5 support sweep: 16 held guest/seller messages relayed (branded concierge email, contact details removed); Dallas, Oregon kitchen texter answered by SMS.
 - [open] Fairfield seller reply pointing buyer to an outside broker — waits on owner decision. Nikola's two held member chat messages (viewing/address) and Chicago seller outreach still unsent.
+
+- [done] Dec 5 follow-ups: Nikola's two held chat messages relayed to Miguel in app chat; Chicago (Joseph S.) outreach emailed to both sellers via Resend (01a247b3-2c56…, 01a247b3-3c42…). Fairfield seller's broker reply not relayed (owner said no).
