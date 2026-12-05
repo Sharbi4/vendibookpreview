@@ -8,7 +8,19 @@
 // Pro CTA → /pricing (never straight to consent). Featured CTA → existing
 // boost deep link on My Listings.
 // ─────────────────────────────────────────────────────────────
-import { MK, FONT, esc, mkButton, marketingShell, SITE_URL } from "./brand.ts";
+import { MK, FONT, esc, marketingShell, SITE_URL } from "./brand.ts";
+import { HEADING_FONT_STACK as HFONT } from "../email-brand/tokens.ts";
+
+/** Website-style glowing pill CTA (bulletproof table, solid fallback). */
+function glowButton(label: string, href: string, ghost = false): string {
+  const bg = ghost ? "transparent" : "#ff6a1a";
+  const grad = ghost ? "" : "background-image:linear-gradient(135deg,#ff8a3d 0%,#ff6a1a 55%,#e8540a 100%);";
+  const shadow = ghost ? "" : "box-shadow:0 0 0 1px rgba(255,138,61,0.55),0 10px 30px -6px rgba(255,106,26,0.75),0 0 46px rgba(255,106,26,0.40);";
+  const border = ghost ? "border:1px solid rgba(255,255,255,0.28);" : "";
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;"><tr><td align="center" style="border-radius:999px;background:${bg};${grad}${shadow}${border}">
+    <a href="${esc(href)}" style="display:inline-block;padding:16px 34px;font-family:${HFONT};font-size:16px;font-weight:700;letter-spacing:0.2px;color:#ffffff;text-decoration:none;border-radius:999px;">${esc(label)} &rarr;</a>
+  </td></tr></table>`;
+}
 import type { CampaignListing } from "./feature-your-listing.ts";
 
 export const PRO_FEATURED_CAMPAIGN_ID = "2026-12-pro-and-featured";
@@ -57,15 +69,15 @@ export function buildProFeaturedHtml(o: ProFeaturedOpts): string {
   <tr><td style="padding:22px 28px 6px;">
     <p style="font-family:${FONT};font-size:15px;color:${MK.textSecondary};margin:0 0 14px;">${greeting}</p>
     <div style="font-family:${FONT};font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:${MK.orangeOnWhite};margin:0 0 8px;">For serious sellers and hosts</div>
-    <h1 style="font-family:${FONT};font-size:30px;line-height:1.2;font-weight:800;color:${MK.text};margin:0 0 12px;">Be the listing buyers see first.</h1>
+    <h1 style="font-family:${HFONT};font-size:30px;line-height:1.2;font-weight:800;color:${MK.text};margin:0 0 12px;">Be the listing buyers see first.</h1>
     <p style="font-family:${FONT};font-size:16px;line-height:1.6;color:${MK.textSecondary};margin:0;">${listingLine} Two upgrades change that.</p>
   </td></tr>`;
 
   const stat = `
   <tr><td style="padding:18px 28px 0;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#08080a;border-radius:16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#08080a;background-image:radial-gradient(circle at 50% 0%,rgba(255,106,26,0.28) 0%,rgba(8,8,10,0) 65%);border:1px solid rgba(255,138,61,0.35);border-radius:20px;">
       <tr><td align="center" style="padding:28px 22px;">
-        <div style="font-family:${FONT};font-size:56px;line-height:1;font-weight:800;color:#ff6a1a;">${VIEWS_MULTIPLIER}x</div>
+        <div style="font-family:${HFONT};font-size:56px;line-height:1;font-weight:800;color:#ff6a1a;text-shadow:0 0 24px rgba(255,106,26,0.65);">${VIEWS_MULTIPLIER}x</div>
         <div style="font-family:${FONT};font-size:16px;font-weight:700;color:#f4f4f5;margin:10px 0 6px;">more views for Featured listings</div>
         <div style="font-family:${FONT};font-size:12px;line-height:1.5;color:#a1a1aa;">Featured listings on Vendibook averaged about ${VIEWS_MULTIPLIER} times the views of standard listings over a recent 30-day period. Past results don't guarantee future views, inquiries or sales.</div>
       </td></tr>
@@ -74,10 +86,10 @@ export function buildProFeaturedHtml(o: ProFeaturedOpts): string {
 
   const pro = `
   <tr><td style="padding:22px 28px 0;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#111114;border:1px solid #2a2a30;border-radius:16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0e0e11;background-image:linear-gradient(180deg,rgba(255,106,26,0.14) 0%,rgba(14,14,17,0) 40%);border:1px solid rgba(255,138,61,0.40);border-radius:20px;box-shadow:0 18px 50px -20px rgba(255,106,26,0.55);">
       <tr><td style="padding:24px 22px 10px;">
         <div style="font-family:${FONT};font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:#ff6a1a;margin-bottom:6px;">Recommended</div>
-        <div style="font-family:${FONT};font-size:24px;font-weight:800;color:#ffffff;margin-bottom:4px;">Vendibook PRO</div>
+        <div style="font-family:${HFONT};font-size:24px;font-weight:800;color:#ffffff;margin-bottom:4px;">Vendibook PRO</div>
         <div style="font-family:${FONT};font-size:15px;color:#d4d4d8;margin-bottom:18px;"><strong style="color:#ffffff;font-size:20px;">${pm}</strong>/month &nbsp;·&nbsp; or ${pa}/year (save $158)</div>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           ${check("BuyerMatch AI", "Priority buyer and renter discovery for eligible sale and rental listings.", true)}
@@ -89,7 +101,7 @@ export function buildProFeaturedHtml(o: ProFeaturedOpts): string {
         </table>
       </td></tr>
       <tr><td align="center" style="padding:6px 22px 24px;">
-        ${mkButton("Upgrade to Pro", proUrl("pro_cta"), { align: "center" })}
+        ${glowButton("Upgrade to Pro", proUrl("pro_cta"))}
         <p style="font-family:${FONT};font-size:12px;color:#a1a1aa;margin:12px 0 0;">Cancel anytime. Applicable tax shown at checkout.</p>
       </td></tr>
     </table>
@@ -97,10 +109,10 @@ export function buildProFeaturedHtml(o: ProFeaturedOpts): string {
 
   const featured = `
   <tr><td style="padding:18px 28px 0;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${MK.border};border-radius:16px;background:${MK.surface};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid rgba(232,176,75,0.55);border-radius:20px;background:${MK.surface};box-shadow:0 14px 40px -22px rgba(184,128,31,0.6);">
       <tr><td style="padding:22px 22px 8px;">
         <span style="display:inline-block;background:#e8b04b;background-image:linear-gradient(135deg,#f7d488 0%,#e8b04b 42%,#b8801f 100%);color:#2a1a05;border:1px solid #ffe7a8;border-radius:999px;padding:5px 12px;font-family:${FONT};font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">&#9819;&nbsp;Featured</span>
-        <div style="font-family:${FONT};font-size:20px;font-weight:800;color:${MK.text};margin:12px 0 4px;">Just want one listing seen?</div>
+        <div style="font-family:${HFONT};font-size:20px;font-weight:800;color:${MK.text};margin:12px 0 4px;">Just want one listing seen?</div>
         <div style="font-family:${FONT};font-size:15px;color:${MK.textSecondary};margin-bottom:16px;"><strong style="color:${MK.text};">${fp}</strong> per 30 days for one listing</div>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           ${check("Top of matching search results", "Priority placement where buyers and renters are already looking.")}
@@ -109,7 +121,7 @@ export function buildProFeaturedHtml(o: ProFeaturedOpts): string {
         </table>
       </td></tr>
       <tr><td align="center" style="padding:4px 22px 22px;">
-        ${mkButton("Feature My Listing", featuredUrl(o.primary, "featured_cta"), { align: "center" })}
+        ${glowButton("Feature My Listing", featuredUrl(o.primary, "featured_cta"))}
         <p style="font-family:${FONT};font-size:12px;color:${MK.textMuted};margin:12px 0 0;">Renews every 30 days until canceled. Sale listings stop automatically when marked sold.</p>
       </td></tr>
     </table>

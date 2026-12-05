@@ -136,4 +136,4 @@
 - [open] Fairfield seller reply pointing buyer to an outside broker — waits on owner decision. Nikola's two held member chat messages (viewing/address) and Chicago seller outreach still unsent.
 
 - [done] Dec 5 follow-ups: Nikola's two held chat messages relayed to Miguel in app chat; Chicago (Joseph S.) outreach emailed to both sellers via Resend (01a247b3-2c56…, 01a247b3-3c42…). Fairfield seller's broker reply not relayed (owner said no).
-- [open] Pro + Featured upsell email: template + send-pro-featured-campaign built and deployed (180 mailable sellers). Waiting on owner OK before test/broadcast.
+- [done] Pro + Featured upsell email: website-style glowing redesign, sent to all 180 eligible sellers (0 failed), logged in blog_campaign_sends.
