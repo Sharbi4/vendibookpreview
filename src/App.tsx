@@ -150,6 +150,7 @@ const AdminPayouts = lazy(() => import("./pages/AdminPayouts"));
 const AdminFreightRequests = lazy(() => import("./pages/AdminFreightRequests"));
 const AdminUsers = lazy(() => import("./pages/AdminUsers"));
 const ManagedInquiry = lazy(() => import('./pages/ManagedInquiry'));
+const OfferResponse = lazy(() => import('./pages/OfferResponse'));
 const AdminManagedMessaging = lazy(() => import('./pages/AdminManagedMessaging'));
 const AdminMessages = lazy(() => import("./pages/AdminMessages"));
 const AdminVerifiedSellers = lazy(() => import("./pages/AdminVerifiedSellers"));
@@ -526,6 +527,7 @@ const AnimatedRoutes = () => {
           <Route path="/admin/freight" element={<PageTransition><AdminFreightRequests /></PageTransition>} />
           <Route path="/admin/users" element={<PageTransition><AdminUsers /></PageTransition>} />
           <Route path="/inquiries/:id" element={<ManagedInquiry />} />
+          <Route path="/offer/respond" element={<OfferResponse />} />
           <Route path="/admin/managed-messaging" element={<AdminManagedMessaging />} />
           <Route path="/admin/messages" element={<PageTransition><AdminMessages /></PageTransition>} />
           <Route path="/admin/verified-sellers" element={<PageTransition><AdminVerifiedSellers /></PageTransition>} />

@@ -421,6 +421,13 @@
       "when": 1796511602286,
       "tag": "0059_newsletter_highlights",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796513434085,
+      "tag": "0060_seller_offer_responses",
+      "breakpoints": true
     }
   ]
 }

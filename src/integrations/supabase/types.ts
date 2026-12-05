@@ -12518,6 +12518,49 @@ export type Database = {
           },
         ]
       }
+      seller_offer_responses: {
+        Row: {
+          amount_cents: number
+          buyer_label: string
+          created_at: string
+          decision: string | null
+          expires_at: string
+          id: string
+          listing_id: string
+          responded_at: string | null
+          seller_id: string
+          seller_message: string | null
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          buyer_label: string
+          created_at?: string
+          decision?: string | null
+          expires_at?: string
+          id?: string
+          listing_id: string
+          responded_at?: string | null
+          seller_id: string
+          seller_message?: string | null
+          token_hash: string
+        }
+        Update: {
+          amount_cents?: number
+          buyer_label?: string
+          created_at?: string
+          decision?: string | null
+          expires_at?: string
+          id?: string
+          listing_id?: string
+          responded_at?: string | null
+          seller_id?: string
+          seller_message?: string | null
+          token_hash?: string
+        }
+        Relationships: []
+      }
       seller_payables: {
         Row: {
           adjustments_cents: number
