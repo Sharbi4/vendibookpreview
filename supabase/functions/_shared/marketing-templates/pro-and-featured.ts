@@ -12,7 +12,7 @@ import { MK, FONT, esc, marketingShell, SITE_URL } from "./brand.ts";
 import { HEADING_FONT_STACK as HFONT } from "../email-brand/tokens.ts";
 
 /** Website-style glowing pill CTA (bulletproof table, solid fallback). */
-function glowButton(label: string, href: string, ghost = false): string {
+export function glowButton(label: string, href: string, ghost = false): string {
   const bg = ghost ? "transparent" : "#ff6a1a";
   const grad = ghost ? "" : "background-image:linear-gradient(135deg,#ff8a3d 0%,#ff6a1a 55%,#e8540a 100%);";
   const shadow = ghost ? "" : "box-shadow:0 0 0 1px rgba(255,138,61,0.55),0 10px 30px -6px rgba(255,106,26,0.75),0 0 46px rgba(255,106,26,0.40);";
