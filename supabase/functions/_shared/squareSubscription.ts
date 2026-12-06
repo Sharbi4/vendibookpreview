@@ -1,4 +1,5 @@
 import { squareConfig, squareRequest } from './square.ts';
+import { alertSquarePurchase } from './squareAddonReconciliation.ts';
 export async function syncSquareSubscription(admin: any, attempt: any) {
   const config = squareConfig();
   if (!attempt.subscription_id || attempt.environment !== config.environment) return;
@@ -43,6 +44,7 @@ export async function syncSquareSubscription(admin: any, attempt: any) {
   },{onConflict:'square_subscription_id'});
   if(error) throw error;
   }
+  if (hasAccess && attempt.status !== 'active') await alertSquarePurchase(admin, attempt, `square-sub-start:${attempt.id}`, (attempt.amount_cents ?? 0) + (attempt.tax_cents ?? 0), String(attempt.currency || 'USD').toUpperCase());
   const result = await admin.from('square_billing_attempts').update({paid_through:paidThrough,status:hasAccess?'active':canceling?'canceled':'awaiting_payment',updated_at:new Date().toISOString()}).eq('id',attempt.id);
   if(result.error) throw result.error;
 }
