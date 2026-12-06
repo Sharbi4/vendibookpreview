@@ -435,6 +435,13 @@
       "when": 1796515096045,
       "tag": "0061_offer_reminder_email_id",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796516382541,
+      "tag": "0062_fix_new_user_admin_alert",
+      "breakpoints": true
     }
   ]
 }
