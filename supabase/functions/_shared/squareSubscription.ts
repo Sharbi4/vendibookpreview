@@ -1,5 +1,5 @@
 import { squareConfig, squareRequest } from './square.ts';
-import { alertSquarePurchase } from './squareAddonReconciliation.ts';
+import { alertSquarePurchase } from './squarePurchaseAlert.ts';
 export async function syncSquareSubscription(admin: any, attempt: any) {
   const config = squareConfig();
   if (!attempt.subscription_id || attempt.environment !== config.environment) return;

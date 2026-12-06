@@ -6,9 +6,10 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync('supabase/functions/_shared/squareAddonReconciliation.ts','utf8')
   .replace(/^import .*;\n/gm,'').replace(/: any\b/g,'').replace(/: string\b/g,'').replace(/export /g,'');
 const config = { locationId:'LOC', environment:'production' };
-const { reconcileSquareAddonPayment, reconcileSquareAddonByPaymentId } = new Function('squareConfig','squareRequest',
+const alerts = [];
+const { reconcileSquareAddonPayment, reconcileSquareAddonByPaymentId } = new Function('squareConfig','squareRequest','alertSquarePurchase',
   source+'\nreturn {reconcileSquareAddonPayment,reconcileSquareAddonByPaymentId};')(
-    () => config, async () => ({ payment: { id:'wrong-id' } }));
+    () => config, async () => ({ payment: { id:'wrong-id' } }), async (...args) => { alerts.push(args); });
 const attempt = { id:'96e10e24-08ec-4ccf-a24a-f00e99ab0e40', payment_id:'PAY', kind:'addon',
   environment:'production', amount_cents:4900,tax_cents:260,currency:'USD',purchase_id:'PURCHASE' };
 const payment = { id:'PAY',reference_id:attempt.id,location_id:'LOC',status:'COMPLETED',
@@ -29,6 +30,7 @@ await test('completed payment creates canonical reconciliation',async()=>{
   const admin=db(); const result=await reconcileSquareAddonPayment(admin,payment,'test');
   assert.equal(result.outcome,'addon_completed');assert.equal(admin.calls.length,1);
   assert.equal(admin.calls[0].args.p_details.order_id,'ORDER');assert.equal(admin.calls[0].args.p_amount,5160);
+  assert.equal(alerts.length,1);assert.equal(alerts[0][2],'square-addon:PAY');assert.equal(alerts[0][3],5160);assert.equal(alerts[0][4],'USD');
 });
 await test('reference recovers webhook arriving before payment ID save',async()=>{
   const admin=db([{...attempt,payment_id:null}]);await reconcileSquareAddonPayment(admin,payment);assert.equal(admin.calls.length,1);
