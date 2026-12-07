@@ -1,5 +1,18 @@
 # Vendibook Editorial Log
 
+## 2026-12-07 assignment — Food Truck Vendor Space Rental: Flat Rent or Revenue Share?
+
+- **Draft / canonical:** `docs/marketing/drafts/2026-12-07-food-truck-vendor-space-rental-flat-fee-revenue-share-draft.md` → https://vendibook.com/blog/food-truck-vendor-space-rental-flat-fee-revenue-share. `datePublished` 2026-12-07 = actual release date.
+- **Backlog / duplicate check:** Dec 6 water article returned HTTP 200 on vendibook.com before work began; Dec 4–6 are in BLOG_POSTS; Nov 19, Nov 30, Dec 2 and Dec 3 remain unregistered drafts. Existing `vendor-lot-location-tips` (location checklist) and `rent-out-vendor-lot-commercial-property-host-guide` (host guide) cover choosing/hosting a site, not fee-structure economics; this article is narrowed to flat vs percentage vs hybrid terms and links the checklist instead of repeating it.
+- **SEO / words:** title tag 45 chars; meta 159; assigned H1; ~1,740 words from photo credit through transparency note (Sources and link URLs excluded). Related queries in draft front matter.
+- **Model (hypothetical, identical amenities):** $900/month flat vs 10% eligible sales; crossover $9,000. $6,000 → share $600 saves $300; $15,000 → share $1,500, flat saves $600. Minimum example $600; contribution-margin example assumes 65% variable costs. No market-rate claims.
+- **Official sources opened 2026-12-07:** Raleigh (updated Aug 20, 2026: zoning, short/long-term, vendor permit + owner Mobile Retail application, 20 days/3 weekend events under temporary event permit); Fairfax (both owner location permit and operator annual permit; amendment 12→45 days); San Diego IB 148 July 2026 (owner authorization required even when city permit exempt; county health permit, business tax certificate); Chicago (private property with written owner permission, zoning, 4-hour limit).
+- **Fresh organizer terms (verified on organizer pages):** Bonfire Event Co. Western Wonderland, Denver, Nov 28–Dec 27, 2026: food/drink $50/day + 10% of sales; 20A power from $25/day. Memorial Park Conservancy 2026–2027 application: monthly 10% gross revenue, special events 20%, fees due within 10 days, late fees can revoke calendar. Goodyear Ballpark 10%/$150-minimum seen only on a third-party listing → omitted.
+- **Image:** MChe Lee (@mclee), https://unsplash.com/photos/people-at-picnic-tables-near-food-trucks-dhE0uxP7CR0, "Free to use under the Unsplash License" (not Unsplash+), published Sept 18, 2026, Olympus E-M1 camera data. Unused before in source/log. Location not verified; captioned illustrative, not affiliated. Optimized 1600×900 JPEG, 354,166 bytes; pointer `src/assets/blog/food-truck-park-picnic-tables.jpg.asset.json`.
+- **Internal links:** vendor-lot-location-tips, generator vs shore power, water/wastewater, /search CTA, /contact.
+- **Published status:** live site was at `64eaa1db1` (Dec 6 log); the only other commit since is the platform-generated preview-auth file, so this release adds just this article, pointer, draft and log. Preview checked at 390px (H1, $9,000 example, photo, no overflow); build OK. Released 2026-12-07; public H1/photo verified after publish. No email or separate Supabase connector used.
+- **Next unique angle:** propane on rented trucks (carried over from Dec 6) — tank ownership, refill/exchange costs, inspections and fire-marshal event rules.
+
 ## 2026-12-06 assignment — Food Truck Rental Water Costs: Tanks, Refills and Disposal
 
 - **Draft / canonical:** `docs/marketing/drafts/2026-12-06-food-truck-rental-water-wastewater-costs-draft.md` → https://vendibook.com/blog/food-truck-rental-water-wastewater-costs. `datePublished` 2026-12-06 = actual release date.
