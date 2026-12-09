@@ -6,6 +6,7 @@ import { invokeTransactionalEmail } from '../_shared/invokeTransactionalEmail.ts
 import { maskContactDetails } from '../_shared/contactPatterns.ts';
 import { relayDisplayName, relayVisible, relayBody, relayEmailContent, autoRelayEligible } from '../_shared/managedRelayPolicy.ts';
 import { isCronCaller } from '../_shared/callerGuard.ts';
+import { moderateMessage, REASON_LABELS } from '../_shared/messageModeration.ts';
 import { adminAlertEmails, adminNoticeKey } from '../_shared/adminRecipients.ts';
 
 const cors = {'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Content-Type':'application/json'};
@@ -63,7 +64,7 @@ Deno.serve(async req=>{
    if(!checked(await db.rpc('message_account_active',{actor})))return json({error:'Account unavailable'},403);
    admin=!!checked(await db.rpc('has_role',{_user_id:actor,_role:'admin'}));
   }
-  const reviewAlert=async(id:string,key:string)=>Promise.all(adminAlertEmails().map(to=>invokeTransactionalEmail({templateName:'generic-notice',recipientEmail:to,idempotencyKey:adminNoticeKey(`managed-review:${key}`,to),templateData:{heading:'A listing message is awaiting review',paragraphs:['No message has been relayed to the other participant. Review the original, remove private contact details, then release the approved message.'],ctaLabel:'Review conversation',ctaUrl:`https://vendibook.com/inquiries/${id}`}})));
+  const reviewAlert=async(id:string,key:string,reason='Delivery needs attention',preview='',heldAt:string=new Date().toISOString())=>Promise.all(adminAlertEmails().map(to=>invokeTransactionalEmail({templateName:'generic-notice',recipientEmail:to,idempotencyKey:adminNoticeKey(`managed-review:${key}`,to),templateData:{heading:'A listing message is held for review',paragraphs:[`Reason: ${reason}.`,`Held at ${new Date(heldAt).toUTCString()}. Please review within 15 minutes; it is overdue after 60 minutes.`,...(preview?[`Masked preview: “${preview}”`]:[]),'Nothing has been delivered to the other participant. Review the original, remove private contact details, then release it.'],ctaLabel:'Review conversation',ctaUrl:`https://vendibook.com/inquiries/${id}`}})));
   if(p.action==='create'){
    if(!uuid.test(p.listing_id)||!uuid.test(p.request_key)||typeof p.email!=='string'||typeof p.name!=='string'||typeof p.message!=='string')return json({error:'Enter your name, email and message.'},400);
    const secret=token();
@@ -87,7 +88,9 @@ Deno.serve(async req=>{
    const m=checked(await db.from('managed_inquiry_messages').select('*').eq('id',p.message_id).maybeSingle()) as any;
    if(!m||m.sent_at||m.send_started_at||!['guest','seller'].includes(m.sender_role))return json({ok:true,status:'skipped'});
    const t=checked(await db.from('managed_inquiries').select('*').eq('id',m.inquiry_id).single()) as any;
-   if(t.closed_at||!autoRelayEligible(m.body)){await reviewAlert(t.id,String(m.id));return json({ok:true,status:'held_for_review'});}
+   const prior=(checked(await db.from('managed_inquiry_messages').select('body').eq('inquiry_id',m.inquiry_id).eq('sender_role',m.sender_role).neq('id',m.id).order('created_at',{ascending:false}).limit(5)) as any[]).map(r=>r.body).reverse();
+   const mod=moderateMessage(m.body,{priorSameSender:prior});
+   if(t.closed_at||maskContactDetails(m.body)!==m.body||mod.decision==='hold'){await reviewAlert(t.id,String(m.id),mod.reasons.map(r=>REASON_LABELS[r]).join(', ')||'Needs review',mod.maskedPreview,m.created_at);return json({ok:true,status:'held_for_review'});}
    const out=await dispatchRelay(db,t,m,m.body,'Automatic screening',null);
    if(out.status!==200)await reviewAlert(t.id,String(m.id));
    return json(out.body,out.status);
