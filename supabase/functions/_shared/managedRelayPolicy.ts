@@ -28,3 +28,16 @@ export function relayEmailContent(recipientRole: string, sender: string, screene
     },
   };
 }
+
+const REVIEW_PATTERNS = [
+  /(https?:|www\.|[a-z0-9]\.(com|net|org|io|co|app|me|ly)([^a-z]|$))/i,
+  /(zelle|venmo|cash ?app|paypal\.me|western union|moneygram|wire transfer|crypto|bitcoin|gift ?card|whats ?app|telegram|signal app|wechat|facebook marketplace|text me|call me|my number|my cell|outside (of )?vendibook|off (the )?(site|platform))/i,
+];
+
+/** Clean listing messages are relayed automatically; anything that would need redaction or looks off-platform waits for a person. */
+export function autoRelayEligible(body: string) {
+  const text = (body ?? '').trim();
+  if (!text || text.length > 5000) return false;
+  if (maskContactDetails(text) !== text) return false;
+  return !REVIEW_PATTERNS.some(p => p.test(text));
+}

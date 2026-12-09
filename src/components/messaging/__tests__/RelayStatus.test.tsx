@@ -3,9 +3,9 @@ import { render, screen } from '@testing-library/react';
 import RelayStatus from '../RelayStatus';
 
 describe('RelayStatus', () => {
-  it('shows the sender that their held message is in review', () => {
+  it('tells the sender a held message is not delivered yet', () => {
     render(<RelayStatus message={{ held_for_relay: true }} isOwn />);
-    expect(screen.getByText('In review')).toBeTruthy();
+    expect(screen.getByText('Not delivered yet')).toBeTruthy();
   });
 
   it('tells the sender a declined message was not delivered', () => {
@@ -13,11 +13,9 @@ describe('RelayStatus', () => {
     expect(screen.getByText('Not delivered')).toBeTruthy();
   });
 
-  it('labels a relayed copy for both participants', () => {
-    const { rerender } = render(<RelayStatus message={{ held_for_relay: false, relayed_from: 'orig' }} isOwn={false} />);
-    expect(screen.getByText('Relayed by Vendibook')).toBeTruthy();
-    rerender(<RelayStatus message={{ held_for_relay: false, relayed_from: 'orig' }} isOwn />);
-    expect(screen.getByText('Relayed by Vendibook')).toBeTruthy();
+  it('shows no admin label on a delivered copy', () => {
+    const { container } = render(<RelayStatus message={{ held_for_relay: false, relayed_from: 'orig' }} isOwn />);
+    expect(container.textContent).toBe('');
   });
 
   it('shows nothing for an ordinary visible message', () => {

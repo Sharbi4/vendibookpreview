@@ -16521,6 +16521,7 @@ export type Database = {
       }
     }
     Functions: {
+      abort_managed_relay: { Args: { p_message: string }; Returns: undefined }
       account_access_active: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -17579,6 +17580,10 @@ export type Database = {
       message_content_problem: {
         Args: { body: string; is_new: boolean }
         Returns: string
+      }
+      message_needs_manual_review: {
+        Args: { body: string; has_attachment: boolean }
+        Returns: boolean
       }
       message_normalize: { Args: { value: string }; Returns: string }
       message_recipient: {

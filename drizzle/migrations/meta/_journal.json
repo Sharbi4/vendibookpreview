@@ -442,6 +442,13 @@
       "when": 1796516382541,
       "tag": "0062_fix_new_user_admin_alert",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796836555242,
+      "tag": "0063_auto_release_clean_messages",
+      "breakpoints": true
     }
   ]
 }

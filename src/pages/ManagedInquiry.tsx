@@ -42,7 +42,7 @@ function ManagedInquiryThread({id}:{id:string}){
   <div className="mx-auto max-w-2xl">
    <header className="mb-6 flex items-center justify-between border-b pb-5"><Link to="/"><img src="/brand/vendibook-logo-email-white.png" alt="Vendibook" className="w-36"/></Link><Link to="/dashboard/messages" className="text-sm underline">Inbox</Link></header>
    <h1 className="text-2xl font-semibold">{thread ? `${thread.name} · ${thread.seller_name}` : 'Your listing conversation'}</h1>
-   <p className="my-3 text-sm leading-6 text-stone-600">Relayed by Vendibook. Every message is reviewed before it reaches the other participant. Email addresses and phone numbers stay private. Keep payments online through Vendibook.</p>
+   <p className="my-3 text-sm leading-6 text-stone-600">Email addresses and phone numbers stay private. Keep payments online through Vendibook.</p>
    {error&&<div role="alert" className="my-4 rounded-xl border bg-white p-4 text-sm">{error}<button onClick={()=>void load()} className="ml-2 underline">Refresh</button></div>}
    {status&&<p role="status" className="my-3 text-sm">{status}</p>}
    {!thread&&!isLoading&&<div className="my-5 space-y-4">
@@ -60,7 +60,7 @@ function ManagedInquiryThread({id}:{id:string}){
     <ol className="my-6 space-y-4">{thread.messages.map(m=><li key={m.id} className="rounded-2xl border bg-white p-5 shadow-sm">
      <div className="mb-2 flex flex-wrap justify-between gap-2 text-xs text-stone-500"><strong>{m.sender_role==='support'?'Vendibook support':m.sender_role==='seller'?thread.seller_name:thread.name}</strong><time>{new Date(m.sent_at||m.created_at).toLocaleString()}</time></div>
      <p className="whitespace-pre-wrap break-words text-sm leading-6">{m.body}</p>
-     <p className="mt-3 text-xs text-stone-500">{m.sent_at?'Reviewed and relayed by Vendibook':'Awaiting Vendibook review — not sent to the other participant'}</p>
+     <p className="mt-3 text-xs text-stone-500">{m.sent_at?'Delivered':'Not delivered yet'}</p>
      {thread.role==='support'&&m.held&&<div className="mt-4 border-t pt-4">
       {m.send_started_at?<p className="text-sm text-amber-800">Dispatch was started. Reconcile the Resend record before retrying; this message remains private until delivery is recorded.</p>:<>
        <label className="text-xs font-medium" htmlFor={`review-${m.id}`}>Reviewed message to send</label>
@@ -69,11 +69,11 @@ function ManagedInquiryThread({id}:{id:string}){
       </>}
      </div>}
     </li>)}</ol>
-    {!thread.closed&&<form onSubmit={async e=>{e.preventDefault();if(busy)return;setBusy(true);try{await call('reply',{message:body,request_key:requestKey.current,recipient_role:recipient});setBody('');requestKey.current=crypto.randomUUID();setStatus('Your reply is with Vendibook for review. It has not been sent to the other participant.');await load();}catch(e){setError(e instanceof Error?e.message:'Message could not be saved.');}finally{setBusy(false);}}}>
+    {!thread.closed&&<form onSubmit={async e=>{e.preventDefault();if(busy)return;setBusy(true);try{await call('reply',{message:body,request_key:requestKey.current,recipient_role:recipient});setBody('');requestKey.current=crypto.randomUUID();setStatus('Reply sent.');await load();}catch(e){setError(e instanceof Error?e.message:'Message could not be saved.');}finally{setBusy(false);}}}>
      {thread.role==='support'&&<label className="mb-3 block text-sm">Support reply recipient<select value={recipient} onChange={e=>setRecipient(e.target.value)} className="ml-3 rounded border p-2"><option value="seller">Seller</option><option value="guest">Buyer</option></select></label>}
      <label htmlFor="managed-reply" className="text-sm font-medium">{thread.role==='support'?'Draft as Vendibook support':'Your reply'}</label>
      <Textarea id="managed-reply" value={body} onChange={e=>setBody(e.target.value)} required maxLength={5000} rows={4} className="my-2 text-base"/>
-     <Button type="submit" variant="cta" disabled={busy||!body.trim()} className="min-h-11 w-full">{busy?'Saving…':'Submit reply for review'}</Button>
+     <Button type="submit" variant="cta" disabled={busy||!body.trim()} className="min-h-11 w-full">{busy?'Saving…':'Send reply'}</Button>
     </form>}
     <button className="mt-4 text-sm underline" onClick={()=>void load()}>Refresh conversation</button>
    </>}
