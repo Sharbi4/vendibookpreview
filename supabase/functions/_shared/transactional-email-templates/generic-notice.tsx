@@ -40,6 +40,7 @@ interface GenericNoticeProps {
   secondaryCtaLabel?: string
   secondaryCtaUrl?: string
   footnote?: string
+  replyOptions?: { label: string; url: string }[]
 }
 
 // Caller tones map onto the canonical Callout tones. Unknown/absent tone → info.
@@ -64,6 +65,7 @@ const GenericNoticeEmail = ({
   secondaryCtaLabel,
   secondaryCtaUrl,
   footnote,
+  replyOptions = [],
 }: GenericNoticeProps) => (
   <VendibookEmailLayout preview={preview || heading || `Update from ${BRAND_NAME}`}>
     {kicker ? <Eyebrow>{kicker}</Eyebrow> : null}
@@ -90,6 +92,10 @@ const GenericNoticeEmail = ({
     {secondaryCtaLabel && secondaryCtaUrl ? (
       <SecondaryButton href={secondaryCtaUrl}>{secondaryCtaLabel}</SecondaryButton>
     ) : null}
+
+    {replyOptions.map(option => (
+      <SecondaryButton key={option.url} href={option.url}>{option.label}</SecondaryButton>
+    ))}
 
     {footnote ? <Text style={t.small}>{footnote}</Text> : <SupportRow />}
   </VendibookEmailLayout>

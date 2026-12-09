@@ -39,3 +39,4 @@
 - Blog article typography (headings, lists, spacing) comes from scoped `.article-body` rules in src/index.css; the Tailwind typography plugin is not enabled, so `prose-*` classes are no-ops. Why: enabling the plugin globally would restyle legal, help, consent and chat text.
 - Signed Resend receiving uses `_shared/supportInbox.ts` for exact support-before-relay classification, deterministic ticket/notice IDs and admin-private tickets; the account-active ticket policy is restrictive. Why: support correspondence must not acquire inquiry visibility or duplicate on webhook retries.
 - Atlas/Allison live rules: see src/lib/atlas/AGENTS.md.
+- Seller email quick replies share sellerQuickReplies with the inquiry page; links draft only, and down payments never imply total offers. Why: safe, consistent seller consent.

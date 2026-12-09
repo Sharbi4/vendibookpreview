@@ -1,5 +1,6 @@
 import { moderateMessage } from './messageModeration.ts';
 import { maskContactDetails } from './contactPatterns.ts';
+import { sellerQuickReplies, APPROVE_FINANCING_URL } from './sellerQuickReplies.ts';
 
 export function relayDisplayName(value: string, fallback = 'Buyer') {
   const clean = maskContactDetails(value).replace(/\[contact removed\]/g, '').replace(/[^\p{L}\p{M}' -]/gu, '').trim();
@@ -17,12 +18,18 @@ export function relayBody(message: { body: string; released_body?: string | null
 
 export function relayEmailContent(recipientRole: string, sender: string, screenedBody: string, threadId: string, replyKey: string) {
   const paragraphs = [screenedBody, 'Reply directly to this email.'];
+  const replyOptions = recipientRole === 'seller' ? sellerQuickReplies(screenedBody).map(reply => ({
+    label: reply.label, url: `https://vendibook.com/inquiries/${threadId}?reply=${reply.id}`,
+  })) : [];
+  // Canonical partner CTA is generated here, never accepted as an untrusted message link.
+  const financing = recipientRole === 'guest' && /\bAPPROVE\b/.test(screenedBody) && /financing/i.test(screenedBody);
   const footnote = `Conversation reference: VB-${threadId}. Payments stay online through Vendibook.`;
   return {
     replyTo: `relay-${replyKey}@updates.vendibook.com`,
-    text: [`${sender} sent you a message`, screenedBody, 'Reply directly to this email.', footnote].join('\n\n'),
+    text: [`${sender} sent you a message`, screenedBody, 'Reply directly to this email.', ...replyOptions.map(reply => `${reply.label}: ${reply.url}`), ...(financing ? [`Explore APPROVE financing: ${APPROVE_FINANCING_URL}`] : []), footnote].join('\n\n'),
     props: {
-      heading: `${sender} sent you a message`, paragraphs, footnote,
+      heading: `${sender} sent you a message`, paragraphs, footnote, replyOptions,
+      ...(financing ? { secondaryCtaLabel: 'Explore APPROVE financing', secondaryCtaUrl: APPROVE_FINANCING_URL } : {}),
       ...(recipientRole === 'guest' ? {} : {
         ctaLabel: 'View conversation', ctaUrl: `https://vendibook.com/inquiries/${threadId}`,
       }),
