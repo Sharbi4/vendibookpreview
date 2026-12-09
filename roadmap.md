@@ -142,4 +142,4 @@
 - [done] Dec 5 follow-ups: Nikola's two held chat messages relayed to Miguel in app chat; Chicago (Joseph S.) outreach emailed to both sellers via Resend (01a247b3-2c56…, 01a247b3-3c42…). Fairfield seller's broker reply not relayed (owner said no).
 - [done] Pro + Featured upsell email: website-style glowing redesign, sent to all 180 eligible sellers (0 failed), logged in blog_campaign_sends.
 
-- [open] Joseph S. (Frankfort IL, support thread a8476a39…): questions sent to Daniel H. + Mauricio G. Dec 5 (01a247b3-2c56…, 01a247b3-3c42…), and to comparable sellers Paola I. (6e0aeb5d, 01a25bed-f27a…) + Steven P. (c5958a1c, 01a25bed-f998…) Dec 9. Waiting on seller replies to share with buyer.
+- [open] Joseph S. (Frankfort IL, support thread a8476a39…): questions sent to Daniel H. + Mauricio G. Dec 5 (01a247b3-2c56…, 01a247b3-3c42…), and to comparable sellers Paola I. (6e0aeb5d, 01a25bed-f27a…) + Steven P. (c5958a1c, 01a25bed-f998…) Dec 9. Dec 9 20:08: Paola's answers relayed to Joseph (01a25c6b-f879…, delivered); Paola told ACH payout is available (01a25c6b-f1da…). Still open: find Apr–Oct 2027 lease options; await Joseph's interest in buying Paola's truck.
