@@ -45,7 +45,7 @@ export function buildWalkthroughSellHtml(o: WalkthroughSellOpts): string {
       <tr><td align="center" style="padding:30px 24px 28px;">
         <div style="display:inline-block;border:1px solid rgba(255,138,61,0.55);border-radius:999px;padding:5px 14px;font-family:${FONT};font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#ff8a3d;margin-bottom:16px;">&#9679;&nbsp; New: Scheduled walkthroughs</div>
         <h1 style="font-family:${HFONT};font-size:32px;line-height:1.15;font-weight:800;color:#ffffff;margin:0 0 14px;">Sell your truck faster.<br/><span style="color:#ff6a1a;text-shadow:0 0 22px rgba(255,106,26,0.55);">Let buyers see it live.</span></h1>
-        <p style="font-family:${FONT};font-size:16px;line-height:1.6;color:#d4d4d8;margin:0 0 22px;">${name ? `Hi ${esc(name)}, b` : "B"}uyers want a closer look before they drive hours or make an offer. With scheduled walkthroughs, they book a live video tour of your truck at a time that works for you, and you show the kitchen, equipment and condition in real time.</p>
+        <p style="font-family:${FONT};font-size:16px;line-height:1.6;color:#d4d4d8;margin:0 0 22px;">${name ? `Hi ${esc(name)}, b` : "B"}uyers want a closer look before they drive hours or make an offer. With scheduled walkthroughs, they book a live video tour of your truck at a time that works for you. Vendibook hosts the call: we send you and the buyer a private, secure walkthrough link, so there's nothing to set up and no personal numbers to share.</p>
         ${glowButton("Turn on walkthroughs", WT_SETUP("hero_cta"))}
         <p style="font-family:${FONT};font-size:12px;color:#a1a1aa;margin:14px 0 0;">Free on every listing. Takes about 2 minutes.</p>
       </td></tr>
@@ -62,7 +62,7 @@ export function buildWalkthroughSellHtml(o: WalkthroughSellOpts): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
         ${benefit("01", "Show every detail", "Walk them through the line, hood, generator and wear that photos can't capture.")}
         ${benefit("02", "Serious buyers only", "People who book a tour are ready to talk. Answer questions once, live.")}
-        ${benefit("03", "Your schedule", "You set the days, hours, meeting length and notice. Block dates anytime.")}
+        ${benefit("03", "Secure Vendibook link", "We send both of you a private link to join. No apps, no swapping phone numbers.")}
       </tr></table>
     </td></tr></table>
   </td></tr>`;
@@ -74,7 +74,7 @@ export function buildWalkthroughSellHtml(o: WalkthroughSellOpts): string {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
       ${step(1, "Open Scheduling", "Go to Dashboard → Account → Scheduling and switch on video walkthroughs.")}
       ${step(2, "Set your hours", "Choose your timezone and the days and times you're available, then save.")}
-      ${step(3, "Show it live", "Buyers book from your listing. You get the request by email and in Messages, then join the call from your phone.")}
+      ${step(3, "Join with your secure link", "When a buyer books, Vendibook emails you both a private walkthrough link. At the scheduled time, tap it on your phone and show the truck live.")}
     </table>
   </td></tr>
   <tr><td align="center" style="padding:14px 28px 8px;">${glowButton("Set my walkthrough hours", WT_SETUP("steps_cta"))}</td></tr>`;
@@ -121,10 +121,10 @@ export function buildWalkthroughSellText(o: WalkthroughSellOpts): string {
   const name = o.firstName?.trim()?.split(/\s+/)[0];
   return [name ? `Hi ${name},` : "Hi there,", "",
     "Sell your truck faster. Let buyers see it live.",
-    "With scheduled walkthroughs, buyers book a live video tour of your truck at a time that works for you.", "",
+    "With scheduled walkthroughs, buyers book a live video tour of your truck at a time that works for you. Vendibook sends you both a private, secure link to join, so there is nothing to set up.", "",
     "1. Dashboard → Account → Scheduling: switch on video walkthroughs.",
     "2. Set your timezone, days and hours, then save.",
-    "3. Buyers book from your listing; join the call from your phone.",
+    "3. When a buyer books, Vendibook emails you both a private, secure walkthrough link. Tap it at the scheduled time and show the truck live.",
     `Turn on walkthroughs: ${WT_SETUP("text_cta")}`, "",
     `Featured (${o.featuredPrice ?? "$49"}/30 days, about ${VIEWS_MULTIPLIER}x more views on average): ${utm("/dashboard/listings", "featured_text")}`,
     `Vendibook Pro (${o.proMonthly ?? "$79"}/month): ${utm("/pricing", "pro_text")}`, "",
