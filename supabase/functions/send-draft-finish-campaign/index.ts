@@ -36,7 +36,7 @@ serve(async (req) => {
     const hosts = new Map<string, { id: string; title: string | null; n: number; at: string }>();
     for (let from = 0; from < 100000; from += 1000) {
       const { data, error } = await admin.from("listings").select("id, host_id, title, updated_at").eq("status", "draft")
-        .is("deleted_at", null).not("host_id", "is", null).order("updated_at", { ascending: false }).range(from, from + 999);
+        .is("deleted_at", null).not("host_id", "is", null).gte("updated_at", new Date(Date.now() - (Number(body.recent_days) || 3650) * 86400000).toISOString()).order("updated_at", { ascending: false }).range(from, from + 999);
       if (error) return json({ error: `Listing query failed: ${error.message}` }, 500);
       for (const l of data ?? []) {
         const h = hosts.get(l.host_id);
