@@ -10,6 +10,7 @@
 - **Fresh dated event:** City of Pompano Beach Old Town Untapped application, Oct 2, 2026 – Jun 4, 2027 (official city PDF): $150 food truck fee + tax/fees, City Fire Marshal inspection before event, cylinders secured and 10 ft from cooking appliance. Published terms only.
 - **Image:** RDNE Stock project, Pexels 5779821 (https://www.pexels.com/photo/a-chef-preparing-food-5779821/), page license "Free" → https://www.pexels.com/license/ (free use, attribution optional, no implied endorsement) re-checked 2026-12-10. Reuses existing optimized local file `public/images/blog/chef-cooking-food-truck-kitchen.jpg` (1400×933, ~153 KB; also on the Nov 25 equipment article). Captioned illustrative, not proof of propane use, not affiliated.
 - **Internal links:** generator vs shore power, maintenance checklist, permit delays, rental agreement clauses, /search, /contact.
+- **Published status:** article commit `fbeec558b`; only other unpublished commits were already-deployed backend email-campaign files (no website change). Released 2026-12-10; public page verified in Chromium: H1, $426 and $222 figures, 17-ounce Portland rule, self canonical. No emails sent.
 - **Next unique angle:** maintenance downtime — who pays when a rented unit is in the shop (rent pauses, substitute units, repair timelines).
 
 ## 2026-12-07 assignment — Food Truck Vendor Space Rental: Flat Rent or Revenue Share?
