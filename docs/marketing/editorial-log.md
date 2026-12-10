@@ -1,5 +1,17 @@
 # Vendibook Editorial Log
 
+## 2026-12-10 assignment — Food Truck Rental Propane Costs and Inspections
+
+- **Draft / canonical:** `docs/marketing/drafts/2026-12-10-food-truck-rental-propane-costs-inspections-draft.md` → https://vendibook.com/blog/food-truck-rental-propane-costs-inspections. `datePublished` 2026-12-10 = actual release date.
+- **Duplicate check:** no BLOG_POSTS slug or draft targeted propane (it appeared only inside maintenance, equipment, delivery, power and winter articles). Dec 7 vendor-space article confirmed in BLOG_POSTS and released per its log entry. Nov 19, Nov 30, Dec 2 and Dec 3 drafts remain unregistered.
+- **SEO / words:** title tag 47 chars; meta 155; ~1,810 words from photo credit through transparency note (Sources excluded). Category Permits & Regulations; byline Vendibook Editorial Team.
+- **Model (hypothetical):** 20 days × 8 lb × $1.10 = $176; 4 trips × $25 = $100; $276; + $150 inspection allocation if renter contractually pays = $426. Not market prices.
+- **Official sources opened 2026-12-10:** Austin Fire MFV inspections ($222 fee; re-fee on fail/late/no-show; annual Propane System Inspection Report by licensed LPG plumber; visiting special-event units need AFD inspection, forms current within 90 days). Oregon OSFM mobile food units (2025 OFC Ch. 41 checklist: LP inspected annually, 200 lb max, LP alarm, no appliance without current fuel gas inspection). Portland Fire & Rescue vending/food cart (permit for portable bottles larger than 17 oz; tank permit >25 gal; $35 annual permit expires Dec 31). Local rules distinguished from national.
+- **Fresh dated event:** City of Pompano Beach Old Town Untapped application, Oct 2, 2026 – Jun 4, 2027 (official city PDF): $150 food truck fee + tax/fees, City Fire Marshal inspection before event, cylinders secured and 10 ft from cooking appliance. Published terms only.
+- **Image:** RDNE Stock project, Pexels 5779821 (https://www.pexels.com/photo/a-chef-preparing-food-5779821/), page license "Free" → https://www.pexels.com/license/ (free use, attribution optional, no implied endorsement) re-checked 2026-12-10. Reuses existing optimized local file `public/images/blog/chef-cooking-food-truck-kitchen.jpg` (1400×933, ~153 KB; also on the Nov 25 equipment article). Captioned illustrative, not proof of propane use, not affiliated.
+- **Internal links:** generator vs shore power, maintenance checklist, permit delays, rental agreement clauses, /search, /contact.
+- **Next unique angle:** maintenance downtime — who pays when a rented unit is in the shop (rent pauses, substitute units, repair timelines).
+
 ## 2026-12-07 assignment — Food Truck Vendor Space Rental: Flat Rent or Revenue Share?
 
 - **Draft / canonical:** `docs/marketing/drafts/2026-12-07-food-truck-vendor-space-rental-flat-fee-revenue-share-draft.md` → https://vendibook.com/blog/food-truck-vendor-space-rental-flat-fee-revenue-share. `datePublished` 2026-12-07 = actual release date.
