@@ -1,5 +1,6 @@
 ---
-status: ready-for-publication
+status: published
+datePublished: 2026-12-12
 assignmentDate: 2026-12-12
 researched: 2026-12-12
 slug: food-trailer-rent-to-own-buyout-costs
@@ -15,7 +16,7 @@ imagePointer: src/assets/blog/food-trailer-rent-to-own.webp.asset.json
 imageAlt: "Two customers share drinks at the serving window of a green food truck while a vendor stands inside."
 photoSource: https://www.pexels.com/photo/diverse-couple-clinking-beer-at-counter-of-food-trailer-5920659/
 photoLicense: https://www.pexels.com/license/
-publicationNote: Set datePublished only on actual release; no dateModified claimed.
+publicationNote: Public H1, canonical, date, model and image verified December 12, 2026 after normal publication; no dateModified claimed.
 ---
 
 # Food Trailer Rent-to-Own: What Does the Buyout Really Cost?
