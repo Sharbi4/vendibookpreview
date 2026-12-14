@@ -11,7 +11,7 @@
 - **Model (hypothetical):** A $3,000/500 mi + $0.75; B $3,300/1,000 mi + $0.75. 500 mi A $3,000 B $3,300; 900 mi both $3,300; 1,200 mi A $3,525 B $3,450; above 1,000 mi B constantly $75 cheaper. Excludes fuel, tolls, insurance, taxes; no real rates or transactions.
 - **Photo:** Rachel Claire, https://www.pexels.com/photo/food-truck-parked-on-street-5531005/ — photo page shows License: Free; https://www.pexels.com/license/ checked (free use/modification, no implied endorsement). Unused in prior articles/drafts/log. Page tags Melbourne, so captioned as not U.S. location evidence; visible business named not affiliated. Optimized 1600×1067 WebP (~308 KB), pointer `src/assets/blog/food-truck-street-mileage.webp.asset.json`.
 - **Internal links:** /search, /contact, delivery costs, insurance downtime and agreement clauses guides (registered live slugs).
-- **Status:** see commit history; release recorded below when verified.
+- **Status:** PUBLISHED December 14, 2026. Article commit `5415545aa`; normal publish 2026-12-14 20:34:03 UTC, published commit `5415545aa`, scope limited to the four assignment files. Chromium on vendibook.com rendered exact H1, self-canonical, December 14, 2026 date, loaded 1600px photo and $3,525/$3,450 model. Early checks showed an older app version (fallback to propane article) until a check with service workers blocked; returning visitors may briefly see the old version.
 - **Next distinct angle:** food truck rental accessory inventory at return (smallwares, keys, cables), carried from Dec 13.
 
 ## 2026-12-13 assignment — Food Truck Rental Return Cleaning: What to Do Before Handoff
