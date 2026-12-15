@@ -7,7 +7,8 @@ author: Vendibook Editorial Team
 category: business-tips
 image: /__l5e/assets-v1/8dc1f6d6-37b5-4c8f-947e-72428b5164e5/food-truck-serving-counter-extension.webp
 canonical: https://vendibook.com/blog/food-truck-rental-extension-notice-deadlines
-status: ready (datePublished set only when confirmed live)
+status: published
+datePublished: 2026-12-15
 ---
 
 # Food Truck Rental Extensions: When to Renew and When to Return
