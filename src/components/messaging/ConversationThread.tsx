@@ -37,6 +37,7 @@ import type { ReactionSummary } from '@/hooks/useMessageReactions';
 import { getCounterpartyName } from '@/lib/displayName';
 import WalkthroughCta from '@/components/video/WalkthroughCta';
 import MeetupRequestButton from './MeetupRequestButton';
+import ConversationVideoCall from './ConversationVideoCall';
 
 interface ConversationThreadProps {
   conversationId: string;
@@ -393,7 +394,8 @@ const ConversationThread = ({ conversationId, compactSafety = false, listingCard
             )
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <ConversationVideoCall conversationId={conversationId} otherPartyName={otherPartyName} />
           {!isHost && (
             <MeetupRequestButton
               compact

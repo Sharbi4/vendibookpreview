@@ -44,6 +44,39 @@ Deno.serve(async (req) => {
 
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 
+    // Instant conversation calls use the same verified Daily join hook, but
+    // have their own participant and no-recording rules. Token issuance alone
+    // never marks one of these calls active.
+    const { data: directCall } = await admin
+      .from('conversation_video_calls')
+      .select('id, conversation_id, caller_id, callee_id, status, expires_at, caller_joined_at, callee_joined_at')
+      .eq('room_name', roomName)
+      .maybeSingle();
+    if (directCall) {
+      if (![directCall.caller_id, directCall.callee_id].includes(userId)) return json({ received: true }, 200);
+      if (!['accepted', 'active'].includes(directCall.status) || Date.now() >= Date.parse(directCall.expires_at)) {
+        return json({ received: true }, 200);
+      }
+      const nowIso = new Date().toISOString();
+      const callerJoin = directCall.caller_id === userId;
+      const firstJoin = callerJoin ? !directCall.caller_joined_at : !directCall.callee_joined_at;
+      await admin.from('conversation_video_calls').update({
+        status: 'active',
+        ...(callerJoin ? { caller_joined_at: nowIso } : { callee_joined_at: nowIso }),
+      }).eq('id', directCall.id).in('status', ['accepted', 'active']);
+      if (firstJoin) {
+        const otherUserId = callerJoin ? directCall.callee_id : directCall.caller_id;
+        await admin.from('notifications').insert({
+          user_id: otherUserId,
+          type: 'video_call_participant_joined',
+          title: 'Your video call is ready',
+          message: 'The other participant joined. Open the conversation to enter the call.',
+          link: `/dashboard/messages/${directCall.conversation_id}?call=${directCall.id}`,
+        });
+      }
+      return json({ received: true, direct_call: true }, 200);
+    }
+
     const { data: room } = await admin
       .from('video_walkthrough_provider_rooms')
       .select('walkthrough_id, room_name')

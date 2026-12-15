@@ -12,8 +12,9 @@
  *    every meeting type.
  *  - Screen share is OFF everywhere except a Vendibook support/dispute session,
  *    and there only for the Vendibook moderator.
- *  - Recording is cloud-only, server-started, and requires explicit consent
- *    from every required participant first.
+ *  - Scheduled recordings are cloud-only, server-started, and require explicit
+ *    consent from every required participant first.
+ *  - Instant direct-message calls are never recorded and allow exactly two people.
  */
 
 export const MEETING_TYPES = [
@@ -21,6 +22,7 @@ export const MEETING_TYPES = [
   'rental_walkthrough',
   'handoff_inspection',
   'support_dispute',
+  'direct_message',
 ] as const;
 
 export type MeetingType = (typeof MEETING_TYPES)[number];
@@ -39,8 +41,8 @@ export type RoomProfile = {
   joinAfterMinutes: number;
   /** Screen share is only ever available to a Vendibook moderator. */
   moderatorScreenShare: boolean;
-  /** The only recording policy Vendibook operates. */
-  recordingPolicy: 'required_explicit_consent';
+  /** Scheduled meetings can be recorded with consent; direct calls cannot. */
+  recordingPolicy: 'required_explicit_consent' | 'disabled';
   /** Extra minutes of recording headroom beyond the scheduled duration. */
   recordingBufferMinutes: number;
   /** Party labels shown in the call UI for this meeting type. */
@@ -91,6 +93,17 @@ const PROFILES: Record<MeetingType, RoomProfile> = {
     recordingPolicy: 'required_explicit_consent',
     recordingBufferMinutes: 30,
     roles: { host: 'admin', guest: 'participant' },
+  },
+  direct_message: {
+    meetingType: 'direct_message',
+    label: 'Private video call',
+    maxParticipants: 2,
+    joinBeforeMinutes: 1,
+    joinAfterMinutes: 0,
+    moderatorScreenShare: false,
+    recordingPolicy: 'disabled',
+    recordingBufferMinutes: 0,
+    roles: { host: 'seller', guest: 'buyer' },
   },
 };
 

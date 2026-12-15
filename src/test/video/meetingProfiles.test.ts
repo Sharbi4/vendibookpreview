@@ -14,9 +14,9 @@ const START = '2026-10-01T17:00:00.000Z';
 const END = '2026-10-01T17:30:00.000Z';
 
 describe('meeting room profiles', () => {
-  it('covers the four Vendibook meeting types', () => {
+  it('covers scheduled meetings and instant direct-message calls', () => {
     expect(MEETING_TYPES).toEqual([
-      'listing_walkthrough', 'rental_walkthrough', 'handoff_inspection', 'support_dispute',
+      'listing_walkthrough', 'rental_walkthrough', 'handoff_inspection', 'support_dispute', 'direct_message',
     ]);
   });
 
@@ -25,6 +25,7 @@ describe('meeting room profiles', () => {
     expect(roomProfileFor('rental_walkthrough').maxParticipants).toBe(4);
     expect(roomProfileFor('handoff_inspection').maxParticipants).toBe(4);
     expect(roomProfileFor('support_dispute').maxParticipants).toBe(5);
+    expect(roomProfileFor('direct_message').maxParticipants).toBe(2);
   });
 
   it('allows screen share only in a support/dispute session', () => {
@@ -32,12 +33,14 @@ describe('meeting room profiles', () => {
     expect(roomProfileFor('rental_walkthrough').moderatorScreenShare).toBe(false);
     expect(roomProfileFor('handoff_inspection').moderatorScreenShare).toBe(false);
     expect(roomProfileFor('support_dispute').moderatorScreenShare).toBe(true);
+    expect(roomProfileFor('direct_message').moderatorScreenShare).toBe(false);
   });
 
-  it('requires explicit consent for recording on every meeting type', () => {
-    for (const type of MEETING_TYPES) {
+  it('requires consent for scheduled recording and disables direct-call recording', () => {
+    for (const type of MEETING_TYPES.filter((type) => type !== 'direct_message')) {
       expect(roomProfileFor(type).recordingPolicy).toBe('required_explicit_consent');
     }
+    expect(roomProfileFor('direct_message').recordingPolicy).toBe('disabled');
   });
 
   it('falls back to a listing walkthrough for an unknown type', () => {

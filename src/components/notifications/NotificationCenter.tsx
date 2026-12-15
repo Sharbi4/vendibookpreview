@@ -17,6 +17,7 @@ import {
   Search,
   X,
   Landmark,
+  Video,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -38,6 +39,11 @@ const NOTIFICATION_ICONS: Record<string, typeof Bell> = {
   booking_approved: CheckCheck,
   booking_declined: AlertCircle,
   message: MessageCircle,
+  video_call_incoming: Video,
+  video_call_answered: Video,
+  video_call_participant_joined: Video,
+  video_call_declined: Video,
+  video_call_missed: Video,
   payment: DollarSign,
   sale: DollarSign,
   dispute: AlertCircle,

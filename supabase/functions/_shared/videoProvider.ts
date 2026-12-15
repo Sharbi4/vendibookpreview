@@ -90,7 +90,7 @@ class DailyProvider implements VideoProvider {
       // Screen share stays off at the room level for every meeting type except
       // a support/dispute session, where only the moderator token enables it.
       enable_screenshare: profile.moderatorScreenShare,
-      enable_recording: 'cloud',
+      enable_recording: profile.recordingPolicy === 'disabled' ? false : 'cloud',
       enable_people_ui: false,
       enable_network_ui: true,
     };
@@ -100,11 +100,11 @@ class DailyProvider implements VideoProvider {
   }
 
   /**
-   * Create the room, or PATCH the existing one when the meeting was
-   * rescheduled. Existing `vw-*` rooms keep their name and URL forever.
+   * Create the room, or PATCH the existing one when a meeting is reopened.
+   * Scheduled rooms use `vw-*`; instant conversation calls use `cv-*`.
    */
-  async ensureRoom(walkthroughId: string, profile: RoomProfile, nbf: Date, exp: Date): Promise<VideoRoom> {
-    const name = roomNameForWalkthrough(walkthroughId);
+  async ensureRoom(meetingId: string, profile: RoomProfile, nbf: Date, exp: Date): Promise<VideoRoom> {
+    const name = profile.meetingType === 'direct_message' ? `cv-${meetingId}` : roomNameForWalkthrough(meetingId);
     const properties = this.roomProperties(profile, nbf, exp);
     const existing = await this.request(`/rooms/${encodeURIComponent(name)}`, { method: 'GET' }, [404]);
     const created = !existing || !(existing as { name?: string }).name;

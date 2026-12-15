@@ -84,6 +84,18 @@ Deno.serve(async (req) => {
     }
     if (walkthroughId) await admin.from('daily_webhook_events').update({ walkthrough_id: walkthroughId }).eq('dedupe_key', dedupeKey);
 
+    // Instant conversation calls are unrecorded. A provider-confirmed room end
+    // closes the call even if somebody closed their browser without tapping Leave.
+    if (!walkthroughId && roomName && eventType === 'meeting.ended') {
+      const { data: directCall } = await admin.from('conversation_video_calls')
+        .select('id,status').eq('room_name', roomName).maybeSingle();
+      if (directCall && ['accepted', 'active'].includes(directCall.status)) {
+        await admin.from('conversation_video_calls').update({
+          status: 'ended', ended_at: new Date().toISOString(), end_reason: 'provider_ended',
+        }).eq('id', directCall.id).in('status', ['accepted', 'active']);
+      }
+    }
+
     if (walkthroughId) {
       const { data: w } = await admin
         .from('video_walkthroughs')

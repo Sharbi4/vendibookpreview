@@ -10,6 +10,7 @@ export const MEETING_TYPES = [
   'rental_walkthrough',
   'handoff_inspection',
   'support_dispute',
+  'direct_message',
 ] as const;
 
 export type MeetingType = (typeof MEETING_TYPES)[number];
@@ -87,6 +88,19 @@ const PROFILES: Record<MeetingType, MeetingProfile> = {
       'Confirm the order and dates on record',
       'Show any photos, messages or documents',
       'Agree the next step and who does it',
+    ],
+  },
+  direct_message: {
+    label: 'Private video call',
+    blurb: 'An instant, unrecorded video call with the person in this conversation.',
+    joinBeforeMinutes: 1,
+    joinAfterMinutes: 0,
+    hostLabel: 'Seller',
+    guestLabel: 'Buyer',
+    checklist: [
+      'Only the two people in this conversation can join',
+      'Camera and microphone permissions are required',
+      'This call is not recorded',
     ],
   },
 };

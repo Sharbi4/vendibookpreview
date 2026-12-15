@@ -449,6 +449,20 @@
       "when": 1796836555242,
       "tag": "0063_auto_release_clean_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797371230334,
+      "tag": "0064_conversation_video_calls",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797371241698,
+      "tag": "0065_conversation_video_call_performance",
+      "breakpoints": true
     }
   ]
 }
