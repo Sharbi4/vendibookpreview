@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
-import { ingestSupportEmail, supportReplyTo, supportRoute, verifyResendSignature } from '../../../supabase/functions/_shared/supportInbox';
+import { ingestSupportEmail, isInternalNoticeSender, supportReplyTo, supportRoute, verifyResendSignature } from '../../../supabase/functions/_shared/supportInbox';
 vi.stubGlobal('crypto', webcrypto);
 const relay = 'relay-11111111-1111-4111-8111-111111111111@updates.vendibook.com';
 const email = { id: '22222222-2222-4222-8222-222222222222', from: 'Buyer <buyer@example.test>', to: ['support@updates.vendibook.com'], subject: 'Cancellation request [VB-existing-inquiry]', text: 'Please cancel my booking. Private correspondence.', created_at: '2026-11-29T19:07:00Z' };
@@ -31,6 +31,17 @@ describe('private support routing', () => {
   it('keeps copied support correspondence out of relay', () => expect(supportRoute([relay], ['Support <SUPPORT@UPDATES.VENDIBOOK.COM>'])).toBe('support'));
   it('does not treat catch-all or unrelated corporate mail as support', () => {
     for (const address of ['anything@updates.vendibook.com', 'legal@vendibook.com', 'privacy@vendibook.com', 'support@updates.vendibook.com.attacker.test']) expect(supportRoute([address])).toBe('ignore');
+  });
+  it('never turns Vendibook\'s own notices into support tickets', async () => {
+    for (const from of ['Vendibook Marketplace <noreply@vendibook.com>', 'Vendibook Concierge <hello@updates.vendibook.com>', 'support@updates.vendibook.com']) {
+      expect(isInternalNoticeSender(from)).toBe(true);
+      const { db, tickets, notices } = fakeDb();
+      expect(await ingestSupportEmail(db, { ...email, from })).toEqual({ ignored: true, reason: 'internal_notice' });
+      expect(tickets.size).toBe(0); expect(notices.size).toBe(0);
+    }
+  });
+  it('still accepts customers and staff mailboxes as support senders', () => {
+    for (const from of ['buyer@example.test', 'owner@vendibook.com', 'noreply@vendibook.com.attacker.test', 'hello@gmail.com']) expect(isInternalNoticeSender(from)).toBe(false);
   });
   it('uses the new default Reply-To', () => expect(supportReplyTo()).toBe('support@updates.vendibook.com'));
   it('maps the retired support Reply-To', () => expect(supportReplyTo('support@vendibook.com')).toBe('support@updates.vendibook.com'));

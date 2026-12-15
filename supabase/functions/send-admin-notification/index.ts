@@ -22,7 +22,7 @@ const BROWSER_TYPES: Record<string, { signedIn: boolean; keys: Set<string> }> = 
     signedIn: false,
     keys: keys("pickup_location", "delivery_location", "equipment_type", "year", "dimensions", "weight",
       "runs_and_drives", "preferred_pickup", "deliver_by", "contact_name", "contact_email", "contact_phone",
-      "account", "notes", "source_page"),
+      "account", "notes", "source_page", "transport_type"),
   },
   new_listing: {
     signedIn: true,
@@ -119,6 +119,7 @@ serve(async (req) => {
       next_billing_time: "Next billing",
       pickup_location: "Pickup",
       delivery_location: "Delivery",
+      transport_type: "Transport type",
       equipment_type: "Equipment",
       year: "Year",
       dimensions: "Dimensions",

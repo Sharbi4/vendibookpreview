@@ -1,5 +1,9 @@
 # Roadmap
 
+- [done] Dec 15 customer-success handoff: apology text+email to Michael, updates to Clarissa/Jessica/Nikola/Miguel/Joseph/Leah, Roxy text, 14 relay follow-ups; duplicates consolidated; 287 internal-notice tickets closed and the support inbox no longer tickets Vendibook's own notices; freight form now collects full addresses and confirms only after saving (preview only, needs Publish).
+- [open] Human callbacks: Michael VB-F0013105, Clarissa VB-4A1AE7A8, Aga VB-D115BC7C (her email bounced), plus older Ricardo/Leon/David/Daniel/Michelle — need a person to call.
+- [open] Not finished (credits ran out): Nov 1 freight request that was never saved (only in admin alert emails); review of the phone agent's duplicate-ticket/"appointment" wording; Luisa U. email spelling; Genese/Kalman/Jean buyer updates.
+
 - [done] Direct buyer–seller video calling inside existing conversations: participant-only Daily rooms, incoming answer/decline, caller cancel, active-call rejoin, recoverable device/connection errors, and no recording. Clean direct messaging, scheduled walkthroughs and payments are unchanged. Focused tests and simulated signed-in desktop/mobile incoming/outgoing checks pass; participant read rules and unauthenticated denial verified. A real two-person camera/microphone session has not been exercised.
 
 - [done] Clarissa C. Fairfield inquiry released once without the callback sentence; Resend 01a25c35-8dd4-7908-841f-e67080a38cae shows opened and repeat release returns already_sent. Editable APPROVE financing, shipment, pickup and explicit-total-offer choices added; $20k down never becomes an acceptance. 13 tests and real signed-in inquiry/mobile fixture checks pass. Email sender deployed; page changes preview-only. Existing email not resent to add buttons.

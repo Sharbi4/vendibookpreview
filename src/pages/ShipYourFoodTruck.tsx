@@ -26,6 +26,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
+  EMPTY_ROUTE_ADDRESS,
+  PROPERTY_TYPE_LABEL,
+  TRANSPORT_TYPE_LABEL,
+  formatRouteAddress,
+  isTransportType,
+  normalizeState,
+  routeAddressError,
+  type PropertyType,
+  type RouteAddress,
+  type TransportType,
+} from '@/lib/freight/routeDetails';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -189,8 +201,9 @@ interface QuoteForm {
   contactName: string;
   contactEmail: string;
   contactPhone: string;
-  pickupLocation: string;
-  deliveryLocation: string;
+  pickup: RouteAddress;
+  delivery: RouteAddress;
+  transportType: TransportType;
   equipmentType: string;
   year: string;
   lengthFt: string;
@@ -207,8 +220,9 @@ const EMPTY_FORM: QuoteForm = {
   contactName: '',
   contactEmail: '',
   contactPhone: '',
-  pickupLocation: '',
-  deliveryLocation: '',
+  pickup: EMPTY_ROUTE_ADDRESS,
+  delivery: EMPTY_ROUTE_ADDRESS,
+  transportType: '',
   equipmentType: '',
   year: '',
   lengthFt: '',
@@ -228,6 +242,7 @@ type QuoteErrors = Partial<
     | 'contactPhone'
     | 'pickupLocation'
     | 'deliveryLocation'
+    | 'transportType'
     | 'equipmentType',
     string
   >
@@ -249,6 +264,8 @@ const ShipYourFoodTruck = () => {
   const [form, setForm] = useState<QuoteForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<QuoteErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [step, setStep] = useState<1 | 2 | 3>(1);
   // Guards against stray/double-tap submits: the submit button replaces
   // Continue in the same spot, so a fast second tap could otherwise fire it.
@@ -298,6 +315,12 @@ const ShipYourFoodTruck = () => {
     }
   };
 
+  const setAddress = (end: 'pickup' | 'delivery', key: keyof RouteAddress, value: string) => {
+    setForm((prev) => ({ ...prev, [end]: { ...prev[end], [key]: value } }));
+    const errorKey = end === 'pickup' ? 'pickupLocation' : 'deliveryLocation';
+    setErrors((prev) => ({ ...prev, [errorKey]: undefined }));
+  };
+
   const validate = (): QuoteErrors => {
     const next: QuoteErrors = {};
     if (!form.contactName.trim()) next.contactName = 'Enter your full name.';
@@ -312,8 +335,11 @@ const ShipYourFoodTruck = () => {
     } else if (digits.length < 10) {
       next.contactPhone = 'Enter a valid phone number.';
     }
-    if (!form.pickupLocation.trim()) next.pickupLocation = 'Enter the pickup city, state, or ZIP.';
-    if (!form.deliveryLocation.trim()) next.deliveryLocation = 'Enter the delivery city, state, or ZIP.';
+    const pickupError = routeAddressError(form.pickup, 'pickup');
+    if (pickupError) next.pickupLocation = pickupError;
+    const deliveryError = routeAddressError(form.delivery, 'delivery');
+    if (deliveryError) next.deliveryLocation = deliveryError;
+    if (!isTransportType(form.transportType)) next.transportType = 'Choose covered, open, or no preference.';
     if (!form.equipmentType) next.equipmentType = 'Choose the equipment type.';
     return next;
   };
@@ -338,9 +364,9 @@ const ShipYourFoodTruck = () => {
     if (step < 3) goToStep((step + 1) as 1 | 2 | 3);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (step !== 3) return;
+    if (step !== 3 || submitting) return;
     if (Date.now() - step3EnteredAt.current < 700) return;
     const next = validate();
     setErrors(next);
@@ -349,7 +375,8 @@ const ShipYourFoodTruck = () => {
       goToStep(1);
       return;
     }
-    setSubmitted(true);
+    setSubmitError('');
+    setSubmitting(true);
 
     const dimensions = [
       form.lengthFt && `${form.lengthFt} ft L`,
@@ -360,33 +387,50 @@ const ShipYourFoodTruck = () => {
       .join(' × ');
     const runsAndDrives =
       form.runsAndDrives === 'yes' ? 'Yes' : form.runsAndDrives === 'no' ? 'No' : '';
+    const pickupLocation = formatRouteAddress(form.pickup);
+    const deliveryLocation = formatRouteAddress(form.delivery);
 
-    // Persist first so the request is never lost, then notify — neither
-    // blocks the confirmation state.
-    supabase
-      .from('freight_requests')
-      .insert({
-        user_id: user?.id ?? null,
-        contact_name: form.contactName.trim(),
-        contact_email: form.contactEmail.trim(),
-        contact_phone: form.contactPhone.trim(),
-        pickup_location: form.pickupLocation.trim(),
-        delivery_location: form.deliveryLocation.trim(),
-        equipment_type: form.equipmentType,
-        year: form.year.trim() || null,
-        length_ft: form.lengthFt.trim() || null,
-        width_ft: form.widthFt.trim() || null,
-        height_ft: form.heightFt.trim() || null,
-        weight_lbs: form.weightLbs.trim() || null,
-        runs_and_drives: runsAndDrives || null,
-        pickup_date: form.pickupDate || null,
-        deliver_by_date: form.deliverByDate || null,
-        notes: form.notes.trim() || null,
-        source_page: '/ship-your-food-truck',
-      })
-      .then(({ error }) => {
-        if (error) console.error('Freight request save error:', error);
-      });
+    // Save first. The request is only confirmed, and the team only alerted,
+    // once it is really saved — a failed save stays on the form to retry.
+    const { error: saveError } = await supabase.from('freight_requests').insert({
+      user_id: user?.id ?? null,
+      contact_name: form.contactName.trim(),
+      contact_email: form.contactEmail.trim(),
+      contact_phone: form.contactPhone.trim(),
+      pickup_location: pickupLocation,
+      delivery_location: deliveryLocation,
+      pickup_street: form.pickup.street.trim(),
+      pickup_city: form.pickup.city.trim(),
+      pickup_state: normalizeState(form.pickup.state),
+      pickup_zip: form.pickup.zip.trim(),
+      pickup_property_type: form.pickup.propertyType,
+      delivery_street: form.delivery.street.trim(),
+      delivery_city: form.delivery.city.trim(),
+      delivery_state: normalizeState(form.delivery.state),
+      delivery_zip: form.delivery.zip.trim(),
+      delivery_property_type: form.delivery.propertyType,
+      transport_type: form.transportType,
+      equipment_type: form.equipmentType,
+      year: form.year.trim() || null,
+      length_ft: form.lengthFt.trim() || null,
+      width_ft: form.widthFt.trim() || null,
+      height_ft: form.heightFt.trim() || null,
+      weight_lbs: form.weightLbs.trim() || null,
+      runs_and_drives: runsAndDrives || null,
+      pickup_date: form.pickupDate || null,
+      deliver_by_date: form.deliverByDate || null,
+      notes: form.notes.trim() || null,
+      source_page: '/ship-your-food-truck',
+    });
+    setSubmitting(false);
+    if (saveError) {
+      console.error('Freight request save error:', saveError);
+      setSubmitError(
+        "We couldn't save your request. Please try again, or call (866) 690-6227 and we'll take it by phone.",
+      );
+      return;
+    }
+    setSubmitted(true);
 
     supabase.functions
       .invoke('send-admin-notification', {
@@ -397,8 +441,9 @@ const ShipYourFoodTruck = () => {
             contact_email: form.contactEmail.trim(),
             contact_phone: form.contactPhone.trim(),
             account: user?.id ? `Signed in (${user.email ?? user.id})` : 'Guest (not signed in)',
-            pickup_location: form.pickupLocation.trim(),
-            delivery_location: form.deliveryLocation.trim(),
+            pickup_location: `${pickupLocation} (${PROPERTY_TYPE_LABEL[form.pickup.propertyType as Exclude<PropertyType, ''>]})`,
+            delivery_location: `${deliveryLocation} (${PROPERTY_TYPE_LABEL[form.delivery.propertyType as Exclude<PropertyType, ''>]})`,
+            transport_type: TRANSPORT_TYPE_LABEL[form.transportType as Exclude<TransportType, ''>],
             equipment_type: form.equipmentType,
             year: form.year.trim(),
             dimensions,
@@ -424,8 +469,22 @@ const ShipYourFoodTruck = () => {
     { label: 'Name', value: form.contactName.trim() },
     { label: 'Email', value: form.contactEmail.trim() },
     { label: 'Phone', value: form.contactPhone.trim() },
-    { label: 'Pickup', value: form.pickupLocation.trim() },
-    { label: 'Delivery', value: form.deliveryLocation.trim() },
+    {
+      label: 'Pickup',
+      value: routeAddressError(form.pickup, 'pickup')
+        ? ''
+        : `${formatRouteAddress(form.pickup)} (${PROPERTY_TYPE_LABEL[form.pickup.propertyType as Exclude<PropertyType, ''>]})`,
+    },
+    {
+      label: 'Delivery',
+      value: routeAddressError(form.delivery, 'delivery')
+        ? ''
+        : `${formatRouteAddress(form.delivery)} (${PROPERTY_TYPE_LABEL[form.delivery.propertyType as Exclude<PropertyType, ''>]})`,
+    },
+    {
+      label: 'Transport',
+      value: isTransportType(form.transportType) ? TRANSPORT_TYPE_LABEL[form.transportType] : '',
+    },
     { label: 'Equipment', value: form.equipmentType },
     { label: 'Year', value: form.year.trim() },
     {
@@ -732,51 +791,102 @@ const ShipYourFoodTruck = () => {
                           </div>
 
 
-                          <div>
-                            <Label htmlFor="pickup-location" className="mb-1.5 block text-sm font-semibold">
-                              Pickup location <RequiredMark />
-                            </Label>
-                            <div className="relative">
-                              <MapPin
-                                className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
-                                aria-hidden="true"
-                              />
-                              <Input
-                                id="pickup-location"
-                                value={form.pickupLocation}
-                                onChange={(e) => setField('pickupLocation', e.target.value)}
-                                placeholder="City, state, or ZIP"
-                                autoComplete="off"
-                                aria-invalid={!!errors.pickupLocation}
-                                className={cn(inputClass, 'pl-10')}
-                              />
+                          <fieldset className="sm:col-span-2 rounded-2xl border border-border bg-background/60 p-4 sm:p-5">
+                            <legend className="px-1.5 text-sm font-semibold text-foreground flex items-center gap-1.5">
+                              <MapPin className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                              Pickup address <RequiredMark />
+                            </legend>
+                            <div className="grid sm:grid-cols-6 gap-3 mt-1">
+                              <div className="sm:col-span-6">
+                                <Label htmlFor="pickup-street" className="mb-1.5 block text-xs font-medium text-muted-foreground">Street address</Label>
+                                <Input id="pickup-street" value={form.pickup.street} onChange={(e) => setAddress('pickup', 'street', e.target.value)} placeholder="Street address" autoComplete="off" aria-invalid={!!errors.pickupLocation} className={inputClass} />
+                              </div>
+                              <div className="sm:col-span-3">
+                                <Label htmlFor="pickup-city" className="mb-1.5 block text-xs font-medium text-muted-foreground">City</Label>
+                                <Input id="pickup-city" value={form.pickup.city} onChange={(e) => setAddress('pickup', 'city', e.target.value)} placeholder="City" autoComplete="off" className={inputClass} />
+                              </div>
+                              <div className="sm:col-span-1">
+                                <Label htmlFor="pickup-state" className="mb-1.5 block text-xs font-medium text-muted-foreground">State</Label>
+                                <Input id="pickup-state" value={form.pickup.state} onChange={(e) => setAddress('pickup', 'state', e.target.value.toUpperCase().slice(0, 2))} placeholder="FL" maxLength={2} autoComplete="off" className={inputClass} />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <Label htmlFor="pickup-zip" className="mb-1.5 block text-xs font-medium text-muted-foreground">ZIP code</Label>
+                                <Input id="pickup-zip" value={form.pickup.zip} onChange={(e) => setAddress('pickup', 'zip', e.target.value.slice(0, 10))} placeholder="ZIP" inputMode="numeric" autoComplete="off" className={inputClass} />
+                              </div>
+                              <div className="sm:col-span-6">
+                                <Label htmlFor="pickup-property" className="mb-1.5 block text-xs font-medium text-muted-foreground">This address is a</Label>
+                                <Select value={form.pickup.propertyType} onValueChange={(v) => setAddress('pickup', 'propertyType', v)}>
+                                  <SelectTrigger id="pickup-property" className={inputClass}>
+                                    <SelectValue placeholder="Business or residence" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="business">Business</SelectItem>
+                                    <SelectItem value="residential">Residence</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
                             </div>
                             {errors.pickupLocation && (
-                              <p className="text-xs text-destructive mt-1.5">{errors.pickupLocation}</p>
+                              <p className="text-xs text-destructive mt-2">{errors.pickupLocation}</p>
                             )}
-                          </div>
+                          </fieldset>
 
-                          <div>
-                            <Label htmlFor="delivery-location" className="mb-1.5 block text-sm font-semibold">
-                              Delivery location <RequiredMark />
-                            </Label>
-                            <div className="relative">
-                              <Navigation
-                                className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
-                                aria-hidden="true"
-                              />
-                              <Input
-                                id="delivery-location"
-                                value={form.deliveryLocation}
-                                onChange={(e) => setField('deliveryLocation', e.target.value)}
-                                placeholder="City, state, or ZIP"
-                                autoComplete="off"
-                                aria-invalid={!!errors.deliveryLocation}
-                                className={cn(inputClass, 'pl-10')}
-                              />
+                          <fieldset className="sm:col-span-2 rounded-2xl border border-border bg-background/60 p-4 sm:p-5">
+                            <legend className="px-1.5 text-sm font-semibold text-foreground flex items-center gap-1.5">
+                              <Navigation className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                              Delivery address <RequiredMark />
+                            </legend>
+                            <div className="grid sm:grid-cols-6 gap-3 mt-1">
+                              <div className="sm:col-span-6">
+                                <Label htmlFor="delivery-street" className="mb-1.5 block text-xs font-medium text-muted-foreground">Street address</Label>
+                                <Input id="delivery-street" value={form.delivery.street} onChange={(e) => setAddress('delivery', 'street', e.target.value)} placeholder="Street address" autoComplete="off" aria-invalid={!!errors.deliveryLocation} className={inputClass} />
+                              </div>
+                              <div className="sm:col-span-3">
+                                <Label htmlFor="delivery-city" className="mb-1.5 block text-xs font-medium text-muted-foreground">City</Label>
+                                <Input id="delivery-city" value={form.delivery.city} onChange={(e) => setAddress('delivery', 'city', e.target.value)} placeholder="City" autoComplete="off" className={inputClass} />
+                              </div>
+                              <div className="sm:col-span-1">
+                                <Label htmlFor="delivery-state" className="mb-1.5 block text-xs font-medium text-muted-foreground">State</Label>
+                                <Input id="delivery-state" value={form.delivery.state} onChange={(e) => setAddress('delivery', 'state', e.target.value.toUpperCase().slice(0, 2))} placeholder="FL" maxLength={2} autoComplete="off" className={inputClass} />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <Label htmlFor="delivery-zip" className="mb-1.5 block text-xs font-medium text-muted-foreground">ZIP code</Label>
+                                <Input id="delivery-zip" value={form.delivery.zip} onChange={(e) => setAddress('delivery', 'zip', e.target.value.slice(0, 10))} placeholder="ZIP" inputMode="numeric" autoComplete="off" className={inputClass} />
+                              </div>
+                              <div className="sm:col-span-6">
+                                <Label htmlFor="delivery-property" className="mb-1.5 block text-xs font-medium text-muted-foreground">This address is a</Label>
+                                <Select value={form.delivery.propertyType} onValueChange={(v) => setAddress('delivery', 'propertyType', v)}>
+                                  <SelectTrigger id="delivery-property" className={inputClass}>
+                                    <SelectValue placeholder="Business or residence" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="business">Business</SelectItem>
+                                    <SelectItem value="residential">Residence</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
                             </div>
                             {errors.deliveryLocation && (
-                              <p className="text-xs text-destructive mt-1.5">{errors.deliveryLocation}</p>
+                              <p className="text-xs text-destructive mt-2">{errors.deliveryLocation}</p>
+                            )}
+                          </fieldset>
+
+                          <div>
+                            <Label htmlFor="transport-type" className="mb-1.5 block text-sm font-semibold">
+                              Transport type <RequiredMark />
+                            </Label>
+                            <Select value={form.transportType} onValueChange={(v) => setField('transportType', v as TransportType)}>
+                              <SelectTrigger id="transport-type" aria-invalid={!!errors.transportType} className={inputClass}>
+                                <SelectValue placeholder="Covered, open, or no preference" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="covered">Covered</SelectItem>
+                                <SelectItem value="open">Open</SelectItem>
+                                <SelectItem value="no_preference">No preference</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            {errors.transportType && (
+                              <p className="text-xs text-destructive mt-1.5">{errors.transportType}</p>
                             )}
                           </div>
 
@@ -1028,6 +1138,12 @@ const ShipYourFoodTruck = () => {
                       )}
                     </AnimatePresence>
 
+                    {submitError && (
+                      <p role="alert" className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                        {submitError}
+                      </p>
+                    )}
+
                     {/* Step navigation — sticky thumb-reach bar on mobile */}
                     <div className="sticky bottom-3 z-10 mt-7">
                       <div className="flex flex-col-reverse sm:flex-row gap-3 rounded-[1.75rem] border border-border bg-card/95 backdrop-blur p-3 shadow-[0_16px_40px_-16px_rgba(18,18,18,0.3)] sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-0">
@@ -1058,8 +1174,9 @@ const ShipYourFoodTruck = () => {
                             variant="cta"
                             size="cta"
                             className="rounded-full w-full sm:w-auto"
+                            disabled={submitting}
                           >
-                            Request Transportation Pricing <ArrowRight className="w-4 h-4 ml-1" />
+                            {submitting ? 'Sending…' : 'Request Transportation Pricing'} <ArrowRight className="w-4 h-4 ml-1" />
                           </Button>
                         )}
                       </div>

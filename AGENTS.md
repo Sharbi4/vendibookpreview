@@ -40,3 +40,4 @@
 - Signed Resend receiving uses `_shared/supportInbox.ts` for exact support-before-relay classification, deterministic ticket/notice IDs and admin-private tickets; the account-active ticket policy is restrictive. Why: support correspondence must not acquire inquiry visibility or duplicate on webhook retries.
 - Atlas/Allison live rules: see src/lib/atlas/AGENTS.md.
 - Seller email quick replies share sellerQuickReplies with the inquiry page; links draft only, and down payments never imply total offers. Why: safe, consistent seller consent.
+- Support inbox intake (`_shared/supportInbox.ts`) ignores Vendibook's own automated senders (`isInternalNoticeSender`); freight requests validate route details with `src/lib/freight/routeDetails.ts` (mirrors the `freight_requests` trigger) and confirm only after the save succeeds. Why: internal notices flooded Support and freight requests were silently lost.

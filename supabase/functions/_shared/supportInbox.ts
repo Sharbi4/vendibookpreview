@@ -13,6 +13,18 @@ export function supportRoute(to: unknown, cc: unknown = []): 'support' | 'relay'
   if (addresses.some(a => /^relay-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}@updates\.vendibook\.com$/.test(a))) return 'relay';
   return 'ignore';
 }
+/**
+ * Vendibook's own automated senders. Copies of internal notices that reach the
+ * support inbox (admin alerts, digests, review notices) already have a source
+ * record, so they must never become customer-service tickets.
+ */
+export function isInternalNoticeSender(from: unknown): boolean {
+  const address = emailAddress(from);
+  if (!address) return false;
+  const [local, domain] = address.split('@');
+  if (domain === 'updates.vendibook.com' || domain === 'notify.vendibook.com') return true;
+  return domain === 'vendibook.com' && /^(no-?reply|notifications?|alerts?|hello)$/.test(local);
+}
 /** Preserve private inquiry Reply-To and unrelated corporate addresses. */
 export function supportReplyTo(value?: string): string {
   return !value || emailAddress(value) === LEGACY_SUPPORT_INBOX ? SUPPORT_INBOX : value;
@@ -46,6 +58,8 @@ export async function ingestSupportEmail(db: any, received: Record<string, any>)
   if (typeof received.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(received.id)) throw new Error('Invalid received email id');
   const sender = emailAddress(received.from);
   if (!sender) throw new Error('Missing received sender');
+  // Our own notices are not customer requests: no ticket, no admin notification.
+  if (isInternalNoticeSender(sender)) return { ignored: true, reason: 'internal_notice' };
   const body = typeof received.text === 'string' && received.text.trim()
     ? received.text : `[No plain-text body; review original in Resend]\n${typeof received.html === 'string' ? received.html : ''}`;
   if (body.length > 200000) throw new Error('Received email exceeds private intake limit');
