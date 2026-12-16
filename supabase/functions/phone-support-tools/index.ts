@@ -387,11 +387,28 @@ async function requestLiveFollowUp(body: Record<string, unknown>): Promise<Respo
     conversationId && `ElevenLabs conversation: ${conversationId}`,
   ].filter((l) => l !== null && l !== undefined && l !== false).join("\n");
 
+  // A caller whose earlier follow-up requests are still open has not been reached:
+  // mark this one urgent and name the earlier tickets so the team sees the pattern.
+  let earlier: string[] = [];
+  if (phone) {
+    const since = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: prior } = await db.from("support_tickets").select("id, reference_code")
+      .eq("callback_phone_e164", phone).eq("category", "callback_request")
+      .in("status", ["new", "reviewing", "in_progress"]).gte("created_at", since)
+      .order("created_at", { ascending: false }).limit(10);
+    earlier = (prior ?? []).filter((t: { id: string }) => t.id !== saved?.id).map((t: { reference_code: string }) => t.reference_code);
+  }
+  const repeat = earlier.length > 0;
+  const repeatNote = repeat
+    ? `REPEAT REQUEST: this caller has ${earlier.length} earlier follow-up request${earlier.length > 1 ? "s" : ""} still open in the last 14 days (${earlier.join(", ")}). They have not been reached. Call first.`
+    : "";
+  const fullDescription = repeat ? `${repeatNote}\n\n${description}` : description;
+
   // The call's saved-details ticket becomes the follow-up; otherwise open one.
   const followUp = {
-    priority: "high",
-    title: `Phone line: ${name} — ${topic}`.slice(0, 200),
-    description: description.slice(0, 5000),
+    priority: repeat ? "urgent" : "high",
+    title: `${repeat ? "REPEAT · " : ""}Phone line: ${name} — ${topic}`.slice(0, 200),
+    description: fullDescription.slice(0, 5000),
     reply_email: email || null,
     customer_email: email || null,
     customer_name: name,
@@ -420,7 +437,7 @@ async function requestLiveFollowUp(body: Record<string, unknown>): Promise<Respo
         admins.map((a: { user_id: string }) => ({
           user_id: a.user_id,
           type: "support_ticket",
-          title: `📞 Phone line: ${METHOD_LABEL[method]} by ${dueLabel} — ${ticket.reference_code}`,
+          title: `📞 ${repeat ? "REPEAT request · " : ""}Phone line: ${METHOD_LABEL[method]} by ${dueLabel} — ${ticket.reference_code}`,
           message: `${name}: ${topic}`.slice(0, 200),
           link: adminLink,
         })),
@@ -437,10 +454,10 @@ async function requestLiveFollowUp(body: Record<string, unknown>): Promise<Respo
       recipientEmail: to,
       idempotencyKey: adminNoticeKey(`phone-follow-up-${ticket.id}`, to),
       templateData: {
-        subject: `Phone line: ${METHOD_LABEL[method]} by ${dueLabel} — ${name} (${ticket.reference_code})`,
+        subject: `${repeat ? `URGENT repeat request (${earlier.length + 1}): ` : ""}Phone line: ${METHOD_LABEL[method]} by ${dueLabel} — ${name} (${ticket.reference_code})`,
         kicker: "Phone line · requested follow-up",
         heading: `${METHOD_LABEL[method]} by ${dueLabel}`,
-        paragraphs: [summary || "(No summary given.)"],
+        paragraphs: [...(repeat ? [repeatNote] : []), summary || "(No summary given.)"],
         details: contactLines.map((l) => {
           const [label, value] = l.split(/: (.*)/s);
           return { label, value: value ?? "" };
