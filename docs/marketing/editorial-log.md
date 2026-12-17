@@ -1,5 +1,16 @@
 # Vendibook Editorial Log
 
+## 2026-12-17 assignment — Food Truck Rental Overnight Parking: Where to Store Your Truck Between Shifts
+
+- **Status: DRAFT ONLY, not published.** Work stopped when workspace credits ran out. Complete article saved at `docs/marketing/drafts/2026-12-17-food-truck-rental-overnight-parking-storage-costs-draft.md`; not added to `BLOG_POSTS`; no preview or public check run; Dec 16 public H1 not rechecked.
+- **Audit:** slug absent from registered slugs and drafts; nearest are vendor-space rent (Dec 7) and commissary requirements (Nov 10), linked rather than repeated. Working tree was clean at `7f9c70c52` (log-only commit pending).
+- **Words / SEO:** 1,917 body words (caption through transparency note, excluding Sources and link URLs). SEO title "Food Truck Rental Overnight Parking: Storage Costs" (50 chars); meta 151 chars.
+- **Sources verified 2026-12-17:** South Pasadena FL Dec 8, 2026 agenda packet (Ordinance 2026-07 draft: vehicles "shall not remain overnight at the operating location"; effective on passage and adoption; second-reading line blank); city agendas page (Dec 15 special meeting lists only Resolution 2026-12); The Gabber Dec 10 (5-0 first reading) — described as a proposal, not adopted. Hollister CA Municipal Code 10.50.060 (removed at end of business; no overnight parking in public right-of-way). Oregon OHA mobile units; Florida DBPR MFDV guide; FDACS mobile food establishments (kept separate).
+- **Model (hypothetical):** remote $180 + 12 mi × 22 × $0.65 = $171.60 + 25 min × 22 × $24/hr = $220 → $571.60 vs nearby $450; $121.60 difference; break-even $270 ÷ $17.80 = 15.17 (nearby wins from 16 service days); cash-only remote $351.60.
+- **Photo:** Erik Mclean, https://www.pexels.com/photo/commercial-van-placed-on-parking-in-evening-5763200/ — License: Free, taken Oct 31, 2020; unused before. Newfoundland-branded truck, captioned as not a U.S. location, not affiliated, no endorsement. 1600×1067 WebP (161 KB), pointer `src/assets/blog/food-truck-parked-lot-night.webp.asset.json`.
+- **To finish:** add the draft to `BLOG_POSTS`, verify preview, publish normally, verify the live page.
+- **Next distinct angle:** not yet chosen.
+
 ## 2026-12-16 assignment — Food Truck Rental Inventory Checklist: What Comes With the Keys?
 
 - **Dec 15 recheck:** rendered fetch of https://vendibook.com/blog/food-truck-rental-extension-notice-deadlines on 2026-12-16 returned exact H1 "Food Truck Rental Extensions: When to Renew and When to Return" and the Occoquan section. No duplicate created; no redeploy for it.
