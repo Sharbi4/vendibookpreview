@@ -1,7 +1,7 @@
 # Roadmap
 
 - [done] Project monitoring: repeat chat-call dialog regression fixed; 18 call tests and isolated desktop/mobile browser checks cover pending/new/answered/error states. No real calls or publication.
-- [open] Project monitoring: Google Maps location suggestions — logs confirm managed-connection payment_required and owner-connection Places permission_denied; current connector spendable balance is 47.10 credits, so funding may have recovered. Needs a city/address lookup in the owner's preview (live Maps sandbox checks unsupported); if still refused, owner must correct Places API (New) permissions. No credential/code changes.
+- [done] Project monitoring: Google location suggestions — managed lookups succeeded in the owner's preview; the remaining empty display came from search-header button styles shrinking suggestion rows. The shared dropdown now renders above page containers with full place names. Two unit tests and sample-result desktop/742px browser checks passed; no live Google request was made from the sandbox.
 
 - [done] Dec 15 customer-success handoff: apology text+email to Michael, updates to Clarissa/Jessica/Nikola/Miguel/Joseph/Leah, Roxy text, 14 relay follow-ups; duplicates consolidated; 287 internal-notice tickets closed and the support inbox no longer tickets Vendibook's own notices; freight form now collects full addresses and confirms only after saving (preview only, needs Publish).
 - [open] Human callbacks: Michael VB-F0013105, Clarissa VB-4A1AE7A8, Aga VB-D115BC7C (her email bounced), plus older Ricardo/Leon/David/Daniel/Michelle — need a person to call.

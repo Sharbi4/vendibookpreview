@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { MapPin, Loader2, X, Navigation, ChevronDown, AlertCircle, SearchX } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -377,14 +378,22 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
           </div>
         </div>
 
-        {/* Suggestions / status panel */}
-        {showPanel && (
+        {/* Suggestions / status panel. Portalling keeps parent field button
+            styles from shrinking suggestion rows and prevents clipping. */}
+        {showPanel && panelRect && createPortal(
           <div
             ref={listRef}
             id={listboxId}
             role="listbox"
             aria-label="Location suggestions"
-            className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg overflow-hidden max-h-72 overflow-y-auto"
+            className="fixed z-[100] bg-popover border border-border rounded-lg shadow-lg overflow-x-hidden overflow-y-auto"
+            style={{
+              top: panelRect.top,
+              left: panelRect.left,
+              width: panelRect.width,
+              maxHeight: panelMaxHeight,
+              transform: panelRect.openUp ? 'translateY(-100%)' : undefined,
+            }}
           >
             {suggestions.map((suggestion, index) => (
               <button
@@ -443,7 +452,8 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
               )}
               Use my current location
             </button>
-          </div>
+          </div>,
+          document.body,
         )}
 
         <span className="sr-only" role="status" aria-live="polite">
