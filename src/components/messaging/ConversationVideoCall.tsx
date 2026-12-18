@@ -164,6 +164,7 @@ export default function ConversationVideoCall({ conversationId, otherPartyName }
   const [joinRequested, setJoinRequested] = useState(false);
   const [dismissedCallId, setDismissedCallId] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
+  const [startingCall, setStartingCall] = useState(false);
 
   const callQuery = useQuery({
     queryKey,
@@ -226,9 +227,14 @@ export default function ConversationVideoCall({ conversationId, otherPartyName }
       if (canRejoinVideoCall(call, user?.id)) setJoinRequested(true);
       return;
     }
+    setStartingCall(true);
     setDialogOpen(true);
     setJoinRequested(false);
-    await runAction('start');
+    try {
+      await runAction('start');
+    } finally {
+      setStartingCall(false);
+    }
   };
 
   const accept = async () => {
@@ -273,11 +279,13 @@ export default function ConversationVideoCall({ conversationId, otherPartyName }
     if (call && call.caller_id === user?.id && call.status === 'accepted' && dialogOpen) {
       setJoinRequested(true);
     }
-    if (call && !isOpenVideoCall(call)) {
+    // The newest cached row can still be the previous finished call while
+    // start is in flight. Do not let it dismiss the new invitation or error.
+    if (call && !isOpenVideoCall(call) && !startingCall && !actionError) {
       setJoinRequested(false);
       if (call.status !== 'failed') setDialogOpen(false);
     }
-  }, [call, dialogOpen, dismissedCallId, user?.id]);
+  }, [call, dialogOpen, dismissedCallId, user?.id, startingCall, actionError]);
 
   useEffect(() => {
     if (!call || call.status !== 'ringing') return;
@@ -299,7 +307,7 @@ export default function ConversationVideoCall({ conversationId, otherPartyName }
         size="icon"
         className={cn('h-10 w-10 shrink-0 rounded-full', (incoming || canRejoin) && 'border-[#e85d26] bg-[#fff3ec] text-[#b84720]')}
         onClick={() => void start()}
-        disabled={action.isPending && !call}
+        disabled={action.isPending}
         aria-label={buttonLabel}
         title={buttonLabel}
       >
@@ -353,7 +361,7 @@ export default function ConversationVideoCall({ conversationId, otherPartyName }
                 {outgoing && <span className="absolute inset-0 animate-ping rounded-full border border-[#ff8b52]/30" aria-hidden="true" />}
               </span>
               <h3 className="mt-6 text-2xl font-semibold tracking-[-0.02em] text-white">
-                {incoming ? `${otherPartyName} is calling you` : outgoing ? `Calling ${otherPartyName}…` : call ? videoCallStatusCopy(call) : 'Starting your video call…'}
+                {startingCall ? 'Starting your video call…' : incoming ? `${otherPartyName} is calling you` : outgoing ? `Calling ${otherPartyName}…` : call ? videoCallStatusCopy(call) : 'Starting your video call…'}
               </h3>
               <p className="mt-2 max-w-sm text-sm leading-6 text-white/55">
                 {incoming ? 'Answer to open your camera and microphone in a private, unrecorded video call.' : outgoing ? 'They’ll see your invitation in this conversation. You can wait here or cancel.' : 'Your private video room will open here.'}

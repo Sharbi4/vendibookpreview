@@ -53,10 +53,12 @@ function show() {
       <ConversationVideoCall conversationId={baseCall.conversation_id} otherPartyName="Maya" />
     </QueryClientProvider>,
   );
+  return client;
 }
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.setSystemTime(new Date('2026-12-15T22:00:00.000Z'));
   mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
   mocks.invoke.mockReset();
   mocks.maybeSingle.mockClear();
@@ -68,6 +70,42 @@ afterEach(() => {
 });
 
 describe('conversation video calling', () => {
+  it.each(['ended', 'declined', 'missed', 'cancelled'] as const)('keeps a repeat call open after a %s call and joins when answered', async (status) => {
+    mocks.maybeSingle.mockResolvedValue({ data: { ...baseCall, status }, error: null });
+    let finishStart!: (value: unknown) => void;
+    mocks.invoke.mockImplementation(async (_name, { body }) => {
+      if (body.action === 'start') return new Promise((resolve) => { finishStart = resolve; });
+      if (body.action === 'join') return new Promise(() => {});
+      throw new Error(`Unexpected action ${body.action}`);
+    });
+    const client = show();
+    await waitFor(() => expect(client.getQueryData(['conversation-video-call', baseCall.conversation_id])).toMatchObject({ status }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start video call with Maya' }));
+    expect(await screen.findByText('Starting your video call…')).toBeTruthy();
+    const nextCall = { ...baseCall, id: '33333333-3333-4333-8333-333333333333', ringing_expires_at: new Date(Date.now() + 60000).toISOString() };
+    finishStart({ data: { call: nextCall }, error: null });
+    expect(await screen.findByText('Calling Maya…')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cancel call' })).toBeTruthy();
+    client.setQueryData(['conversation-video-call', baseCall.conversation_id], { ...nextCall, status: 'accepted' });
+    expect(await screen.findByText('Opening your private call')).toBeTruthy();
+    expect(mocks.invoke).toHaveBeenCalledWith('conversation-video-call', { body: { action: 'join', call_id: nextCall.id } });
+  });
+
+  it('keeps a repeat-start failure visible instead of closing on the old call', async () => {
+    mocks.maybeSingle.mockResolvedValue({ data: { ...baseCall, status: 'ended' }, error: null });
+    let failStart!: (reason: Error) => void;
+    mocks.invoke.mockImplementation(() => new Promise((_resolve, reject) => { failStart = reject; }));
+    const client = show();
+    await waitFor(() => expect(client.getQueryData(['conversation-video-call', baseCall.conversation_id])).toMatchObject({ status: 'ended' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start video call with Maya' }));
+    expect(await screen.findByText('Starting your video call…')).toBeTruthy();
+    failStart(new Error('Please try again.'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Please try again.');
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close video call' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
   it('starts a call from the conversation and lets the caller cancel', async () => {
     mocks.invoke.mockImplementation(async (_name, { body }) => {
       if (body.action === 'start') return { data: { call: baseCall }, error: null };
