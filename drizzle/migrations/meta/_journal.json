@@ -484,6 +484,13 @@
       "when": 1797560854964,
       "tag": "0068_tighten_message_email_masking",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797562502717,
+      "tag": "0069_fix_false_email_detection_in_messages",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { ingestSupportEmail, supportRoute, verifyResendSignature } from '../_shared/supportInbox.ts';
+import { ingestRelayReply } from '../_shared/relayInbox.ts';
+import { invokeTransactionalEmail } from '../_shared/invokeTransactionalEmail.ts';
+import { adminAlertEmails, adminNoticeKey } from '../_shared/adminRecipients.ts';
 
 const corsHeaders = { "Access-Control-Allow-Origin": "*" };
 
@@ -35,8 +38,8 @@ serve(async (req) => {
     const type: string = payload.type ?? "";
     const data = payload.data ?? {};
     if (type === 'email.received') {
-      // Relay-only mail stays in the existing screened monitor, never here.
-      if (supportRoute(data.to, data.cc) !== 'support') return new Response('ignored', { status: 200 });
+      const route = supportRoute(data.to, data.cc);
+      if (route === 'ignore') return new Response('ignored', { status: 200 });
       if (typeof data.email_id !== 'string' || !/^[0-9a-f-]{36}$/i.test(data.email_id)) return new Response('invalid email id', { status: 400 });
       // The existing Vendibook server key belongs to the team that owns the
       // verified updates.vendibook.com domain. It is already used by the
@@ -53,6 +56,19 @@ serve(async (req) => {
       }
       const email = await received.json();
       if (email.id !== data.email_id) return new Response('received email mismatch', { status: 502 });
+      if (route === 'relay') {
+        // A reply to a conversation email goes straight to the other participant; nobody reviews it first.
+        const outcome = await ingestRelayReply(supabase, email);
+        if (outcome.status === 'undeliverable') {
+          console.error(`Conversation email reply not delivered: ${outcome.reason}`);
+          await Promise.all(adminAlertEmails().map(to => invokeTransactionalEmail({
+            templateName: 'generic-notice', recipientEmail: to,
+            idempotencyKey: adminNoticeKey(`relay-reply:${data.email_id}`, to),
+            templateData: { heading: 'An email reply could not be delivered', paragraphs: ['Someone replied by email to a listing conversation, but the reply could not be added to it automatically.', `Reason: ${outcome.reason.replace(/_/g, ' ')}. The original email is in the receiving inbox.`] },
+          })));
+        }
+        return new Response('ok', { status: 200 });
+      }
       await ingestSupportEmail(supabase, email);
       return new Response('ok', { status: 200 });
     }

@@ -89,7 +89,8 @@ Deno.serve(async req=>{
    if(!m||m.sent_at||m.send_started_at||!['guest','seller'].includes(m.sender_role))return json({ok:true,status:'skipped'});
    const t=checked(await db.from('managed_inquiries').select('*').eq('id',m.inquiry_id).single()) as any;
    if(t.closed_at)return json({ok:true,status:'skipped'});
-   const out=await dispatchRelay(db,t,m,m.body,'Automatic delivery',null);
+   // A refused or failed delivery must never sit unnoticed: staff are told instead of the message waiting silently.
+   let out:Out;try{out=await dispatchRelay(db,t,m,m.body,'Automatic delivery',null);}catch(error){console.error('Automatic delivery failed',error instanceof Error?error.message:'request failed');out={status:502,body:{error:'Automatic delivery did not complete.'}};}
    if(out.status!==200)await deliveryAlert(t.id,String(m.id));
    return json(out.body,out.status);
   }
