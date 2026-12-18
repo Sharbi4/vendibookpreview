@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { sellerQuickReplies, APPROVE_FINANCING_URL } from '../../../supabase/functions/_shared/sellerQuickReplies';
 import { relayEmailContent } from '../../../supabase/functions/_shared/managedRelayPolicy';
-import { autoRelayEligible } from '../../../supabase/functions/_shared/managedRelayPolicy';
+import { autoDeliveryText } from '../../../supabase/functions/_shared/managedRelayPolicy';
 
 describe('seller quick reply decisions', () => {
   it('uses APPROVE and its official financing portal without guaranteed terms', () => {
     const reply = sellerQuickReplies('Is financing available?').find(r => r.id === 'financing');
     expect(APPROVE_FINANCING_URL).toBe('https://financing.approvepayments.com/vendibook');
-    expect(autoRelayEligible(reply?.text ?? '')).toBe(true);
+    expect(autoDeliveryText(reply?.text ?? "")).toBe(reply?.text);
     const email = relayEmailContent('guest','Seller',reply?.text ?? '', 'thread','key');
     expect(email.props.secondaryCtaUrl).toBe(APPROVE_FINANCING_URL);
     expect(email.text).toContain(APPROVE_FINANCING_URL);

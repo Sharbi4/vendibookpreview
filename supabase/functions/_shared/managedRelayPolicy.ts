@@ -1,4 +1,3 @@
-import { moderateMessage } from './messageModeration.ts';
 import { maskContactDetails } from './contactPatterns.ts';
 import { sellerQuickReplies, APPROVE_FINANCING_URL } from './sellerQuickReplies.ts';
 
@@ -37,8 +36,7 @@ export function relayEmailContent(recipientRole: string, sender: string, screene
   };
 }
 
-/** Clean listing messages are relayed automatically; anything that would need redaction or looks off-platform waits for a person. */
-export function autoRelayEligible(body: string, priorSameSender: string[] = []) {
-  if (maskContactDetails(body ?? '') !== (body ?? '')) return false;
-  return moderateMessage(body, { priorSameSender }).decision === 'release';
+/** Every message is delivered automatically. Phone numbers, emails, links and payment apps are hidden, never held for a person. */
+export function autoDeliveryText(body: string) {
+  return maskContactDetails(body ?? '').trim();
 }

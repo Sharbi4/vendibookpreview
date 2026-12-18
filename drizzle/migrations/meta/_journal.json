@@ -463,6 +463,27 @@
       "when": 1797371241698,
       "tag": "0065_conversation_video_call_performance",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1797560778780,
+      "tag": "0066_deliver_member_messages_directly",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797560812154,
+      "tag": "0067_hide_contact_details_in_member_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797560854964,
+      "tag": "0068_tighten_message_email_masking",
+      "breakpoints": true
     }
   ]
 }
