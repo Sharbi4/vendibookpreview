@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocationSearchInput } from '@/components/search/LocationSearchInput';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 
 const mocks = vi.hoisted(() => ({ invoke: vi.fn() }));
 
@@ -70,5 +71,27 @@ describe('LocationSearchInput', () => {
 
     expect(await screen.findByText("We couldn't reach location search. Type a city, state, or ZIP and press Enter.")).toBeVisible();
     expect(screen.getByRole('listbox', { name: 'Location suggestions' }).parentElement).toBe(document.body);
+  });
+
+  it('keeps suggestions within the modal and selecting a city leaves Filters open', async () => {
+    mocks.invoke.mockResolvedValue({ data: { results: [phoenix] }, error: null });
+    render(
+      <Sheet defaultOpen>
+        <SheetContent side="bottom" aria-describedby={undefined}>
+          <SheetTitle>Filters</SheetTitle>
+          <Harness />
+        </SheetContent>
+      </Sheet>,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Search by city, state, or ZIP code' });
+    fireEvent.change(input, { target: { value: 'Phoenix' } });
+    const option = await screen.findByRole('option', { name: 'Phoenix AZ, USA' });
+    const dialog = screen.getByRole('dialog', { name: 'Filters' });
+    expect(screen.getByRole('listbox', { name: 'Location suggestions' }).parentElement).toBe(dialog);
+    fireEvent.mouseDown(option);
+    fireEvent.click(option);
+    await waitFor(() => expect(input).toHaveValue('Phoenix, AZ'));
+    expect(dialog).toBeVisible();
   });
 });

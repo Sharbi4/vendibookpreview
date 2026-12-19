@@ -130,8 +130,7 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
     };
   }, [value, selectedCoordinates, runSearch]);
 
-  // Close dropdowns on outside click. The suggestion panel is portalled to
-  // <body>, so it is not a DOM descendant of containerRef — check it too.
+  // The suggestion panel is portalled outside containerRef — check it too.
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
@@ -282,8 +281,8 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
     isOpen && (suggestions.length > 0 || status === 'no-match' || status === 'error' || status === 'denied');
 
   // The field can live inside overflow-hidden cards, sheets and sticky bars.
-  // Rendering the panel into <body> with fixed coordinates guarantees it is
-  // never clipped or stacked behind the mobile filter sheet.
+  // Keep fixed positioning outside clipping field containers. Inside a modal,
+  // portal into its content so its pointer, focus and scroll guards allow the panel.
   const [panelRect, setPanelRect] = useState<{ top: number; left: number; width: number; openUp: boolean } | null>(null);
 
   useEffect(() => {
@@ -453,7 +452,7 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
               Use my current location
             </button>
           </div>,
-          document.body,
+          containerRef.current?.closest<HTMLElement>('[role="dialog"]') ?? document.body,
         )}
 
         <span className="sr-only" role="status" aria-live="polite">

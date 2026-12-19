@@ -1,5 +1,7 @@
 # Roadmap
 
+- [done] Project monitoring: mobile Filters location suggestions stay inside the modal's interaction boundary; city selection, current-location action and scrolling checked without changing search logic. Preview only.
+
 - [done] Project monitoring: repeat chat-call dialog regression fixed; 18 call tests and isolated desktop/mobile browser checks cover pending/new/answered/error states. No real calls or publication.
 - [done] Project monitoring: Google location suggestions — managed lookups succeeded in the owner's preview; the remaining empty display came from search-header button styles shrinking suggestion rows. The shared dropdown now renders above page containers with full place names. Two unit tests and sample-result desktop/742px browser checks passed; no live Google request was made from the sandbox.
 
