@@ -3,7 +3,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import { detectPII, PII_BLOCK_MESSAGE } from '@/lib/piiDetection';
 
 export interface ConversationMessage {
   id: string;
@@ -127,14 +126,6 @@ export const useConversationMessages = (conversationId: string | undefined) => {
   ): Promise<{ success: boolean; error?: string }> => {
     if (!user || !conversationId || (!messageText.trim() && !attachment)) {
       return { success: false, error: 'Invalid message' };
-    }
-
-    // Check for PII in text
-    if (messageText.trim()) {
-      const piiResult = detectPII(messageText);
-      if (piiResult.hasPII) {
-        return { success: false, error: PII_BLOCK_MESSAGE };
-      }
     }
 
     setIsSending(true);

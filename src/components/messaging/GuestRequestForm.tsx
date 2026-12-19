@@ -1,4 +1,5 @@
 import { QuickQuestions } from './QuickQuestions';
+import { PaymentProtectionNote } from './PaymentProtectionNote';
 import { useId, useRef, useState } from 'react';
 import { z } from 'zod';
 import { Loader2, Send } from 'lucide-react';
@@ -81,7 +82,7 @@ export const GuestRequestForm = ({ listingId, hostId, kind, defaultMessage = '',
       setSent(true);
     } catch (err) {
       console.error('Guest request failed', err);
-      // Safety rules (e.g. phone numbers or emails in the message) explain exactly what to change.
+      // Safety rules explain exactly what to change.
       const e = err as { code?: string; message?: string };
       const reason = e?.code === 'P0001' && e.message ? e.message : null;
       if (reason) setErrors({ message: reason });
@@ -100,7 +101,8 @@ export const GuestRequestForm = ({ listingId, hostId, kind, defaultMessage = '',
     return (
       <div role="status" className="rounded-xl border border-border bg-muted/40 p-4 text-sm">
         <p className="font-semibold text-foreground">{kind === 'message' ? 'Message sent' : 'Request sent'}</p>
-        <p className="mt-1 text-muted-foreground">We’ll follow up by email at {form.email.trim()}.</p>
+        <p className="mt-1 text-muted-foreground">{kind === 'message' ? `Your message went straight to the owner. Their reply will arrive by email at ${form.email.trim()}.` : `We’ll follow up by email at ${form.email.trim()}.`}</p>
+        <PaymentProtectionNote className="mt-2" />
       </div>
     );
   }
@@ -126,6 +128,7 @@ export const GuestRequestForm = ({ listingId, hostId, kind, defaultMessage = '',
         <Textarea id={`${uid}-msg`} rows={4} maxLength={4000} value={form.message} onChange={set('message')} className="text-base" disabled={loading} />
         {errors.message && <p className="text-xs text-destructive">{errors.message}</p>}
       </div>
+      <PaymentProtectionNote />
       <Button type="submit" variant="cta" className="w-full h-12" disabled={loading}>
         {loading ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : <Send className="h-5 w-5 mr-2" />}
         {submitLabel ?? (kind === 'message' ? 'Send Message' : 'Send Request')}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasContactDetails, maskContactDetails } from '../../../supabase/functions/_shared/contactPatterns';
+import { hasContactDetails, maskContactDetails, hideLinks } from '../../../supabase/functions/_shared/contactPatterns';
 
 describe('contact patterns', () => {
   it('flags and masks contact details and off-platform handles', () => {
@@ -36,5 +36,11 @@ describe('contact patterns', () => {
       expect(hasContactDetails(t), t).toBe(false);
       expect(maskContactDetails(t)).toBe(t);
     }
+  });
+
+  it('messages keep phone numbers and emails and hide only web links', () => {
+    expect(hideLinks('Call 928-651-5213 or email leah@gmail.com')).toBe('Call 928-651-5213 or email leah@gmail.com');
+    expect(hideLinks('Photos at www.example.com/a, text 928-651-5213')).toBe('Photos at [link removed] text 928-651-5213');
+    expect(hideLinks('Do you take Venmo?')).toBe('Do you take Venmo?');
   });
 });

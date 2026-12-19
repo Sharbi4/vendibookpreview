@@ -80,5 +80,5 @@ it('participant visibility and display never expose raw released content',()=>{
  expect(relayVisible({sender_role:'guest',sent_at:'now'},'seller')).toBe(true);
  expect(relayVisible({sender_role:'support',recipient_role:'guest',sent_at:'now'},'seller')).toBe(false);
  expect(relayBody({body:'secret@example.invalid',released_body:'Reviewed question',sent_at:'now'},false)).toBe('Reviewed question');
- expect(relayBody({body:'secret@example.invalid'},false)).not.toContain('@');
+ expect(relayBody({body:'Call me at 928-651-5213'},false)).toBe('Call me at 928-651-5213');
 });

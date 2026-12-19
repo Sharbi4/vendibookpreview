@@ -27,7 +27,6 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { isInternalCaller, internalOnlyResponse } from "../_shared/internalAuth.ts";
 import { isMailableAddress } from "../_shared/marketingAudience.ts";
-import { maskContactDetails } from "../_shared/contactPatterns.ts";
 import { invokeTransactionalEmail } from "../_shared/invokeTransactionalEmail.ts";
 import { adminAlertEmails, adminNoticeKey } from "../_shared/adminRecipients.ts";
 
@@ -173,7 +172,7 @@ serve(async (req) => {
       if (dryRun) continue;
 
       const title = String(listing!.title ?? "your listing").trim();
-      const question = maskContactDetails(String(m.message ?? "").trim()).slice(0, 400) || "(attachment)";
+      const question = String(m.message ?? "").trim().slice(0, 400) || "(attachment)";
       const hours = Math.floor(ageMs / HOUR);
       const waitingLabel = hours >= 48 ? `${Math.floor(hours / 24)} days` : `${hours} hours`;
       const final = step.key === "72h";

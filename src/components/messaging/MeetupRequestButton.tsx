@@ -113,7 +113,7 @@ export default function MeetupRequestButton({ onSubmit, disabled, compact }: Mee
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Keep phone numbers and email addresses out of messages — coordinate here so the conversation stays on record.
+            Your transaction is protected when you pay through Vendibook.
           </p>
 
           {error && <p className="text-sm text-destructive">{error}</p>}

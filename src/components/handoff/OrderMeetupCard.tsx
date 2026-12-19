@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import MeetupRequestButton from '@/components/messaging/MeetupRequestButton';
-import { detectPII, PII_BLOCK_MESSAGE } from '@/lib/piiDetection';
 import { isMeetupRequest, parseMeetupRequest } from '@/lib/meetup';
 
 interface OrderMeetupCardProps {
@@ -84,7 +83,6 @@ export default function OrderMeetupCard({ listingId, viewerRole }: OrderMeetupCa
   const threadHref = `/dashboard/messages/${state.conversationId}`;
 
   const sendRequest = async (text: string) => {
-    if (detectPII(text).hasPII) return { success: false, error: PII_BLOCK_MESSAGE };
     try { await sendMarketplaceMessage('conversation', state.conversationId!, text); }
     catch (error) { return { success: false, error: messageSendError(error) }; }
     await load();

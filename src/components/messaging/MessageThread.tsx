@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { Send, Loader2, Paperclip, X, FileText, Image as ImageIcon, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { PaymentProtectionNote } from './PaymentProtectionNote';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useBookingMessages } from '@/hooks/useBookingMessages';
 import { useAuth } from '@/contexts/AuthContext';
@@ -274,6 +275,7 @@ export const MessageThread: React.FC<MessageThreadProps> = ({
             )}
           </Button>
         </div>
+        <PaymentProtectionNote className="mt-2" />
       </div>
     </div>
   );

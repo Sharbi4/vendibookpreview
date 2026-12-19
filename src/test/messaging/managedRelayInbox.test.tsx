@@ -14,5 +14,5 @@ describe('seller relay inbox',()=>{
   invoke.mockResolvedValue({data:{admin:false,threads:[{id:'thread',name:'Sean C.',title:'Food trailer',released:true,email:'private@example.invalid',last_activity_at:'2026-10-25T19:08:32Z'}]}});
   show();expect(await screen.findByText('Sean C.')).toBeTruthy();expect(screen.getByRole('link').getAttribute('href')).toBe('/inquiries/thread');expect(screen.queryByText('private@example.invalid')).toBeNull();
  });
- it('reports load failure rather than an empty inbox',async()=>{invoke.mockResolvedValue({error:{message:'offline'}});show();expect(await screen.findByRole('alert')).toBeTruthy();expect(screen.queryByText('No relayed inquiries yet.')).toBeNull();});
+ it('reports load failure rather than an empty inbox',async()=>{invoke.mockResolvedValue({error:{message:'offline'}});show();expect(await screen.findByRole('alert')).toBeTruthy();expect(screen.queryByText('No inquiries yet.')).toBeNull();});
 });

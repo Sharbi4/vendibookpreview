@@ -13,8 +13,8 @@ export default function ManagedInquiryInbox({admin=false}:{admin?:boolean}) {
  }});
  return <section className="my-5 rounded-2xl border bg-white p-5 text-stone-800">
   <h2 className="font-semibold">{admin?'Managed messaging hub':'Listing inquiries'}</h2>
-  <p className="mt-1 text-xs text-stone-500">Contact details stay private.</p>
-  {q.isLoading?<p className="mt-4 text-sm">Loading…</p>:q.error?<p role="alert" className="mt-4 text-sm">Could not load inquiries. <button className="underline" onClick={()=>void q.refetch()}>Retry</button></p>:!q.data?.threads.length?<p className="mt-4 text-sm">No relayed inquiries yet.</p>:<ul className="mt-4 divide-y">{q.data.threads.map(t=><li key={t.id}>
+  <p className="mt-1 text-xs text-stone-500">Guest messages reach you directly. Your transaction is protected when you pay through Vendibook.</p>
+  {q.isLoading?<p className="mt-4 text-sm">Loading…</p>:q.error?<p role="alert" className="mt-4 text-sm">Could not load inquiries. <button className="underline" onClick={()=>void q.refetch()}>Retry</button></p>:!q.data?.threads.length?<p className="mt-4 text-sm">No inquiries yet.</p>:<ul className="mt-4 divide-y">{q.data.threads.map(t=><li key={t.id}>
    <Link className="block rounded-lg py-3 focus-visible:outline-orange-500" to={`/inquiries/${t.id}`}>
     <strong className="text-sm">{t.name}</strong>
     <p className="mt-1 text-sm">{t.title}</p>

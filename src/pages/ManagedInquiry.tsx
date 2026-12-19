@@ -5,7 +5,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import SEO from '@/components/SEO';
-import { maskContactDetails } from '../../supabase/functions/_shared/contactPatterns';
 import { sellerQuickReplies, APPROVE_FINANCING_URL } from '../../supabase/functions/_shared/sellerQuickReplies';
 
 type Message={id:string;sender_role:string;body:string;held:boolean;hold_reason?:string;created_at:string;sent_at?:string;send_started_at?:string;released_body?:string};
@@ -53,7 +52,7 @@ function ManagedInquiryThread({id}:{id:string}){
   <div className="mx-auto max-w-2xl">
    <header className="mb-6 flex items-center justify-between border-b pb-5"><Link to="/"><img src="/brand/vendibook-logo-email-white.png" alt="Vendibook" className="w-36"/></Link><Link to="/dashboard/messages" className="text-sm underline">Inbox</Link></header>
    <h1 className="text-2xl font-semibold">{thread ? `${thread.name} · ${thread.seller_name}` : 'Your listing conversation'}</h1>
-   <p className="my-3 text-sm leading-6 text-stone-600">Email addresses and phone numbers stay private. Keep payments online through Vendibook.</p>
+   <p className="my-3 text-sm leading-6 text-stone-600">Messages go straight to the other person. Your transaction is protected when you pay through Vendibook.</p>
    {error&&<div role="alert" className="my-4 rounded-xl border bg-white p-4 text-sm">{error}<button onClick={()=>void load()} className="ml-2 underline">Refresh</button></div>}
    {status&&<p role="status" className="my-3 text-sm">{status}</p>}
    {!thread&&!isLoading&&<div className="my-5 space-y-4">
@@ -75,8 +74,8 @@ function ManagedInquiryThread({id}:{id:string}){
      {thread.role==='support'&&m.held&&<div className="mt-4 border-t pt-4">
       {m.send_started_at?<p className="text-sm text-amber-800">Dispatch was started. Reconcile the Resend record before retrying; this message remains private until delivery is recorded.</p>:<>
        <label className="text-xs font-medium" htmlFor={`review-${m.id}`}>Reviewed message to send</label>
-       <Textarea id={`review-${m.id}`} value={drafts[m.id]??maskContactDetails(m.body)} onChange={e=>setDrafts(d=>({...d,[m.id]:e.target.value}))} rows={4} maxLength={5000} className="mt-2 text-base"/>
-       <Button variant="cta" className="mt-3" disabled={busy} onClick={async()=>{setBusy(true);setError('');try{await call('review',{message_id:m.id,decision:'release',message:drafts[m.id]??maskContactDetails(m.body)});setStatus('Reviewed email sent. The message is now visible to its recipient.');await load();}catch(e){setError(e instanceof Error?e.message:'Dispatch could not be confirmed. Check Resend before retrying.');}finally{setBusy(false);}}}>Approve and send relay</Button>
+       <Textarea id={`review-${m.id}`} value={drafts[m.id]??m.body} onChange={e=>setDrafts(d=>({...d,[m.id]:e.target.value}))} rows={4} maxLength={5000} className="mt-2 text-base"/>
+       <Button variant="cta" className="mt-3" disabled={busy} onClick={async()=>{setBusy(true);setError('');try{await call('review',{message_id:m.id,decision:'release',message:drafts[m.id]??m.body});setStatus('Reviewed email sent. The message is now visible to its recipient.');await load();}catch(e){setError(e instanceof Error?e.message:'Dispatch could not be confirmed. Check Resend before retrying.');}finally{setBusy(false);}}}>Approve and send relay</Button>
       </>}
      </div>}
     </li>)}</ol>

@@ -491,6 +491,13 @@
       "when": 1797562502717,
       "tag": "0069_fix_false_email_detection_in_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1797720496929,
+      "tag": "0070_allow_contact_details_in_messages",
+      "breakpoints": true
     }
   ]
 }

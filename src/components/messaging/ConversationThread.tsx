@@ -27,7 +27,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useConversationMessages, ConversationMessage } from '@/hooks/useConversationMessages';
 import { useMessageReactions } from '@/hooks/useMessageReactions';
 import { useTypingIndicator } from '@/hooks/useTypingIndicator';
-import { detectPII } from '@/lib/piiDetection';
+import { PaymentProtectionNote } from './PaymentProtectionNote';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import TypingIndicator from './TypingIndicator';
@@ -225,7 +225,6 @@ const ConversationThread = ({ conversationId, compactSafety = false, listingCard
   const { isOtherTyping, broadcastTyping, stopTyping } = useTypingIndicator(conversationId);
 
   const [inputValue, setInputValue] = useState('');
-  const [piiError, setPiiError] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
   const [attachment, setAttachment] = useState<{
     file: File;
@@ -255,20 +254,6 @@ const ConversationThread = ({ conversationId, compactSafety = false, listingCard
       markAsRead();
     }
   }, [isAuthorized, messages.length, markAsRead]);
-
-  // Check for PII as user types
-  useEffect(() => {
-    if (inputValue) {
-      const piiResult = detectPII(inputValue);
-      if (piiResult.hasPII) {
-        setPiiError("For safety, sharing phone numbers or email addresses isn't allowed. Please keep communication in Vendibook.");
-      } else {
-        setPiiError(null);
-      }
-    } else {
-      setPiiError(null);
-    }
-  }, [inputValue]);
 
   // Cleanup attachment preview URL
   useEffect(() => {
@@ -317,7 +302,7 @@ const ConversationThread = ({ conversationId, compactSafety = false, listingCard
   };
 
   const handleSend = async () => {
-    if (isSending || (!inputValue.trim() && !attachment) || piiError) return;
+    if (isSending || (!inputValue.trim() && !attachment)) return;
 
     stopTyping();
     setSendError(null);
@@ -333,7 +318,6 @@ const ConversationThread = ({ conversationId, compactSafety = false, listingCard
     const result = await sendMessage(inputValue.trim(), attachmentData);
     if (result.success) {
       setInputValue('');
-      setPiiError(null);
       removeAttachment();
     } else if (result.error) {
       setSendError(result.error);
@@ -465,11 +449,11 @@ const ConversationThread = ({ conversationId, compactSafety = false, listingCard
         {isOtherTyping && <TypingIndicator name={otherPartyName} />}
       </div>
 
-      {/* PII Warning */}
-      {(piiError || sendError) && (
+      {/* Send error */}
+      {sendError && (
         <Alert variant="destructive" className="mx-4 mb-2 w-auto sm:mx-6">
           <AlertTriangle className="h-4 w-4" />
-          <AlertDescription className="text-sm">{piiError || sendError}</AlertDescription>
+          <AlertDescription className="text-sm">{sendError}</AlertDescription>
         </Alert>
       )}
 
@@ -551,7 +535,7 @@ const ConversationThread = ({ conversationId, compactSafety = false, listingCard
           />
           <Button
             onClick={handleSend}
-            disabled={(!inputValue.trim() && !attachment) || isSending || !!piiError}
+            disabled={(!inputValue.trim() && !attachment) || isSending}
             size="icon"
             className="message-send h-11 w-11 flex-shrink-0 !rounded-full"
             aria-label="Send message"
@@ -563,6 +547,7 @@ const ConversationThread = ({ conversationId, compactSafety = false, listingCard
             )}
           </Button>
         </div>
+        <PaymentProtectionNote className="mt-2 px-1" />
       </div>
     </div>
   );

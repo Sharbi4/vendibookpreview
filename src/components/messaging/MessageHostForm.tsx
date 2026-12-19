@@ -1,4 +1,5 @@
 import { sendMarketplaceMessage, messageSendError } from '@/lib/messageSafety';
+import { PaymentProtectionNote } from './PaymentProtectionNote';
 import './messaging.css';
 import { useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -135,7 +136,7 @@ const MessageHostForm = ({
         className="message-composer min-h-[132px] max-h-[280px] resize-y text-base leading-relaxed border-[1.5px] border-white/10 rounded-md p-4 align-top focus-visible:ring-primary/30"
         disabled={isLoading}
       />
-      <p className="text-xs text-muted-foreground">Keep phone numbers and email addresses out of your message. Chat here on Vendibook.</p>
+      <PaymentProtectionNote />
       <Button
         onClick={handleSend}
         disabled={isLoading || !message.trim()}

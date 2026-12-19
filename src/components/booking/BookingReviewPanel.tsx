@@ -364,8 +364,7 @@ export function BookingReviewPanel({
           placeholder="Tell them about your event or how you'll use this rental…"
         />
         <p className="mt-2 text-xs text-muted-foreground">
-          Sent with your request. Keep contact details in Vendibook messaging until the booking is
-          confirmed.
+          Sent with your request. Your transaction is protected when you pay through Vendibook.
         </p>
       </Section>
     </div>

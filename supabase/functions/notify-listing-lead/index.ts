@@ -6,16 +6,13 @@
 // recipients or inject content. Idempotency keys are derived from the lead
 // id, so repeat calls never double-send.
 //
-// Buyer contact details go to the concierge inbox only — the seller gets the
-// question, not the buyer's email/phone — so the deal stays on Vendibook.
-//
-// Guests are unverified, so this must not become a way around the member
-// trust gate (phone + ID before contacting members):
+// Guest messages go person to person (owner 2026-12-19): the listing_leads
+// insert already delivers the message to the seller automatically through
+// managed-inquiries, so a plain message emails nobody at Vendibook. Staff are
+// emailed only for a request to buy or book, which Vendibook has to action.
 // - The seller is always read from listings.host_id; the client-supplied
 //   listing_leads.host_id is never trusted.
-// - Questions containing contact details or links, flagged by
-//   message-risk-scan, or unscannable are held: only the concierge inbox
-//   hears about them. Over the rate limits, nobody is emailed.
+// - Over the rate limits, nobody is emailed.
 // - Buyer confirmations go out at most once per email per day so the form
 //   can't be used to mail-bomb someone else's address.
 import { getCronSecret } from '../_shared/callerGuard.ts'
@@ -25,11 +22,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 import { invokeTransactionalEmail } from '../_shared/invokeTransactionalEmail.ts'
-import { notifyUser } from '../_shared/notify.ts'
-import { hasContactDetails, maskContactDetails } from '../_shared/contactPatterns.ts'
+import { PAYMENT_PROTECTION_REMINDER } from '../_shared/managedRelayPolicy.ts'
 import { adminAlertEmails, adminNoticeKey } from '../_shared/adminRecipients.ts'
 
-// Owner 2026-10-25: all messages relay through Vendibook; alert the admin team, never the seller.
 const GUEST_SOURCES = ['guest_inquiry', 'guest_request_to_buy', 'guest_request_to_book']
 const SITE_URL = 'https://vendibook.com'
 // Only act on fresh leads so old ids can't be replayed.
@@ -86,7 +81,6 @@ Deno.serve(async (req) => {
     ? `$${Number(listing.price_sale).toLocaleString('en-US')}`
     : listing.price_daily ? `$${Number(listing.price_daily).toLocaleString('en-US')}/day` : ''
   const question = lead.message?.trim() || '(no message, buyer asked for more info)'
-  const sellerQuestion = maskContactDetails(question)
   const buyerFirst = lead.name?.trim().split(/\s+/)[0] || undefined
 
   const { data: seller } = sellerId
@@ -128,35 +122,20 @@ Deno.serve(async (req) => {
     return json({ skipped: true, reason: 'rate limited' })
   }
 
-  // Same AI review that chat messages and offers get. Fail closed: if the
-  // scan can't run, the seller isn't notified and the concierge follows up.
-  let risk: { flagged: boolean; score?: number; error?: string } = { flagged: false }
+  // Same AI risk review that chat messages and offers get. It never blocks
+  // delivery; it alerts staff on its own when something looks like a scam.
   if (lead.message?.trim()) {
-    try {
-      const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/message-risk-scan`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-cron-secret': await getCronSecret(),
-          Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
-        },
-        body: JSON.stringify({ kind: 'listing_lead', id: lead.id }),
-      })
-      const body = await res.json().catch(() => ({}))
-      risk = res.ok ? { flagged: !!body.flagged, score: body.score } : { flagged: false, error: `scan ${res.status}` }
-    } catch (err) {
-      risk = { flagged: false, error: String(err) }
-    }
+    await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/message-risk-scan`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-cron-secret': await getCronSecret(),
+        Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
+      },
+      body: JSON.stringify({ kind: 'listing_lead', id: lead.id }),
+    }).then((res) => res.body?.cancel()).catch((err) => console.warn('[notify-listing-lead] risk scan failed', String(err)))
   }
-
-  const contactDetails = hasContactDetails(question)
-  const holdReasons = [
-    hostMismatch && 'host_id does not match listing owner',
-    contactDetails && 'question contains contact details or links',
-    risk.flagged && `AI risk ${risk.score}/100`,
-    risk.error && `risk scan unavailable (${risk.error})`,
-  ].filter(Boolean) as string[]
-  const held = holdReasons.length > 0
+  const isRequest = lead.source !== 'guest_inquiry'
 
   // Once per email per day.
   const { count: priorBuyerLeads } = await supabase
@@ -167,84 +146,53 @@ Deno.serve(async (req) => {
 
   const sends: Promise<{ error?: unknown } | unknown>[] = []
 
-  // 1) Concierge team: full lead so the team can screen and relay it.
-  const kindLabel = lead.source === 'guest_request_to_buy' ? 'Guest request to buy' : lead.source === 'guest_request_to_book' ? 'Guest request to book' : 'Guest message'
-  for (const recipient of adminAlertEmails()) sends.push(invokeTransactionalEmail({
-    templateName: 'support-reply',
-    recipientEmail: recipient,
-    idempotencyKey: adminNoticeKey(`listing-lead-internal-${lead.id}`, recipient),
-    templateData: {
-      firstName: 'Vendibook Concierge',
-      subject: `${held ? '[HELD] ' : ''}${kindLabel}: ${title}${price ? ` (${price})` : ''}`,
-      bodyParagraphs: [
-        ...(held ? [`HELD: the seller was NOT notified. Review before connecting. Reasons: ${holdReasons.join('; ')}.`] : []),
-        `A logged-out buyer asked about ${title}${where ? ` in ${where}` : ''}: ${listingUrl}`,
-        `Buyer: ${lead.name || '(no name)'} · ${lead.email} · ${lead.phone || '(no phone)'}`,
-        `Question: ${question}`,
-        `Seller: ${seller?.full_name || '(unknown)'} · ${seller?.email || '(no email)'}`,
-        held ? 'Unverified guest: verify the buyer before passing anything to the seller.' : 'Connect both sides within 1 business hour.',
-      ],
-      signedBy: 'Vendibook Lead Router',
-      signedTitle: 'Internal Notification',
-    },
-  }))
-
-  // 2) Seller heads-up (question only, no buyer contact details).
-  if (false && !held && seller?.email) {
-    const { data: prefs } = await supabase
-      .from('notification_preferences')
-      .select('sale_email')
-      .eq('user_id', seller.id)
-      .maybeSingle()
-    if (prefs?.sale_email !== false) {
-      sends.push(invokeTransactionalEmail({
-        templateName: 'support-reply',
-        recipientEmail: seller.email,
-        idempotencyKey: `listing-lead-seller-${lead.id}`,
-        templateData: {
-          firstName: seller.first_name || seller.full_name?.split(' ')[0] || undefined,
-          subject: `A buyer is asking about ${title}`,
-          bodyParagraphs: [
-            `${buyerFirst ? `${buyerFirst}, a buyer,` : 'A buyer'} just asked about ${title}:`,
-            `"${sellerQuestion}"`,
-            'Our concierge team is connecting you with them now. Sellers who reply fast sell faster, so keep an eye on your Vendibook messages and phone today.',
-            `Your listing: ${listingUrl}`,
-          ],
-          signedBy: 'Vendibook Concierge',
-          signedTitle: 'Concierge Team',
-        },
-      }))
-    }
+  // 1) Staff: only requests to buy or book, which Vendibook has to action
+  //    (sale invoice / booking). Plain messages go straight to the seller.
+  if (isRequest) {
+    const kindLabel = lead.source === 'guest_request_to_buy' ? 'Guest request to buy' : 'Guest request to book'
+    for (const recipient of adminAlertEmails()) sends.push(invokeTransactionalEmail({
+      templateName: 'support-reply',
+      recipientEmail: recipient,
+      idempotencyKey: adminNoticeKey(`listing-lead-internal-${lead.id}`, recipient),
+      templateData: {
+        firstName: 'Vendibook team',
+        subject: `${kindLabel}: ${title}${price ? ` (${price})` : ''}`,
+        bodyParagraphs: [
+          `A signed-out buyer sent a request for ${title}${where ? ` in ${where}` : ''}: ${listingUrl}`,
+          `Buyer: ${lead.name || '(no name)'} · ${lead.email} · ${lead.phone || '(no phone)'}`,
+          `Request: ${question}`,
+          `Seller: ${seller?.full_name || '(unknown)'} · ${seller?.email || '(no email)'}`,
+          ...(hostMismatch ? ['Check: the seller on this request did not match the listing owner.'] : []),
+          'The message itself was delivered to the seller automatically. This request still needs you.',
+        ],
+        signedBy: 'Vendibook',
+        signedTitle: 'Internal Notification',
+      },
+    }))
   }
 
-  // 3) Buyer confirmation.
+  // 2) Buyer confirmation.
   if (sendBuyerConfirmation) sends.push(invokeTransactionalEmail({
     templateName: 'support-reply',
     recipientEmail: lead.email,
     idempotencyKey: `listing-lead-buyer-${lead.id}`,
     templateData: {
       firstName: buyerFirst,
-      subject: `We got your question about ${title}`,
+      subject: isRequest ? `We got your request for ${title}` : `Your message about ${title} was sent`,
       bodyParagraphs: [
-        `Thanks for asking about ${title}. We'll review your request and follow up within 1 business hour (Mon–Fri, 9am–5pm AZ time).`,
-        `Your question: "${question}"`,
+        isRequest
+          ? `Thanks for your request for ${title}. We'll follow up within 1 business hour (Mon–Fri, 9am–5pm AZ time).`
+          : `Your message about ${title} went straight to the seller. Their reply will arrive at this email address, and you can answer by replying to it.`,
+        `Your message: "${question}"`,
+        PAYMENT_PROTECTION_REMINDER,
         `Create a free account to track your requests: ${SITE_URL}/auth`,
       ],
-      signedBy: 'Vendibook Concierge',
-      signedTitle: 'Concierge Team',
+      signedBy: 'The Vendibook Team',
+      signedTitle: 'Customer Support',
     },
   }))
 
-  // 4) In-app notification for the seller.
-  if (false && !held && sellerId) await notifyUser(supabase, {
-    userId: sellerId,
-    type: 'listing_lead',
-    title: 'New buyer question',
-    message: `A buyer asked about ${title}: "${sellerQuestion.slice(0, 140)}"`,
-    link: `/listing/${lead.listing_id}`,
-    dedupeKey: `listing-lead-${lead.id}`,
-  })
-
+  if (!sends.length) return json({ success: true })
   const results = await Promise.all(sends)
   const failed = results.filter((r) => (r as { error?: unknown })?.error)
   if (failed.length === results.length) {
@@ -253,6 +201,5 @@ Deno.serve(async (req) => {
   }
   if (failed.length) console.warn('[notify-listing-lead] some sends failed', { leadId, failed: failed.length })
 
-  if (held) console.warn('[notify-listing-lead] held from seller', { leadId, holdReasons })
   return json({ success: true })
 })
