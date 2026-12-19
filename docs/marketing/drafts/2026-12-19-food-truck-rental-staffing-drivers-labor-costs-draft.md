@@ -7,7 +7,7 @@ author: Vendibook Editorial Team
 category: business-tips
 image: /__l5e/assets-v1/78a0b480-c0f5-46c4-ab71-eb155999e5c9/food-truck-crew-night-service.webp
 canonical: https://vendibook.com/blog/food-truck-rental-staffing-drivers-labor-costs
-status: draft
+status: published
 datePublished: 2026-12-19
 ---
 
