@@ -39,4 +39,3 @@
 - Blog article typography (headings, lists, spacing) comes from scoped `.article-body` rules in src/index.css; the Tailwind typography plugin is not enabled, so `prose-*` classes are no-ops. Why: enabling the plugin globally would restyle legal, help, consent and chat text.
 - Atlas/Allison live rules: see src/lib/atlas/AGENTS.md.
 - Seller email quick replies share sellerQuickReplies with the inquiry page; links draft only, and down payments never imply total offers. Why: safe, consistent seller consent.
-- Public listing Q&A writes go only through ask_listing_question / answer_listing_question / set_listing_question_hidden; `public_question_problem` refuses contact details, links and payment apps (private messages allow them); asker emails stay in service-only listing_question_askers. SQL + PGlite test in supabase/functions/listing-question-notify/schema.sql, run with vitest.meta-muse.config.ts. Why: public text must not carry contact details or expose askers.
