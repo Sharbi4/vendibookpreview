@@ -15,6 +15,7 @@ interface ListingQuestion {
   question: string;
   answer: string | null;
   answered_at: string | null;
+  answer_hidden: boolean;
   status: string;
   created_at: string;
 }
@@ -36,6 +37,16 @@ const notify = (questionId: string, event: 'asked' | 'answered') =>
 export function ListingQuestions({ listingId, isOwner, ownerLabel }: ListingQuestionsProps) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const { data: isAdmin = false } = useQuery({
+    queryKey: ['listing-question-moderator', user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('is_admin', { user_id: user!.id });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  const canModerate = !!user && (isOwner || isAdmin);
   const sectionRef = useRef<HTMLDivElement>(null);
   const queryKey = ['listing-questions', listingId, user?.id ?? null];
   const [question, setQuestion] = useState('');
@@ -51,7 +62,7 @@ export function ListingQuestions({ listingId, isOwner, ownerLabel }: ListingQues
     queryFn: async () => {
       const { data, error } = await supabase
         .from('listing_questions')
-        .select('id, asker_name, question, answer, answered_at, status, created_at')
+        .select('id, asker_name, question, answer, answered_at, answer_hidden, status, created_at')
         .eq('listing_id', listingId)
         .order('created_at', { ascending: false })
         .order('id')
@@ -109,13 +120,22 @@ export function ListingQuestions({ listingId, isOwner, ownerLabel }: ListingQues
     onSuccess: refresh,
   });
 
+  const answerHideMutation = useMutation({
+    mutationFn: async ({ id, hidden }: { id: string; hidden: boolean }) => {
+      const { error } = await supabase.rpc('set_listing_answer_hidden', { p_question_id: id, p_hidden: hidden });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => { setEditing(null); refresh(); },
+  });
+
   const submitQuestion = (event: FormEvent) => {
     event.preventDefault();
     setPosted(false);
     askMutation.mutate();
   };
 
-  const shown = showAll ? questions : questions.slice(0, COLLAPSED_COUNT);
+  const available = canModerate ? questions : questions.filter((q) => q.status === 'visible');
+  const shown = showAll ? available : available.slice(0, COLLAPSED_COUNT);
 
   return (
     <div id="questions" ref={sectionRef} className="scroll-mt-24">
@@ -124,7 +144,7 @@ export function ListingQuestions({ listingId, isOwner, ownerLabel }: ListingQues
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <MessageCircleQuestion className="h-5 w-5 text-primary" aria-hidden="true" />
           Questions &amp; answers
-          {questions.length > 0 && <span className="text-sm font-normal text-muted-foreground">({questions.length})</span>}
+          {available.length > 0 && <span className="text-sm font-normal text-muted-foreground">({available.length})</span>}
         </h2>
         <p className="text-sm text-muted-foreground">
           {isOwner
@@ -140,7 +160,7 @@ export function ListingQuestions({ listingId, isOwner, ownerLabel }: ListingQues
           <button type="button" className="underline" onClick={() => refetch()}>Try again</button>
         </p>
       )}
-      {!isLoading && !isError && questions.length === 0 && (
+      {!isLoading && !isError && available.length === 0 && (
         <p className="text-sm text-muted-foreground">
           {isOwner ? 'No questions yet.' : 'No questions yet. Be the first to ask.'}
         </p>
@@ -149,7 +169,7 @@ export function ListingQuestions({ listingId, isOwner, ownerLabel }: ListingQues
       {shown.length > 0 && (
         <ul className="space-y-4">
           {shown.map((q) => {
-            const answering = isOwner && q.status === 'visible' && (!q.answer || editing === q.id);
+            const answering = isOwner && !q.answer_hidden && q.status === 'visible' && (!q.answer || editing === q.id);
             const draft = drafts[q.id] ?? '';
             const failed = answerMutation.isError && answerMutation.variables?.id === q.id;
             return (
@@ -158,10 +178,12 @@ export function ListingQuestions({ listingId, isOwner, ownerLabel }: ListingQues
                   <p className="text-sm font-medium text-foreground break-words"><span className="text-primary">Q:</span> {q.question}</p>
                   <p className="text-xs text-muted-foreground">
                     {q.asker_name} · {day(q.created_at)}
-                    {q.status === 'hidden' && ' · Removed, only you can see this'}
+                    {q.status === 'hidden' && ' · Hidden from public view'}
                   </p>
                 </div>
-                {q.answer && editing !== q.id ? (
+                {q.answer_hidden ? (
+                  <p className="text-xs text-muted-foreground">Answer hidden from public view.</p>
+                ) : q.answer && editing !== q.id ? (
                   <div className="border-l-2 border-primary/50 pl-3">
                     <p className="text-sm text-foreground whitespace-pre-line break-words"><span className="font-medium">A:</span> {q.answer}</p>
                     <p className="text-xs text-muted-foreground">
@@ -199,9 +221,9 @@ export function ListingQuestions({ listingId, isOwner, ownerLabel }: ListingQues
                   </form>
                 )}
 
-                {isOwner && (
+                {canModerate && (
                   <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                    {q.answer && editing !== q.id && q.status === 'visible' && (
+                    {isOwner && q.answer && editing !== q.id && q.status === 'visible' && (
                       <button
                         type="button"
                         className="underline hover:text-foreground"
@@ -216,8 +238,17 @@ export function ListingQuestions({ listingId, isOwner, ownerLabel }: ListingQues
                       disabled={hideMutation.isPending}
                       onClick={() => hideMutation.mutate({ id: q.id, hidden: q.status === 'visible' })}
                     >
-                      {q.status === 'visible' ? 'Remove question' : 'Show question again'}
+                      {q.status === 'visible' ? 'Hide question' : 'Restore question'}
                     </button>
+                    {(q.answer || q.answer_hidden) && (
+                      <button type="button" className="underline hover:text-foreground"
+                        disabled={answerHideMutation.isPending || answerMutation.isPending}
+                        onClick={() => answerHideMutation.mutate({ id: q.id, hidden: !q.answer_hidden })}>
+                        {q.answer_hidden ? 'Restore answer' : 'Hide answer'}
+                      </button>
+                    )}
+                    {hideMutation.isError && hideMutation.variables?.id === q.id && <p role="alert" className="text-destructive">{hideMutation.error.message}</p>}
+                    {answerHideMutation.isError && answerHideMutation.variables?.id === q.id && <p role="alert" className="text-destructive">{answerHideMutation.error.message}</p>}
                   </div>
                 )}
               </li>
@@ -226,9 +257,9 @@ export function ListingQuestions({ listingId, isOwner, ownerLabel }: ListingQues
         </ul>
       )}
 
-      {questions.length > COLLAPSED_COUNT && (
+      {available.length > COLLAPSED_COUNT && (
         <Button type="button" variant="outline" size="sm" onClick={() => setShowAll((v) => !v)}>
-          {showAll ? 'Show fewer questions' : `Show all ${questions.length} questions`}
+          {showAll ? 'Show fewer questions' : `Show all ${available.length} questions`}
         </Button>
       )}
 

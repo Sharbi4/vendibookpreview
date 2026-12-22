@@ -6335,9 +6335,34 @@ export type Database = {
           },
         ]
       }
+      listing_question_hidden_answers: {
+        Row: {
+          answer: string
+          question_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          question_id: string
+        }
+        Update: {
+          answer?: string
+          question_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_question_hidden_answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: true
+            referencedRelation: "listing_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_questions: {
         Row: {
           answer: string | null
+          answer_hidden: boolean
           answered_at: string | null
           asker_name: string
           created_at: string
@@ -6350,6 +6375,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           answer?: string | null
+          answer_hidden?: boolean
           answered_at?: string | null
           asker_name: string
           created_at?: string
@@ -6361,6 +6387,7 @@ export type Database = {
         }
         Update: {
           answer?: string | null
+          answer_hidden?: boolean
           answered_at?: string | null
           asker_name?: string
           created_at?: string
@@ -18142,6 +18169,10 @@ export type Database = {
       send_marketplace_message: {
         Args: { attachment?: Json; body: string; kind: string; thread: string }
         Returns: Json
+      }
+      set_listing_answer_hidden: {
+        Args: { p_hidden: boolean; p_question_id: string }
+        Returns: undefined
       }
       set_listing_question_hidden: {
         Args: { p_hidden: boolean; p_question_id: string }
