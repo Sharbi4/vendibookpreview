@@ -498,6 +498,20 @@
       "when": 1797720496929,
       "tag": "0070_allow_contact_details_in_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797910453317,
+      "tag": "0071_listing_public_questions",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797910478565,
+      "tag": "0072_listing_question_askers_private",
+      "breakpoints": true
     }
   ]
 }

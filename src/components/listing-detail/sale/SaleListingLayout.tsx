@@ -13,6 +13,7 @@ import EnhancedPhotoGallery from '@/components/listing-detail/EnhancedPhotoGalle
 import CollapsibleDescription from '@/components/listing-detail/CollapsibleDescription';
 import PromoVideoPlayer from '@/components/listing/PromoVideoPlayer';
 import ReviewsSection from '@/components/reviews/ReviewsSection';
+import { ListingQuestions } from '@/components/listing-detail/ListingQuestions';
 import RelatedListings from '@/components/listing-detail/RelatedListings';
 import { FavoriteButton } from '@/components/listing/FavoriteButton';
 import { FeaturedBadge } from '@/components/listing/FeaturedBadge';
@@ -223,6 +224,8 @@ export const SaleListingLayout = ({
               latitude={listing.latitude}
               longitude={listing.longitude}
             />
+
+            <ListingQuestions listingId={listing.id} isOwner={isOwner} ownerLabel="seller" />
 
             {/* Reviews */}
             <SaleCard padding="lg" className="space-y-2">

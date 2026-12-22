@@ -1,0 +1,1 @@
+REVOKE ALL ON public.listing_question_askers FROM PUBLIC, anon, authenticated;

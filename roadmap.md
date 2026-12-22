@@ -1,5 +1,7 @@
 # Roadmap
 
+- [done] Public Questions & answers on sale and rental listings: guests and members ask, owners answer publicly, contact details/links refused, owner and asker notified. 7 database tests plus phone/desktop checks with sample questions; no real question posted. Backend live; page section needs Publish.
+
 - [done] Project monitoring: mobile Filters location suggestions stay inside the modal's interaction boundary; city selection, current-location action and scrolling checked without changing search logic. Preview only.
 
 - [done] Project monitoring: repeat chat-call dialog regression fixed; 18 call tests and isolated desktop/mobile browser checks cover pending/new/answered/error states. No real calls or publication.

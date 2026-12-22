@@ -6,6 +6,7 @@ import EnhancedPhotoGallery from '@/components/listing-detail/EnhancedPhotoGalle
 import CollapsibleDescription from '@/components/listing-detail/CollapsibleDescription';
 import PromoVideoPlayer from '@/components/listing/PromoVideoPlayer';
 import ReviewsSection from '@/components/reviews/ReviewsSection';
+import { ListingQuestions } from '@/components/listing-detail/ListingQuestions';
 import RelatedListings from '@/components/listing-detail/RelatedListings';
 import OwnerBanner from '@/components/listing-detail/OwnerBanner';
 import { FavoriteButton } from '@/components/listing/FavoriteButton';
@@ -337,6 +338,8 @@ export const RentalListingLayout = ({
                 isOwner={isOwner}
               />
             )}
+
+            <ListingQuestions listingId={listing.id} isOwner={isOwner} ownerLabel="host" />
 
             {/* Reviews */}
             <SaleCard padding="lg" className="space-y-2">

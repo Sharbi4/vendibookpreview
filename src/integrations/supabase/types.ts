@@ -6299,6 +6299,94 @@ export type Database = {
           },
         ]
       }
+      listing_question_askers: {
+        Row: {
+          asker_notified_at: string | null
+          created_at: string
+          email: string
+          question_id: string
+          seller_notified_at: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          asker_notified_at?: string | null
+          created_at?: string
+          email: string
+          question_id: string
+          seller_notified_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          asker_notified_at?: string | null
+          created_at?: string
+          email?: string
+          question_id?: string
+          seller_notified_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_question_askers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: true
+            referencedRelation: "listing_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listing_questions: {
+        Row: {
+          answer: string | null
+          answered_at: string | null
+          asker_name: string
+          created_at: string
+          host_id: string
+          id: string
+          listing_id: string
+          question: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          asker_name: string
+          created_at?: string
+          host_id: string
+          id?: string
+          listing_id: string
+          question: string
+          status?: string
+        }
+        Update: {
+          answer?: string | null
+          answered_at?: string | null
+          asker_name?: string
+          created_at?: string
+          host_id?: string
+          id?: string
+          listing_id?: string
+          question?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_questions_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_questions_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "public_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_rental_terms: {
         Row: {
           confirmed: boolean
@@ -16769,6 +16857,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      answer_listing_question: {
+        Args: { p_answer: string; p_question_id: string }
+        Returns: undefined
+      }
       append_managed_inquiry_message: {
         Args: {
           p_actor: string
@@ -16782,6 +16874,15 @@ export type Database = {
       apply_featured_subscription_period: {
         Args: { p_attempt: string; p_paid_through: string }
         Returns: undefined
+      }
+      ask_listing_question: {
+        Args: {
+          p_email?: string
+          p_listing_id: string
+          p_name?: string
+          p_question: string
+        }
+        Returns: string
       }
       bs_add_member_by_email: {
         Args: { p_email: string; p_manufacturer_id: string; p_role?: string }
@@ -17741,6 +17842,8 @@ export type Database = {
         Args: { _fallback?: string; _user_id: string }
         Returns: string
       }
+      public_question_name: { Args: { full_name: string }; Returns: string }
+      public_question_problem: { Args: { body: string }; Returns: string }
       publish_buyermatch_monitoring_report: {
         Args: {
           _campaign: string
@@ -18039,6 +18142,10 @@ export type Database = {
       send_marketplace_message: {
         Args: { attachment?: Json; body: string; kind: string; thread: string }
         Returns: Json
+      }
+      set_listing_question_hidden: {
+        Args: { p_hidden: boolean; p_question_id: string }
+        Returns: undefined
       }
       set_message_block: {
         Args: { blocked: boolean; kind: string; thread: string }
