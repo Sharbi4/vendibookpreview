@@ -1,2 +1,2 @@
 import { defineConfig } from 'vitest/config';
-export default defineConfig({ test: { environment: 'node', include: ['src/test/growth/metaMuseDatabase.test.ts', 'src/test/listings/listingQuestions.database.test.ts'] } });
+export default defineConfig({ test: { environment: 'node', include: ['src/test/growth/metaMuseDatabase.test.ts', 'src/test/listings/listingQuestions.database.test.ts', 'src/test/messaging/messageAttachmentAccess.test.ts'] } });

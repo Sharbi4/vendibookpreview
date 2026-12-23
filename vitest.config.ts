@@ -10,7 +10,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     // Isolated PostgreSQL suites run with vitest.meta-muse.config.ts (Node, no DOM setup).
-    exclude: ['src/test/growth/metaMuseDatabase.test.ts', 'src/test/listings/listingQuestions.database.test.ts', '**/node_modules/**'],
+    exclude: ['src/test/growth/metaMuseDatabase.test.ts', 'src/test/listings/listingQuestions.database.test.ts', 'src/test/messaging/messageAttachmentAccess.test.ts', '**/node_modules/**'],
   },
   resolve: {
     alias: {

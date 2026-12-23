@@ -1,4 +1,5 @@
 import { sendMarketplaceMessage, messageSendError } from '@/lib/messageSafety';
+import { attachmentUploadPath } from '@/lib/messageAttachments';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -49,8 +50,7 @@ export const useBookingMessages = (bookingId: string) => {
   const uploadAttachment = async (file: File): Promise<{ url: string; name: string; type: string } | null> => {
     if (!user) return null;
 
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+    const fileName = attachmentUploadPath(user.id, bookingId, file.name);
 
     const { error: uploadError } = await supabase.storage
       .from('message-attachments')
@@ -61,12 +61,13 @@ export const useBookingMessages = (bookingId: string) => {
       throw uploadError;
     }
 
-    const { data: { publicUrl } } = supabase.storage
+    const { data, error } = await supabase.storage
       .from('message-attachments')
-      .getPublicUrl(fileName);
+      .createSignedUrl(fileName, 60 * 60 * 24 * 7);
+    if (error || !data?.signedUrl) throw new Error('Your file could not be uploaded. Please try again.');
 
     return {
-      url: publicUrl,
+      url: data.signedUrl,
       name: file.name,
       type: file.type,
     };

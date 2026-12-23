@@ -253,6 +253,7 @@ export const MessageThread: React.FC<MessageThreadProps> = ({
             className="h-[60px] w-[50px] shrink-0"
             onClick={() => fileInputRef.current?.click()}
             disabled={isSending}
+            aria-label="Attach a photo or file"
           >
             <Paperclip className="h-4 w-4" />
           </Button>
@@ -267,6 +268,7 @@ export const MessageThread: React.FC<MessageThreadProps> = ({
           <Button
             onClick={handleSend}
             disabled={(!newMessage.trim() && !selectedFile) || isSending}
+            aria-label="Send message"
             size="icon"
             className="h-[60px] w-[60px] shrink-0"
           >

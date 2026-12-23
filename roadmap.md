@@ -1,5 +1,7 @@
 # Roadmap
 
+- [done] Dec 23 attachment report (owner confirmed): conversation uploads now use the sender-owned folder; only conversation participants can read posted attachments; listing/booking messages refresh private links; booking uploads no longer use public URLs. Five focused tests and sample-only phone/desktop upload, rendering and retry checks pass. Storage rules live; site changes need Publish. No real messages sent.
+
 - [done] Public Q&A moderation: seller/admin hide and restore questions and answers; hidden-answer text stays private. 12 database tests and sample-content phone/desktop browser checks pass; backend live, controls need Publish. No customer content changed.
 
 - [done] Public Questions & answers on sale and rental listings: guests and members ask, owners answer publicly, contact details/links refused, owner and asker notified. 7 database tests plus phone/desktop checks with sample questions; no real question posted. Backend live; page section needs Publish.
