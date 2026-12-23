@@ -11,6 +11,7 @@ import { useBookingMessages } from '@/hooks/useBookingMessages';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useAttachmentUrl } from '@/lib/messageAttachments';
 
 interface MessageThreadProps {
   bookingId: string;
@@ -26,6 +27,43 @@ const ALLOWED_FILE_TYPES = [
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
+
+const isImageAttachment = (type: string | null) => type?.startsWith('image/');
+const isPdfAttachment = (type: string | null) => type === 'application/pdf';
+
+const BookingAttachment = ({ url: savedUrl, name, type }: { url: string | null; name: string | null; type: string | null }) => {
+    const url = useAttachmentUrl(savedUrl);
+    if (!url || !name) return null;
+
+    if (isImageAttachment(type)) {
+      return (
+        <a href={url} target="_blank" rel="noopener noreferrer" className="block mt-2">
+          <img 
+            src={url} 
+            alt={name} 
+            className="max-w-[200px] max-h-[200px] rounded-md object-cover hover:opacity-90 transition-opacity"
+          />
+        </a>
+      );
+    }
+
+    return (
+      <a 
+        href={url} 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="flex items-center gap-2 mt-2 p-2 rounded-md bg-background/50 hover:bg-background/80 transition-colors"
+      >
+        {isPdfAttachment(type) ? (
+          <FileText className="h-4 w-4 text-red-500" />
+        ) : (
+          <FileText className="h-4 w-4 text-blue-500" />
+        )}
+        <span className="text-xs truncate max-w-[150px]">{name}</span>
+        <Download className="h-3 w-3 ml-auto" />
+      </a>
+    );
+  };
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
@@ -120,42 +158,6 @@ export const MessageThread: React.FC<MessageThreadProps> = ({
     }
   };
 
-  const isImageAttachment = (type: string | null) => type?.startsWith('image/');
-  const isPdfAttachment = (type: string | null) => type === 'application/pdf';
-
-  const renderAttachment = (url: string | null, name: string | null, type: string | null) => {
-    if (!url || !name) return null;
-
-    if (isImageAttachment(type)) {
-      return (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="block mt-2">
-          <img 
-            src={url} 
-            alt={name} 
-            className="max-w-[200px] max-h-[200px] rounded-md object-cover hover:opacity-90 transition-opacity"
-          />
-        </a>
-      );
-    }
-
-    return (
-      <a 
-        href={url} 
-        target="_blank" 
-        rel="noopener noreferrer"
-        className="flex items-center gap-2 mt-2 p-2 rounded-md bg-background/50 hover:bg-background/80 transition-colors"
-      >
-        {isPdfAttachment(type) ? (
-          <FileText className="h-4 w-4 text-red-500" />
-        ) : (
-          <FileText className="h-4 w-4 text-blue-500" />
-        )}
-        <span className="text-xs truncate max-w-[150px]">{name}</span>
-        <Download className="h-3 w-3 ml-auto" />
-      </a>
-    );
-  };
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -193,7 +195,7 @@ export const MessageThread: React.FC<MessageThreadProps> = ({
                     )}
                   >
                     <p className="text-sm whitespace-pre-wrap">{message.message}</p>
-                    {renderAttachment(message.attachment_url, message.attachment_name, message.attachment_type)}
+                    <BookingAttachment url={message.attachment_url} name={message.attachment_name} type={message.attachment_type} />
                   </div>
                   <span className="text-xs text-muted-foreground mt-1">
                     {format(new Date(message.created_at), 'MMM d, h:mm a')}

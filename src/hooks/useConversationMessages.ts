@@ -1,4 +1,5 @@
 import { sendMarketplaceMessage, messageSendError } from '@/lib/messageSafety';
+import { attachmentUploadPath } from '@/lib/messageAttachments';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -153,21 +154,21 @@ export const useConversationMessages = (conversationId: string | undefined) => {
       
       // Upload file to storage if present
       if (attachment) {
-        const fileExt = attachment.name.split('.').pop();
-        const filePath = `${conversationId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+        const filePath = attachmentUploadPath(user.id, conversationId, attachment.name);
         
         const { error: uploadError } = await supabase.storage
           .from('message-attachments')
-          .upload(filePath, attachment.file);
-          
-        if (uploadError) throw uploadError;
+          .upload(filePath, attachment.file, { contentType: attachment.type });
+
+        if (uploadError) throw new Error('Your file could not be uploaded. Please try again.');
         
         // Get signed URL for private bucket
         const { data: urlData } = await supabase.storage
           .from('message-attachments')
           .createSignedUrl(filePath, 60 * 60 * 24 * 7); // 7 days
           
-        finalAttachmentUrl = urlData?.signedUrl || null;
+        if (!urlData?.signedUrl) throw new Error('Your file could not be uploaded. Please try again.');
+        finalAttachmentUrl = urlData.signedUrl;
       }
 
       const data = await sendMarketplaceMessage('conversation', conversationId,

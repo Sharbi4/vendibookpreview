@@ -1,4 +1,5 @@
 import ThreadListingCard from '@/components/workspace/inbox/ThreadListingCard';
+import { useAttachmentUrl } from '@/lib/messageAttachments';
 import RelayStatus from '@/components/messaging/RelayStatus';
 import UnavailableConversation from './UnavailableConversation';
 import MessagingSafety from './MessagingSafety';
@@ -54,7 +55,8 @@ const formatFileSize = (bytes: number): string => {
 };
 
 const AttachmentPreview = ({ message, isOwn }: { message: ConversationMessage; isOwn: boolean }) => {
-  if (!message.attachment_url) return null;
+  const url = useAttachmentUrl(message.attachment_url);
+  if (!message.attachment_url || !url) return null;
   
   const isImage = message.attachment_type?.startsWith('image/');
   
@@ -64,16 +66,16 @@ const AttachmentPreview = ({ message, isOwn }: { message: ConversationMessage; i
       isOwn ? 'border-primary-foreground/20' : 'border-border'
     )}>
       {isImage ? (
-        <a href={message.attachment_url} target="_blank" rel="noopener noreferrer">
+        <a href={url} target="_blank" rel="noopener noreferrer">
           <img 
-            src={message.attachment_url} 
+            src={url} 
             alt={message.attachment_name || 'Image'} 
             className="max-w-[200px] max-h-[200px] object-cover"
           />
         </a>
       ) : (
         <a 
-          href={message.attachment_url} 
+          href={url} 
           target="_blank" 
           rel="noopener noreferrer"
           className={cn(
