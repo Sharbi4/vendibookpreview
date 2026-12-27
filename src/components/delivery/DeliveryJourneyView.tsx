@@ -2,12 +2,12 @@ import { BrandIcon } from '@/components/brand/BrandIcon';
 import { useEffect, useMemo, useState } from 'react';
 import { GoogleMap, useJsApiLoader, Marker, Polyline } from '@react-google-maps/api';
 import { ArrowUpRight, Check, Clock, MapPin, Navigation, RefreshCw, Truck } from 'lucide-react';
-import { GOOGLE_MAPS_LIBRARIES,GOOGLE_MAPS_LOADER_ID } from '@/lib/googleMapsLoader';
+import { googleMapsLoaderOptions } from '@/lib/googleMapsLoader';
 import type { FulfillmentSession } from '@/hooks/useHandoff';
 import { deliveryState,decodeRoute } from '@/lib/operations/deliveryState';
 import './delivery-journey.css';
 function RouteMap({apiKey,session}:{apiKey:string;session:FulfillmentSession}){
- const {isLoaded,loadError}=useJsApiLoader({googleMapsApiKey:apiKey,id:GOOGLE_MAPS_LOADER_ID,libraries:GOOGLE_MAPS_LIBRARIES});
+ const {isLoaded,loadError}=useJsApiLoader(googleMapsLoaderOptions(apiKey));
  const state=deliveryState(session);const path=useMemo(()=>decodeRoute(session.route_polyline||''),[session.route_polyline]);
  const [map,setMap]=useState<google.maps.Map|null>(null);
  useEffect(()=>{if(!map||!isLoaded)return;const bounds=new google.maps.LatLngBounds();for(const p of [state.driver,state.destination])if(p)bounds.extend(p);if(!bounds.isEmpty())map.fitBounds(bounds,65);},[map,isLoaded,state.driver?.lat,state.driver?.lng,state.destination?.lat,state.destination?.lng]);

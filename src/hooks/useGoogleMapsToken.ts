@@ -7,7 +7,8 @@ import { supabase } from '@/integrations/supabase/client';
  * The key is fetched once per browser session (cached in-memory + sessionStorage)
  * so that mounting several maps never re-triggers an edge function round trip.
  */
-const STORAGE_KEY = 'vb_gmaps_browser_key_v3';
+// v4: earlier entries held a key Google now refuses (billing not enabled).
+const STORAGE_KEY = 'vb_gmaps_browser_key_v4';
 
 let cachedKey: string | null = null;
 let inFlight: Promise<string | null> | null = null;
@@ -25,6 +26,22 @@ const readSessionKey = (): string | null => {
     return null;
   }
 };
+
+// If Google rejects the key, forget the saved copy so the next page load asks
+// the backend again instead of reusing a refused key for the whole session.
+if (typeof window !== 'undefined') {
+  const w = window as unknown as { gm_authFailure?: () => void };
+  const previous = w.gm_authFailure;
+  w.gm_authFailure = () => {
+    cachedKey = null;
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+    previous?.();
+  };
+}
 
 const resolveKey = (): Promise<string | null> => {
   if (cachedKey) return Promise.resolve(cachedKey);

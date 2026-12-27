@@ -12,10 +12,11 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     // This endpoint is public. Never expose a server or connector credential.
-    // Owner-supplied key (billing-enabled, vendibook.com referrers) takes priority
-    // over the auto-managed key, which cannot be overwritten.
+    // The Lovable-managed browser key comes first: Google refused the owner-supplied
+    // keys with BillingNotEnabledMapError (Dec 2026). Those remain only as fallbacks.
+    const managedKey = Deno.env.get("GOOGLE_MAPS_BROWSER_KEY_1");
     const BROWSER_KEY =
-      Deno.env.get("VENDIBOOK_MAPS_BROWSER_KEY") || Deno.env.get("GOOGLE_MAPS_BROWSER_KEY");
+      managedKey || Deno.env.get("VENDIBOOK_MAPS_BROWSER_KEY") || Deno.env.get("GOOGLE_MAPS_BROWSER_KEY");
 
     if (!BROWSER_KEY) {
       return new Response(

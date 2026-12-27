@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, forwardRef, useCallback, useMemo, memo } from 'react';
 import { GoogleMap, useJsApiLoader, MarkerF, Circle, OverlayViewF, MarkerClustererF } from '@react-google-maps/api';
 import { Link } from 'react-router-dom';
-import { GOOGLE_MAPS_LIBRARIES, GOOGLE_MAPS_LOADER_ID } from '@/lib/googleMapsLoader';
+import { googleMapsLoaderOptions } from '@/lib/googleMapsLoader';
 import { Listing } from '@/types/listing';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Zap } from 'lucide-react';
@@ -83,11 +83,7 @@ const SearchResultsMapLoaded = forwardRef<
   const mapRef = useRef<google.maps.Map | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { isLoaded, loadError } = useJsApiLoader({
-    googleMapsApiKey: mapToken,
-    id: GOOGLE_MAPS_LOADER_ID,
-    libraries: GOOGLE_MAPS_LIBRARIES,
-  });
+  const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(mapToken));
 
   const positioned = useMemo(
     () => spreadOverlappingListings(listings.filter((l) => l.latitude != null && l.longitude != null)),

@@ -3,7 +3,8 @@ import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 import { MapPin, Loader2, AlertCircle } from 'lucide-react';
 import { useGoogleMapsToken } from '@/hooks/useGoogleMapsToken';
 import { cn } from '@/lib/utils';
-import { GOOGLE_MAPS_LIBRARIES, GOOGLE_MAPS_LOADER_ID } from '@/lib/googleMapsLoader';
+import { googleMapsLoaderOptions } from '@/lib/googleMapsLoader';
+import { geocodeAddress } from '@/lib/geocodeAddress';
 
 
 interface ListingLocationMapProps {
@@ -36,11 +37,7 @@ const ListingLocationMapInner = memo(({
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [geocodeError, setGeocodeError] = useState<string | null>(null);
 
-  const { isLoaded, loadError } = useJsApiLoader({
-    googleMapsApiKey: apiKey,
-    id: GOOGLE_MAPS_LOADER_ID,
-    libraries: GOOGLE_MAPS_LIBRARIES,
-  });
+  const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey));
 
   const providedCoordinates = React.useMemo(() => {
     if (typeof latitude !== 'number' || typeof longitude !== 'number') return null;
@@ -68,21 +65,15 @@ const ListingLocationMapInner = memo(({
       return;
     }
 
-    if (!locationString || !isLoaded) return;
+    if (!locationString) return;
 
     setIsGeocoding(true);
     setGeocodeError(null);
 
     try {
-      const geocoder = new google.maps.Geocoder();
-      const result = await geocoder.geocode({ address: locationString });
-
-      if (result.results && result.results.length > 0) {
-        const location = result.results[0].geometry.location;
-        setCoordinates({
-          lat: location.lat(),
-          lng: location.lng(),
-        });
+      const found = await geocodeAddress(locationString);
+      if (found) {
+        setCoordinates({ lat: found.lat, lng: found.lng });
       } else {
         setGeocodeError('Location not found');
       }
@@ -92,7 +83,7 @@ const ListingLocationMapInner = memo(({
     } finally {
       setIsGeocoding(false);
     }
-  }, [locationString, isLoaded, providedCoordinates]);
+  }, [locationString, providedCoordinates]);
 
   useEffect(() => {
     geocodeLocation();

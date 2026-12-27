@@ -3,7 +3,8 @@ import { GoogleMap, useJsApiLoader, Marker, Circle } from '@react-google-maps/ap
 import { MapPin, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useGoogleMapsToken } from '@/hooks/useGoogleMapsToken';
 import { cn } from '@/lib/utils';
-import { GOOGLE_MAPS_LIBRARIES, GOOGLE_MAPS_LOADER_ID } from '@/lib/googleMapsLoader';
+import { googleMapsLoaderOptions } from '@/lib/googleMapsLoader';
+import { geocodeAddress as lookupAddress } from '@/lib/geocodeAddress';
 
 
 interface LocationMapPreviewProps {
@@ -53,11 +54,7 @@ const LocationMapPreviewInner = memo(({
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isValidLocation, setIsValidLocation] = useState(false);
 
-  const { isLoaded, loadError } = useJsApiLoader({
-    googleMapsApiKey: apiKey,
-    id: GOOGLE_MAPS_LOADER_ID,
-    libraries: GOOGLE_MAPS_LIBRARIES,
-  });
+  const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey));
 
 
   // Geocode the address
@@ -72,16 +69,12 @@ const LocationMapPreviewInner = memo(({
       return;
     }
 
-    if (!isLoaded) return;
-
     setIsValidating(true);
     setValidationError(null);
 
     try {
-      const geocoder = new google.maps.Geocoder();
-      
       // Build address string for geocoding
-      let addressParts: string[] = [];
+      const addressParts: string[] = [];
       if (streetAddress?.trim()) {
         addressParts.push(streetAddress.trim());
       }
@@ -91,46 +84,22 @@ const LocationMapPreviewInner = memo(({
         addressParts.push(zipCode.trim());
       }
       addressParts.push('USA');
-      
-      const fullAddress = addressParts.join(', ');
 
-      const result = await new Promise<google.maps.GeocoderResult[]>((resolve, reject) => {
-        geocoder.geocode({ address: fullAddress }, (results, status) => {
-          if (status === 'OK' && results && results.length > 0) {
-            resolve(results);
-          } else {
-            reject(new Error(`Geocoding failed: ${status}`));
-          }
-        });
-      });
+      const found = await lookupAddress(addressParts.join(', '));
+      if (!found) throw new Error('Geocoding failed: no result');
+      const coords = { lat: found.lat, lng: found.lng };
 
-      const location = result[0].geometry.location;
-      const coords = { lat: location.lat(), lng: location.lng() };
-      
       // Validate that the result is in the US
-      const addressComponents = result[0].address_components;
-      const countryComponent = addressComponents.find(
-        (c) => c.types.includes('country')
-      );
-      
-      if (countryComponent?.short_name !== 'US') {
+      if (found.country && found.country.toUpperCase() !== 'US') {
         setValidationError('Location must be in the United States');
         setIsValidLocation(false);
         onValidationChange?.(false);
         return;
       }
 
-      // Check if the geocoded city matches approximately
-      const cityComponent = addressComponents.find(
-        (c) => c.types.includes('locality') || c.types.includes('sublocality')
-      );
-      const stateComponent = addressComponents.find(
-        (c) => c.types.includes('administrative_area_level_1')
-      );
-
       // Validate state matches
-      if (stateComponent && state.trim().toUpperCase() !== stateComponent.short_name.toUpperCase()) {
-        setValidationError(`State doesn't match. Did you mean ${stateComponent.short_name}?`);
+      if (found.state && found.state.length === 2 && state.trim().toUpperCase() !== found.state.toUpperCase()) {
+        setValidationError(`State doesn't match. Did you mean ${found.state.toUpperCase()}?`);
         setIsValidLocation(false);
         onValidationChange?.(false);
       } else {
@@ -150,7 +119,7 @@ const LocationMapPreviewInner = memo(({
     } finally {
       setIsValidating(false);
     }
-  }, [city, state, zipCode, streetAddress, isLoaded, onCoordinatesChange, onValidationChange]);
+  }, [city, state, zipCode, streetAddress, onCoordinatesChange, onValidationChange]);
 
   // Debounce geocoding
   useEffect(() => {

@@ -3,7 +3,7 @@ import { GoogleMap, useJsApiLoader, Marker, Circle, InfoWindow } from '@react-go
 import { MapPin, Truck, Loader2, CheckCircle2, XCircle, MousePointer, Locate } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useGoogleMapsToken } from '@/hooks/useGoogleMapsToken';
-import { GOOGLE_MAPS_LIBRARIES, GOOGLE_MAPS_LOADER_ID } from '@/lib/googleMapsLoader';
+import { googleMapsLoaderOptions } from '@/lib/googleMapsLoader';
 
 
 interface DeliveryRadiusMapProps {
@@ -69,11 +69,7 @@ const DeliveryRadiusMapLoaded = ({
   // - Same `id`
   // - Same `libraries`
   // - Only instantiate loader after we have a real apiKey
-  const { isLoaded, loadError } = useJsApiLoader({
-    googleMapsApiKey: apiKey,
-    id: GOOGLE_MAPS_LOADER_ID,
-    libraries: GOOGLE_MAPS_LIBRARIES,
-  });
+  const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey));
 
 
   const center = { lat: latitude, lng: longitude };
