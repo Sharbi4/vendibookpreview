@@ -58,6 +58,66 @@ const lookupZipWithZippopotam = async (zip: string): Promise<GeocodeResult[]> =>
 
 type NewComponent = { longText?: string; shortText?: string; types?: string[] };
 
+// Mapbox is already the fallback for server-side delivery geocoding. Use the
+// same configured integration when Google suggestions cannot be resolved.
+const lookupMapbox = async (query: string, limit: number): Promise<GeocodeResult[]> => {
+  const token = Deno.env.get("MAPBOX_PUBLIC_TOKEN");
+  if (!token) return [];
+  const params = new URLSearchParams({
+    country: "us",
+    limit: String(limit),
+    autocomplete: "true",
+    access_token: token,
+  });
+  const response = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?${params}`);
+  if (!response.ok) throw new Error(`Mapbox lookup failed with status ${response.status}`);
+  const payload = await response.json();
+  return (payload?.features ?? []).map((feature: any): GeocodeResult | null => {
+    const center = feature?.center;
+    if (!Array.isArray(center) || center.length < 2) return null;
+    const lng = Number(center[0]);
+    const lat = Number(center[1]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    const context = Array.isArray(feature.context) ? feature.context : [];
+    const part = (type: string) => context.find((c: any) => String(c?.id ?? "").startsWith(`${type}.`));
+    const region = part("region");
+    const country = part("country");
+    const state = region?.short_code
+      ? String(region.short_code).replace(/^us-/i, "").toUpperCase()
+      : region?.text ?? null;
+    const city = part("place")?.text ?? part("locality")?.text ??
+      (String(feature.id ?? "").startsWith("place.") ? feature.text : null);
+    const street = String(feature.id ?? "").startsWith("address.")
+      ? [feature.address, feature.text].filter(Boolean).join(" ")
+      : null;
+    return {
+      id: `mapbox:${feature.id}`,
+      placeName: feature.place_name || feature.text,
+      center: [lng, lat],
+      text: feature.text || feature.place_name,
+      context: region?.text || undefined,
+      city: city || undefined,
+      state: state || undefined,
+      address: {
+        street,
+        city,
+        state,
+        zipCode: part("postcode")?.text ?? null,
+        country: country?.short_code ? String(country.short_code).toUpperCase() : null,
+      },
+    };
+  }).filter((result: GeocodeResult | null): result is GeocodeResult => !!result?.placeName);
+};
+
+const tryMapbox = async (query: string, limit: number): Promise<GeocodeResult[]> => {
+  try {
+    return await lookupMapbox(query, limit);
+  } catch (error) {
+    console.error("Mapbox location fallback failed:", error);
+    return [];
+  }
+};
+
 const placeDetails = async (placeId: string, sessionToken: string) => {
   return await googleGatewayFetch(
     `/places/v1/places/${encodeURIComponent(placeId)}?sessionToken=${encodeURIComponent(sessionToken)}`,
@@ -115,6 +175,8 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (!google) {
       console.error("Google Maps connector not configured for non-ZIP geocoding");
+      const fallback = await tryMapbox(trimmedQuery, limit);
+      if (fallback.length) return buildJsonResponse({ results: fallback });
       return buildJsonResponse({ results: [], error: "GEOCODING_UNAVAILABLE", fallback: true });
     }
 
@@ -156,6 +218,8 @@ const handler = async (req: Request): Promise<Response> => {
       suggestions = (data?.suggestions ?? []).filter((s: any) => s?.placePrediction?.placeId).slice(0, limit);
     } catch (err) {
       console.error("Places autocomplete failed:", String(err));
+      const fallback = await tryMapbox(trimmedQuery, limit);
+      if (fallback.length) return buildJsonResponse({ results: fallback });
       return buildJsonResponse({ results: [], error: "GEOCODING_UNAVAILABLE", fallback: true });
     }
 
@@ -194,6 +258,10 @@ const handler = async (req: Request): Promise<Response> => {
       })
       .filter((r): r is GeocodeResult => !!r);
 
+    if (!results.length) {
+      const fallback = await tryMapbox(trimmedQuery, limit);
+      if (fallback.length) return buildJsonResponse({ results: fallback });
+    }
     return buildJsonResponse({ results });
   } catch (error: any) {
     console.error("Error in geocode-location function:", error);
