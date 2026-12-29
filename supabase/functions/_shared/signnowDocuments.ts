@@ -756,7 +756,7 @@ export async function ensureRentalAgreement(bookingId: string): Promise<EnsureRe
 
   if ('document_id' in result && result.created) {
     await sendSignatureRequestEmails(
-      `${SITE_URL}/bookings/${bookingId}`,
+      `${SITE_URL}/dashboard/bookings/${bookingId}`,
       result.document_id,
       'Rental Agreement',
       [

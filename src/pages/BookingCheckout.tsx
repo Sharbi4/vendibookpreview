@@ -1156,7 +1156,7 @@ const BookingCheckout = ({ embedded = false }: BookingCheckoutProps = {}) => {
       ? [{
           label: 'Security deposit',
           value: formatCurrency(depositAmount),
-          note: 'Charged today and shown in your booking record. Refunds follow the accepted rental terms.',
+          note: 'Charged when you pay and shown in your booking record. Refunds follow the accepted rental terms.',
           muted: true,
         }]
       : []),
@@ -1615,8 +1615,8 @@ const BookingCheckout = ({ embedded = false }: BookingCheckoutProps = {}) => {
                     : 'Send your request to the host. Nothing is charged or held. After approval, return to your booking to review the final total and pay by card.'}
                 </p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Card payments are processed by Square and paid to the host's Square account; Vendibook's service
-                  fee, any sales tax and the refundable deposit are held by Vendibook. Vendibook never sees your card number.
+                  Card payments are processed by Square on Vendibook's live account. Vendibook holds the rental
+                  total and refundable deposit until the rental is successfully completed. Vendibook never sees your card number.
                 </p>
               </div>
 
