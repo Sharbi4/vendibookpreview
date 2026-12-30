@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { resolveLocationSuggestion, suggestLocations } from '@/lib/locationSuggestions';
 
 interface GeocodeResult {
   id: string;
@@ -31,6 +32,7 @@ interface GeocodeResult {
   text: string;
   context?: string;
   address?: ParsedAddress;
+  needsDetails?: boolean;
 }
 
 interface ParsedAddress {
@@ -205,18 +207,16 @@ export const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
 
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('geocode-location', {
-        body: { query, limit: 5 },
-      });
+      const { results, error } = await suggestLocations(query, 5);
 
-      if (error) {
+      if (error && !results.length) {
         console.error('Geocoding error:', error);
         setSuggestions([]);
         return;
       }
 
-      setSuggestions(data.results || []);
-      setIsOpen(data.results?.length > 0);
+      setSuggestions(results);
+      setIsOpen(results.length > 0);
     } catch (err) {
       console.error('Failed to fetch suggestions:', err);
       setSuggestions([]);
@@ -264,7 +264,16 @@ export const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
     onValidationChange?.(null as unknown as AddressValidation);
   };
 
-  const handleSuggestionClick = (suggestion: GeocodeResult) => {
+  const handleSuggestionClick = async (picked: GeocodeResult) => {
+    // The address is looked up only now that someone chose it.
+    let suggestion: GeocodeResult = picked;
+    if (picked.needsDetails) {
+      setIsLoading(true);
+      const resolved = await resolveLocationSuggestion(picked);
+      setIsLoading(false);
+      if (!resolved) return; // keep the list open so they can pick again
+      suggestion = resolved;
+    }
     const fullAddress = suggestion.placeName;
     onChange(fullAddress);
     setHasSelectedAddress(true);

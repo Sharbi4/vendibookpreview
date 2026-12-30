@@ -21,7 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   Pagination, PaginationContent, PaginationEllipsis,
   PaginationItem, PaginationLink, PaginationNext, PaginationPrevious} from '@/components/ui/pagination';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import vendibookFavicon from '@/assets/vendibook-favicon.png';
 import vendibookLogo from '@/assets/vendibook-logo.png';
 import TrendingDropdown from '@/components/search/TrendingDropdown';
@@ -113,7 +113,10 @@ const Homepage2 = () => {
     setScrollProgress(maxScroll > 0 ? el.scrollLeft / maxScroll : 0);
   };
 
-  const fetchListings = useCallback(async (pageNum: number = 1) => {
+  // Opened straight from a link (not a search made inside the site): the
+  // first automatic load matches text only and makes no paid location lookup.
+  const openedFromLink = useLocation().key === 'default';
+  const fetchListings = useCallback(async (pageNum: number = 1, opts?: { automatic?: boolean }) => {
     setIsLoading(true);
     setHasSearched(true);
     try {
@@ -134,7 +137,7 @@ const Homepage2 = () => {
         // come from a radius around that place instead of a literal text match.
         const isZip = /^\d{5}(-\d{4})?$/.test(trimmed);
         const isCityState = /^[A-Za-z .'-]+,\s*[A-Za-z .]{2,}$/.test(trimmed);
-        if (isZip || isCityState) {
+        if ((isZip || isCityState) && !opts?.automatic) {
           try {
             const { data: geo } = await supabase.functions.invoke('geocode-location', {
               body: { query: trimmed, limit: 1 }});
@@ -177,7 +180,7 @@ const Homepage2 = () => {
   }, [query, mode, category, coordinates, sortBy, filters]);
 
   // Auto-fetch on initial load
-  useEffect(() => { fetchListings(1); }, []);
+  useEffect(() => { fetchListings(1, { automatic: openedFromLink }); }, []);
 
   // Re-fetch when mode, category, sortBy, or filters change
   useEffect(() => {

@@ -6,16 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
+import { resolveLocationSuggestion, suggestLocations, type LocationSuggestion } from '@/lib/locationSuggestions';
 
-interface GeocodeResult {
-  id: string;
-  placeName: string;
-  center: [number, number]; // [lng, lat]
-  text: string;
-  context?: string;
-  city?: string;
-  state?: string;
-}
+type GeocodeResult = LocationSuggestion;
 
 const RADIUS_OPTIONS = [5, 10, 25, 50, 100, 250];
 const MIN_QUERY_LENGTH = 2;
@@ -75,6 +68,9 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
   const requestSeq = useRef(0);
   // Skips the next fetch after a programmatic value change (suggestion pick).
   const skipNextFetch = useRef(false);
+  // Suggestions are fetched only after someone types; a value prefilled from
+  // a link or saved search never triggers a lookup by itself.
+  const userTyped = useRef(false);
 
   const listboxId = React.useId();
 
@@ -92,7 +88,7 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
     setStatus('loading');
     setStatusMessage(null);
 
-    const { results, error } = await geocode(trimmed);
+    const { results, error } = await suggestLocations(trimmed);
     if (seq !== requestSeq.current) return; // stale response
 
     if (error) {
@@ -120,6 +116,7 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
       return;
     }
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!userTyped.current) return;
 
     debounceRef.current = setTimeout(() => {
       if (!selectedCoordinates) runSearch(value);
@@ -152,7 +149,20 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
     el?.scrollIntoView({ block: 'nearest' });
   }, [activeIndex]);
 
-  const commitSuggestion = (suggestion: GeocodeResult) => {
+  const commitSuggestion = async (picked: GeocodeResult) => {
+    // The place is looked up only now that someone chose it.
+    let suggestion: GeocodeResult | null = picked;
+    if (picked.needsDetails) {
+      setStatus('loading');
+      suggestion = await resolveLocationSuggestion(picked);
+      if (!suggestion) {
+        setSuggestions([]);
+        setStatus('error');
+        setStatusMessage("We couldn't reach location search. Type a city, state, or ZIP and press Enter.");
+        setIsOpen(true);
+        return;
+      }
+    }
     skipNextFetch.current = true;
     onChange(suggestion.placeName.replace(/,\s*USA$/i, ''));
     onLocationSelect({ name: suggestion.placeName, coordinates: suggestion.center });
@@ -163,6 +173,7 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    userTyped.current = true;
     onChange(e.target.value);
     if (selectedCoordinates) onLocationSelect(null);
   };
@@ -173,12 +184,12 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
     if (!trimmed || selectedCoordinates || trimmed.length < MIN_QUERY_LENGTH) return;
 
     if (suggestions.length > 0) {
-      commitSuggestion(suggestions[0]);
+      await commitSuggestion(suggestions[0]);
       return;
     }
     setStatus('loading');
     const { results } = await geocode(trimmed, 1);
-    if (results.length > 0) commitSuggestion(results[0]);
+    if (results.length > 0) await commitSuggestion(results[0]);
     else {
       setStatus('no-match');
       setIsOpen(true);
@@ -196,7 +207,7 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
     } else if (e.key === 'Enter') {
       if (isOpen && activeIndex >= 0 && suggestions[activeIndex]) {
         e.preventDefault();
-        commitSuggestion(suggestions[activeIndex]);
+        void commitSuggestion(suggestions[activeIndex]);
       } else if (!selectedCoordinates && value.trim()) {
         e.preventDefault();
         void resolveTypedText();

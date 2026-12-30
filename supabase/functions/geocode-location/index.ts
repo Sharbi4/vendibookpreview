@@ -7,8 +7,15 @@ const corsHeaders = {
 };
 
 interface GeocodeRequest {
-  query: string;
+  query?: string;
   limit?: number;
+  /** Typeahead: return suggestions without paying for each place's details. */
+  suggest?: boolean;
+  /** Resolve one picked suggestion (with its label parts) to coordinates. */
+  placeId?: string;
+  text?: string;
+  context?: string;
+  description?: string;
 }
 
 interface GeocodeResult {
@@ -20,6 +27,8 @@ interface GeocodeResult {
   city?: string;
   state?: string;
   address?: { street: string | null; city: string | null; state: string | null; zipCode: string | null; country: string | null };
+  /** True when the place has no coordinates yet: resolve it by placeId once picked. */
+  needsDetails?: boolean;
 }
 
 const MAX_QUERY_LENGTH = 200;
@@ -174,6 +183,46 @@ const placeDetails = async (placeId: string, sessionToken: string) => {
   );
 };
 
+const PLACE_ID_PATTERN = /^[A-Za-z0-9_-]{10,300}$/;
+const placeKey = (id: string) => `place:${id}`;
+const cleanLabel = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, MAX_QUERY_LENGTH) : "");
+
+const buildPlaceResult = (
+  placeId: string,
+  d: any,
+  label: { description: string; text?: string; context?: string },
+): GeocodeResult | null => {
+  const lat = Number(d?.location?.latitude);
+  const lng = Number(d?.location?.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const comps: NewComponent[] = d.addressComponents ?? [];
+  const component = (type: string, short = false) => {
+    const c = comps.find((c) => c.types?.includes(type));
+    return (short ? c?.shortText : c?.longText) || null;
+  };
+  const description = label.description || d.formattedAddress || "";
+  return {
+    id: placeId,
+    placeName: d.formattedAddress || description,
+    center: [lng, lat],
+    text: label.text || description.split(",")[0],
+    context: label.context || description.split(",").slice(1).join(",").trim(),
+    address: {
+      street: [component("street_number"), component("route")].filter(Boolean).join(" ") || null,
+      city: component("locality") || component("postal_town") || component("sublocality"),
+      state: component("administrative_area_level_1", true),
+      zipCode: [component("postal_code"), component("postal_code_suffix")].filter(Boolean).join("-") || null,
+      country: component("country", true),
+    },
+  };
+};
+
+const cachePayload = (d: any) => ({
+  formattedAddress: d.formattedAddress,
+  location: d.location,
+  addressComponents: d.addressComponents,
+});
+
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -181,6 +230,30 @@ const handler = async (req: Request): Promise<Response> => {
     const body: GeocodeRequest = await req.json();
     const query = typeof body?.query === "string" ? body.query : "";
     const limit = Math.min(Math.max(Number(body?.limit) || MAX_LIMIT, 1), MAX_LIMIT);
+
+    // A picked suggestion: one lookup for the one place the person chose.
+    if (body?.placeId !== undefined) {
+      const placeId = typeof body.placeId === "string" ? body.placeId : "";
+      if (!PLACE_ID_PATTERN.test(placeId)) return buildJsonResponse({ error: "Invalid placeId" }, 400);
+      const label = { description: cleanLabel(body.description), text: cleanLabel(body.text), context: cleanLabel(body.context) };
+      let d = (await cacheRead([placeKey(placeId)])).get(placeKey(placeId));
+      if (!d && googleGatewayConfigured()) {
+        try {
+          d = await placeDetails(placeId, crypto.randomUUID());
+          if (Number.isFinite(Number(d?.location?.latitude))) {
+            await cacheWrite([{ cache_key: placeKey(placeId), payload: cachePayload(d) }]);
+          }
+        } catch (err) {
+          console.error("Place details failed:", String(err));
+          d = null;
+        }
+      }
+      const resolved = d ? buildPlaceResult(placeId, d, label) : null;
+      if (resolved) return buildJsonResponse({ results: [resolved] });
+      const fallback = label.description ? await tryMapbox(label.description, 1) : [];
+      if (fallback.length) return buildJsonResponse({ results: fallback });
+      return buildJsonResponse({ results: [], error: "GEOCODING_UNAVAILABLE", fallback: true });
+    }
 
     if (query.trim().length < 2) return buildJsonResponse({ results: [] });
     const trimmedQuery = query.trim().slice(0, MAX_QUERY_LENGTH);
@@ -275,45 +348,52 @@ const handler = async (req: Request): Promise<Response> => {
       return buildJsonResponse({ results: [], error: "GEOCODING_UNAVAILABLE", fallback: true });
     }
 
-    const placeKey = (id: string) => `place:${id}`;
     const cachedPlaces = await cacheRead(suggestions.map((s: any) => placeKey(s.placePrediction.placeId)));
+    const labelOf = (p: any) => {
+      const description: string = p.text?.text ?? "";
+      return {
+        description,
+        text: p.structuredFormat?.mainText?.text || description.split(",")[0],
+        context: p.structuredFormat?.secondaryText?.text || description.split(",").slice(1).join(",").trim(),
+      };
+    };
+
+    // Typeahead: places already remembered come back complete; the rest are
+    // labels only and are resolved when (and only if) the person picks one.
+    if (body?.suggest === true) {
+      const suggested = suggestions.map((s: any): GeocodeResult => {
+        const p = s.placePrediction;
+        const label = labelOf(p);
+        const cached = cachedPlaces.get(placeKey(p.placeId));
+        const complete = cached ? buildPlaceResult(p.placeId, cached, label) : null;
+        return complete ?? {
+          id: p.placeId,
+          placeName: label.description,
+          center: [0, 0],
+          text: label.text,
+          context: label.context,
+          needsDetails: true,
+        };
+      }).filter((r: GeocodeResult) => !!r.placeName);
+      if (!suggested.length) {
+        const fallback = await tryMapbox(trimmedQuery, limit);
+        if (fallback.length) return buildJsonResponse({ results: fallback });
+      }
+      return buildJsonResponse({ results: suggested });
+    }
+
     const freshPlaces: Array<{ cache_key: string; payload: unknown }> = [];
 
     const settled = await Promise.allSettled(suggestions.map(async (s: any): Promise<GeocodeResult | null> => {
       const p = s.placePrediction;
-      const description: string = p.text?.text ?? "";
       let d = cachedPlaces.get(placeKey(p.placeId));
       if (!d) {
         d = await placeDetails(p.placeId, sessionToken);
         if (Number.isFinite(Number(d?.location?.latitude))) {
-          freshPlaces.push({
-            cache_key: placeKey(p.placeId),
-            payload: { formattedAddress: d.formattedAddress, location: d.location, addressComponents: d.addressComponents },
-          });
+          freshPlaces.push({ cache_key: placeKey(p.placeId), payload: cachePayload(d) });
         }
       }
-      const lat = Number(d?.location?.latitude);
-      const lng = Number(d?.location?.longitude);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-      const comps: NewComponent[] = d.addressComponents ?? [];
-      const component = (type: string, short = false) => {
-        const c = comps.find((c) => c.types?.includes(type));
-        return (short ? c?.shortText : c?.longText) || null;
-      };
-      return {
-        id: p.placeId,
-        placeName: d.formattedAddress || description,
-        center: [lng, lat],
-        text: p.structuredFormat?.mainText?.text || description.split(",")[0],
-        context: p.structuredFormat?.secondaryText?.text || description.split(",").slice(1).join(",").trim(),
-        address: {
-          street: [component("street_number"), component("route")].filter(Boolean).join(" ") || null,
-          city: component("locality") || component("postal_town") || component("sublocality"),
-          state: component("administrative_area_level_1", true),
-          zipCode: [component("postal_code"), component("postal_code_suffix")].filter(Boolean).join("-") || null,
-          country: component("country", true),
-        },
-      };
+      return buildPlaceResult(p.placeId, d, labelOf(p));
     }));
 
     const results = settled

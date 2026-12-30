@@ -6,7 +6,7 @@ import { illustrativeFinancingNote } from '@/lib/financing/calculator';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { ImpressionTracker } from '@/components/analytics/ImpressionTracker';
 import { HostSupplyCTA } from '@/components/search/HostSupplyCTA';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { Search as SearchIcon, SlidersHorizontal, X, MapPin, Tag, DollarSign, CalendarIcon, Navigation, CheckCircle2, Plug, Zap, Refrigerator, Flame, Wind, Wifi, Car, Shield, Droplet, Truck, LayoutGrid, Map, Columns, Rows3, Star, Heart, ArrowUpDown, ChevronDown, Check } from 'lucide-react';
 import { DateRange } from 'react-day-picker';
 import { format, parseISO } from 'date-fns';
@@ -106,6 +106,10 @@ const Search = () => {
   
   // Get initial values from URL params
   const initialQuery = searchParams.get('q') || '';
+  // True when the page was opened straight from a link (shared URL, search
+  // engine, crawler) instead of by someone searching inside the site. Those
+  // loads match the place by name and make no paid location lookup.
+  const openedFromLink = useLocation().key === 'default';
   const initialMode = searchParams.get('mode') as ListingMode | 'all' || 'all';
   const initialCategory = searchParams.get('category') as ListingCategory | 'all' || 'all';
   const initialStartDate = searchParams.get('start');
@@ -177,7 +181,7 @@ const Search = () => {
     // Specialty keywords ("coffee", "ice cream") are equipment searches, not
     // places — the geocoder otherwise resolves "coffee" to Coffeeville, MS
     // and wrongly location-scopes the deep links.
-    const shouldGeocode = initialQuery && !initialLat && !initialLng && !locationCoords
+    const shouldGeocode = !openedFromLink && initialQuery && !initialLat && !initialLng && !locationCoords
       && !SPECIALTY_SEARCH_QUERIES.has(initialQuery.trim().toLowerCase());
     if (!shouldGeocode) return;
 
@@ -217,7 +221,7 @@ const Search = () => {
   // once so it becomes a radius search. States stay a statewide filter.
   useEffect(() => {
     const initialLocation = searchParams.get('location')?.replace(/-/g, ' ').trim();
-    if (!initialLocation || initialQuery || initialLat || initialLng) return;
+    if (openedFromLink || !initialLocation || initialQuery || initialLat || initialLng) return;
     if (parseLocationInput(initialLocation).kind === 'state') return;
 
     const geocodeLocation = async () => {
