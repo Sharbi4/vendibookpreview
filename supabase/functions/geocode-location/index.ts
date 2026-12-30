@@ -118,6 +118,55 @@ const tryMapbox = async (query: string, limit: number): Promise<GeocodeResult[]>
   }
 };
 
+// Google lookups are billed per call, so results are remembered for 30 days
+// (place IDs and coordinates may be stored that long) in the service-only
+// geo_lookup_cache table. A cache failure never blocks a lookup.
+const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+const cacheConfig = () => {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  return url && key ? { endpoint: `${url}/rest/v1/geo_lookup_cache`, key } : null;
+};
+
+const cacheRead = async (keys: string[]): Promise<Map<string, any>> => {
+  const found = new Map<string, any>();
+  const cfg = cacheConfig();
+  if (!cfg || !keys.length) return found;
+  try {
+    const list = keys.map((k) => `"${k.replace(/["\\]/g, "")}"`).join(",");
+    const since = new Date(Date.now() - CACHE_TTL_MS).toISOString();
+    const params = new URLSearchParams({ select: "cache_key,payload", cache_key: `in.(${list})`, fetched_at: `gte.${since}` });
+    const res = await fetch(`${cfg.endpoint}?${params}`, { headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` } });
+    if (!res.ok) throw new Error(`[${res.status}] ${(await res.text()).slice(0, 200)}`);
+    for (const row of await res.json()) found.set(row.cache_key, row.payload);
+  } catch (error) {
+    console.warn("Location cache read failed:", String(error));
+  }
+  return found;
+};
+
+const cacheWrite = async (entries: Array<{ cache_key: string; payload: unknown }>): Promise<void> => {
+  const cfg = cacheConfig();
+  if (!cfg || !entries.length) return;
+  try {
+    const fetched_at = new Date().toISOString();
+    const res = await fetch(`${cfg.endpoint}?on_conflict=cache_key`, {
+      method: "POST",
+      headers: {
+        apikey: cfg.key,
+        Authorization: `Bearer ${cfg.key}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal",
+      },
+      body: JSON.stringify(entries.map((e) => ({ ...e, fetched_at }))),
+    });
+    if (!res.ok) throw new Error(`[${res.status}] ${(await res.text()).slice(0, 200)}`);
+  } catch (error) {
+    console.warn("Location cache write failed:", String(error));
+  }
+};
+
 const placeDetails = async (placeId: string, sessionToken: string) => {
   return await googleGatewayFetch(
     `/places/v1/places/${encodeURIComponent(placeId)}?sessionToken=${encodeURIComponent(sessionToken)}`,
@@ -140,6 +189,9 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (zipMatch) {
       const zip = zipMatch[1];
+      const zipKey = `zip:${zip}`;
+      const cachedZip = (await cacheRead([zipKey])).get(zipKey);
+      if (Array.isArray(cachedZip) && cachedZip.length) return buildJsonResponse({ results: cachedZip });
       if (google) {
         try {
           const geoData = await googleGeocode({ address: `${zip}, USA` });
@@ -149,17 +201,17 @@ const handler = async (req: Request): Promise<Response> => {
             const cityComp = comps.find((c: any) => c.types.includes("locality") || c.types.includes("sublocality") || c.types.includes("postal_town"));
             const stateComp = comps.find((c: any) => c.types.includes("administrative_area_level_1"));
             const loc = r.geometry?.location;
-            return buildJsonResponse({
-              results: [{
-                id: `zip:${zip}`,
-                placeName: r.formatted_address || `${zip}, USA`,
-                center: [loc?.lng || 0, loc?.lat || 0],
-                text: cityComp?.long_name || zip,
-                context: stateComp?.short_name || "",
-                city: cityComp?.long_name || "",
-                state: stateComp?.short_name || "",
-              } satisfies GeocodeResult],
-            });
+            const zipResults = [{
+              id: `zip:${zip}`,
+              placeName: r.formatted_address || `${zip}, USA`,
+              center: [loc?.lng || 0, loc?.lat || 0],
+              text: cityComp?.long_name || zip,
+              context: stateComp?.short_name || "",
+              city: cityComp?.long_name || "",
+              state: stateComp?.short_name || "",
+            } satisfies GeocodeResult];
+            if (loc) await cacheWrite([{ cache_key: zipKey, payload: zipResults }]);
+            return buildJsonResponse({ results: zipResults });
           }
         } catch (err) {
           console.warn("Google ZIP lookup unavailable, using fallback:", String(err));
@@ -223,10 +275,23 @@ const handler = async (req: Request): Promise<Response> => {
       return buildJsonResponse({ results: [], error: "GEOCODING_UNAVAILABLE", fallback: true });
     }
 
+    const placeKey = (id: string) => `place:${id}`;
+    const cachedPlaces = await cacheRead(suggestions.map((s: any) => placeKey(s.placePrediction.placeId)));
+    const freshPlaces: Array<{ cache_key: string; payload: unknown }> = [];
+
     const settled = await Promise.allSettled(suggestions.map(async (s: any): Promise<GeocodeResult | null> => {
       const p = s.placePrediction;
       const description: string = p.text?.text ?? "";
-      const d = await placeDetails(p.placeId, sessionToken);
+      let d = cachedPlaces.get(placeKey(p.placeId));
+      if (!d) {
+        d = await placeDetails(p.placeId, sessionToken);
+        if (Number.isFinite(Number(d?.location?.latitude))) {
+          freshPlaces.push({
+            cache_key: placeKey(p.placeId),
+            payload: { formattedAddress: d.formattedAddress, location: d.location, addressComponents: d.addressComponents },
+          });
+        }
+      }
       const lat = Number(d?.location?.latitude);
       const lng = Number(d?.location?.longitude);
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
@@ -257,6 +322,7 @@ const handler = async (req: Request): Promise<Response> => {
         return r.status === "fulfilled" ? r.value : null;
       })
       .filter((r): r is GeocodeResult => !!r);
+    await cacheWrite(freshPlaces);
 
     if (!results.length) {
       const fallback = await tryMapbox(trimmedQuery, limit);

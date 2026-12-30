@@ -4445,6 +4445,25 @@ export type Database = {
           },
         ]
       }
+      geo_lookup_cache: {
+        Row: {
+          cache_key: string
+          fetched_at: string
+          payload: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          cache_key: string
+          fetched_at?: string
+          payload: NonNullable<Json>
+        }
+        Update: {
+          cache_key?: string
+          fetched_at?: string
+          payload?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       gps_trip_events: {
         Row: {
           accuracy_m: number | null
