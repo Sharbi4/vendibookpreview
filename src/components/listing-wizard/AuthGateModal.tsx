@@ -1,3 +1,4 @@
+import { BLOCKED_SIGNUP_EMAIL_MESSAGE, isBlockedSignupEmail } from '@/lib/auth/blockedSignupEmail';
 import React, { useState } from 'react';
 import { Loader2, Mail } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -73,6 +74,7 @@ export const AuthGateModal: React.FC<AuthGateModalProps> = ({
     try {
       if (mode === 'signup') {
         const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+        if (await isBlockedSignupEmail(email)) throw new Error(BLOCKED_SIGNUP_EMAIL_MESSAGE);
         const { data, error } = await supabase.auth.signUp({
           email,
           password,

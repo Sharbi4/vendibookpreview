@@ -1,3 +1,4 @@
+import { BLOCKED_SIGNUP_EMAIL_MESSAGE, isBlockedSignupEmail } from '@/lib/auth/blockedSignupEmail';
 import { disableNativePush } from '@/lib/native/push';
 import { publicReturnUrl } from '@/lib/native/links';
 import { rememberAuthMethod } from '@/lib/auth/oauthIntent';
@@ -296,6 +297,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // so the email confirmation link lands them back there.
       const dest = returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/dashboard';
       const redirectUrl = publicReturnUrl(dest);
+
+      if (await isBlockedSignupEmail(email)) {
+        return { error: new Error(BLOCKED_SIGNUP_EMAIL_MESSAGE) };
+      }
 
       const { data, error } = await supabase.auth.signUp({
         email,

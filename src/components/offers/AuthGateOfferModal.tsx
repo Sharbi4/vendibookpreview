@@ -1,3 +1,4 @@
+import { BLOCKED_SIGNUP_EMAIL_MESSAGE, isBlockedSignupEmail } from '@/lib/auth/blockedSignupEmail';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -62,6 +63,7 @@ export const AuthGateOfferModal = ({
 
     try {
       if (mode === 'signup') {
+        if (await isBlockedSignupEmail(email)) throw new Error(BLOCKED_SIGNUP_EMAIL_MESSAGE);
         const { error } = await supabase.auth.signUp({
           email,
           password,

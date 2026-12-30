@@ -461,6 +461,25 @@ export type Database = {
         }
         Relationships: []
       }
+      blocked_email_domains: {
+        Row: {
+          created_at: string
+          domain: string
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          domain: string
+          reason?: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          reason?: string
+        }
+        Relationships: []
+      }
       blog_campaign_sends: {
         Row: {
           campaign_id: string
@@ -17672,6 +17691,7 @@ export type Database = {
         Returns: number
       }
       is_admin: { Args: { user_id: string }; Returns: boolean }
+      is_blocked_signup_email: { Args: { p_email: string }; Returns: boolean }
       is_dispute_case_participant: {
         Args: { _case_id: string; _user_id: string }
         Returns: boolean
